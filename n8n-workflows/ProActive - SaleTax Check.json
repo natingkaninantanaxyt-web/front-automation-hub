@@ -1,0 +1,1268 @@
+{
+  "name": "ProActive - SaleTax Check",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -96
+      ],
+      "id": "stx-manual-trigger",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -288
+      ],
+      "id": "stx-schedule-trigger",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://jira.tdshop.io/rest/api/2/myself",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        -192
+      ],
+      "id": "stx-get-current-user",
+      "name": "Get Current User",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "jql": "project = SUP AND labels = PS_Front AND summary ~ \"SaleTax\" AND statusCategory != Done ORDER BY created ASC"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -192
+      ],
+      "id": "stx-get-open-tickets",
+      "name": "Get Open SaleTax Tickets",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// doc_type บนการ์ดไม่ได้ตรงกับ field type ใน pos_daily_sales_taxes เสมอ (เช่น \"RC\", \"TR\") -- แปลงเป็น type ของ script ก่อน\nconst TYPE_BY_DOC_TYPE = {\n  STOCK_ADJUST_AUTO: 'STOCK_ADJUST',\n  STOCK_ADJUST_MANUAL: 'STOCK_ADJUST',\n  RC: 'RECEIPT',\n  RECEIPT: 'RECEIPT',\n  TR: 'FULL_TAX',\n  FULL_TAX: 'FULL_TAX',\n  REFUND: 'REFUND',\n};\n// DIFF_AMOUNT มี logic ใน script เฉพาะ RECEIPT -- type อื่นจะถูก flag ไว้ให้คนตรวจเอง (ดู Group By Ticket)\nconst ALLOWED_DIFF_TYPES = ['NOT_GEN', 'NOT_MATCH', 'DOC_DUP', 'DIFF_AMOUNT'];\n\nfunction field(desc, name) {\n  const m = desc.match(new RegExp('\\\\|\\\\|\\\\s*' + name + '\\\\s*\\\\|\\\\s*([^\\\\|\\\\n]+?)\\\\s*\\\\|', 'i'));\n  return m ? m[1].trim() : null;\n}\n\nconst results = [];\nfor (const item of $input.all()) {\n  const issue = item.json;\n  const desc = issue.fields.description || '';\n\n  const docNo = field(desc, 'doc_no');\n  const docType = field(desc, 'doc_type');\n  const diffTypeRaw = field(desc, 'diff_type');\n  const reconcilePage = field(desc, 'reconcile_page');\n  if (!docNo || !docType || !diffTypeRaw) continue; // ticket ที่แกะข้อมูลไม่ได้ ข้ามไปก่อน\n\n  if (reconcilePage && !/sale\\s*tax/i.test(reconcilePage)) continue;\n  const type = TYPE_BY_DOC_TYPE[docType.toUpperCase()];\n  if (!type) continue; // doc_type ที่ยังไม่รู้จัก ข้ามไปก่อน\n  // diff_type ในการ์ดมีเลขนำหน้า เช่น \"1-NOT_GEN\" -- ตัดออกให้เหลือชื่อเดียวกับ diff_types ใน script\n  const diffType = diffTypeRaw.replace(/^\\d+-/, '').toUpperCase();\n  if (!ALLOWED_DIFF_TYPES.includes(diffType)) continue;\n\n  // summary format: \"SaleTax : TH004993-2026-09-21\"\n  const summaryMatch = (issue.fields.summary || '').match(/(TH\\d+)-(\\d{4}-\\d{2}-\\d{2})/);\n\n  results.push({\n    json: {\n      key: issue.key,\n      docNo,\n      docType: docType.toUpperCase(),\n      type,\n      diffType,\n      diffTypeRaw,\n      storeCode: summaryMatch ? summaryMatch[1] : null,\n      currentStatus: issue.fields.status?.name,\n      currentAssignee: issue.fields.assignee?.name || issue.fields.assignee?.accountId || null,\n    }\n  });\n}\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -192
+      ],
+      "id": "stx-parse-ticket",
+      "name": "Parse Ticket"
+    },
+    {
+      "parameters": {
+        "collection": "stock_adjusts",
+        "options": {
+          "sort": "={\"_id\": -1}"
+        },
+        "query": "={{ JSON.stringify({ docNo: { $in: [...new Set($('Parse Ticket').all().filter(t => t.json.type === 'STOCK_ADJUST').map(t => t.json.docNo))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        816,
+        -192
+      ],
+      "id": "stx-find-stock-adjusts",
+      "name": "Find Stock Adjusts",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "h1oks9NyqyRWXfUH",
+          "name": "MongoDB account (stock db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "stock_adjusts",
+        "options": {
+          "sort": "={\"_id\": -1}"
+        },
+        "query": "={{ JSON.stringify({ refNo: { $in: [...new Set($('Find Stock Adjusts').all().map(i => i.json.refNo).filter(Boolean))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1040,
+        -192
+      ],
+      "id": "stx-find-stock-adjusts-by-refno",
+      "name": "Find Stock Adjusts By RefNo",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "h1oks9NyqyRWXfUH",
+          "name": "MongoDB account (stock db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "pos_daily_sales_taxes",
+        "options": {
+          "sort": "={\"_id\": -1}"
+        },
+        "query": "={{ JSON.stringify({ docNo: { $in: [...new Set([...$('Find Stock Adjusts').all().map(i => i.json.refNo), ...$('Find Stock Adjusts By RefNo').all().flatMap(i => [i.json.docNo, i.json.refNo]), ...$('Parse Ticket').all().filter(t => t.json.type !== 'STOCK_ADJUST').map(t => t.json.docNo)].filter(Boolean))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1264,
+        -192
+      ],
+      "id": "stx-find-sales-taxes",
+      "name": "Find Sales Taxes",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "receipts",
+        "options": {
+          "sort": "={\"_id\": -1}",
+          "projection": "{\"_id\": 0, \"receiptNo\": 1, \"createdDate\": 1}"
+        },
+        "query": "={{ JSON.stringify({ receiptNo: { $in: [...new Set($('Parse Ticket').all().filter(t => t.json.type === 'RECEIPT' && t.json.diffType === 'NOT_MATCH').map(t => t.json.docNo))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1488,
+        -192
+      ],
+      "id": "stx-find-receipts",
+      "name": "Find Receipts",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "refunds",
+        "options": {
+          "sort": "={\"_id\": -1}",
+          "projection": "{\"_id\": 0, \"docNo\": 1, \"createdDate\": 1}"
+        },
+        "query": "={{ JSON.stringify({ docNo: { $in: [...new Set($('Parse Ticket').all().filter(t => t.json.type === 'REFUND' && t.json.diffType === 'NOT_MATCH').map(t => t.json.docNo))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1712,
+        -192
+      ],
+      "id": "stx-find-refunds",
+      "name": "Find Refunds",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "REPLACE_WITH_BILLING_CREDENTIAL",
+          "name": "MongoDB account (billing db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "receipts",
+        "options": {
+          "sort": "={\"_id\": -1}",
+          "projection": "{\"_id\": 0, \"receiptNo\": 1, \"storeNo\": 1, \"createdDate\": 1}"
+        },
+        "query": "={{ JSON.stringify({ receiptNo: { $in: [...new Set($('Parse Ticket').all().filter(t => t.json.type === 'RECEIPT' && t.json.diffType === 'DIFF_AMOUNT').map(t => t.json.docNo.substr(0, 20)))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1936,
+        -192
+      ],
+      "id": "stx-find-diff-first-receipts",
+      "name": "Find Diff First Receipts",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "aggregate",
+        "collection": "receipts",
+        "query": "={{ (() => { const wins = $('Find Diff First Receipts').all().map(i => i.json).filter(r => r && r.receiptNo && r.storeNo && r.createdDate).map(r => { const day = new Date(r.createdDate).toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }); const start = new Date(day + 'T00:00:00.000+07:00'); const end = new Date(start.getTime() + 86400000); return { storeNo: r.storeNo, $expr: { $and: [ { $gte: ['$createdDate', { $toDate: start.toISOString() }] }, { $lt: ['$createdDate', { $toDate: end.toISOString() }] } ] } }; }); return JSON.stringify([ { $match: wins.length ? { $or: wins } : { receiptNo: '__none__' } }, { $project: { _id: 0, receiptNo: 1, storeNo: 1, createdDate: 1, taxInvoiceNo: 1, 'cancelHistories.taxInvoiceNo': 1, 'summary.totalAmount.amount': 1 } } ]); })() }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        2160,
+        -192
+      ],
+      "id": "stx-find-diff-day-receipts",
+      "name": "Find Diff Day Receipts",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "pos_daily_sales_taxes",
+        "options": {
+          "sort": "={\"_id\": -1}",
+          "projection": "{\"_id\": 0, \"refNo\": 1, \"storeNo\": 1, \"totalAmount.amount\": 1}"
+        },
+        "query": "={{ JSON.stringify({ type: 'FULL_TAX', refNo: { $in: [...new Set($('Find Diff Day Receipts').all().map(i => i.json.receiptNo).filter(Boolean))] } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        2384,
+        -192
+      ],
+      "id": "stx-find-diff-full-taxes",
+      "name": "Find Diff Full Taxes",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ประเมินทีละ ticket โดยจับคู่ผ่าน docNo/refNo/receiptNo ตรงๆ ไม่พึ่ง pairedItem เลย -- MongoDB node ทุกตัว\n// query แบบ $in รวดเดียวทุก ticket (executeOnce) แล้วมา join กันในนี้\nconst CF = 'https://confluence.tdshop.io/display/TOOK/NEST+%3A+Recon+Sales+Tax';\nconst LINK = {\n  STOCK_ADJUST_NOT_GEN: 'https://confluence.tdshop.io/display/TOOK/1-NOT_GEN#heading-TypeSTOCK_ADJUST_AUTO',\n  STOCK_ADJUST_DOC_DUP: CF + '#heading-STOCK_LOSS',\n  FULL_TAX: CF + '#heading-FULLTAX',\n  RECEIPT: CF + '#heading-RECEIPT',\n  REFUND: CF + '#heading-REFUND',\n};\nconst STOCK_ADJUST_TYPES = ['STOCK_ADJUST_AUTO', 'STOCK_ADJUST_MANUAL'];\n\nconst tickets = $('Parse Ticket').all().map(t => t.json);\nconst cardAdjusts = $('Find Stock Adjusts').all().map(i => i.json).filter(d => d && d.docNo);\nconst refAdjusts = $('Find Stock Adjusts By RefNo').all().map(i => i.json).filter(d => d && d.refNo);\nconst salesTaxes = $('Find Sales Taxes').all().map(i => i.json).filter(d => d && d.docNo);\nconst receipts = $('Find Receipts').all().map(i => i.json).filter(d => d && d.receiptNo);\nconst refunds = $('Find Refunds').all().map(i => i.json).filter(d => d && d.docNo);\nconst diffFirstReceipts = $('Find Diff First Receipts').all().map(i => i.json).filter(d => d && d.receiptNo);\nconst diffDayReceipts = $('Find Diff Day Receipts').all().map(i => i.json).filter(d => d && d.receiptNo);\nconst diffFullTaxes = $('Find Diff Full Taxes').all().map(i => i.json).filter(d => d && d.refNo);\n\nconst toNum = v => (typeof v === 'number' ? v : Number(v) || 0);\nconst fmtAmt = v => toNum(v).toFixed(2);\n// เหมือน script: ช่วงวันของ RC ตัวแรก ตามเวลา Bangkok [00:00, 00:00 วันถัดไป)\nfunction bangkokDayWindow(createdDate) {\n  const day = new Date(createdDate).toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' });\n  const start = new Date(day + 'T00:00:00.000+07:00');\n  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };\n}\nconst fmtDate = v => (v ? new Date(v).toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }) : '-');\n\nfunction docDupGroups(docNo, types) {\n  // เหมือน script: group ด้วย storeCode + docNo + createdDate + type แล้วนับจำนวน\n  const groups = {};\n  salesTaxes\n    .filter(s => s.docNo === docNo && types.includes(s.type))\n    .forEach(s => {\n      const k = [s.storeCode, s.docNo, s.createdDate, s.type].join('|');\n      (groups[k] ||= { storeCode: s.storeCode, docNo: s.docNo, createdDate: s.createdDate, type: s.type, totalCount: 0 }).totalCount++;\n    });\n  return Object.values(groups).map(g => ({ ...g, result: g.totalCount > 1 ? 'Dup record' : 'No dup' }));\n}\n\nfunction docDupResult(lines, ticket, docNo, types, dupLink) {\n  const groups = docDupGroups(docNo, types);\n  lines.push('|| docNo | storeCode | type | createdDate | totalRecord | result ||');\n  if (groups.length) {\n    groups.forEach(g => lines.push(`| ${g.docNo} | ${g.storeCode ?? '-'} | ${g.type ?? '-'} | ${fmtDate(g.createdDate)} | ${g.totalCount} | ${g.result} |`));\n  } else {\n    lines.push(`| ${docNo} | - | - | - | 0 | Could not find |`);\n  }\n  const hasDup = groups.some(g => g.totalCount > 1);\n  if (!groups.length) {\n    lines.push(`แนวทางแก้ไข: ${ticket.type === 'STOCK_ADJUST' ? LINK.STOCK_ADJUST_NOT_GEN : LINK[ticket.type]}`);\n    lines.push('ไม่พบข้อมูลของเอกสารนี้ใน pos_daily_sales_taxes เลยครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n  } else if (hasDup) {\n    lines.push(`แนวทางแก้ไข: ${dupLink}`);\n    lines.push('ยังพบ record ซ้ำใน pos_daily_sales_taxes ครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n  } else {\n    lines.push('ไม่พบ record ซ้ำใน pos_daily_sales_taxes แล้วครับ ปิด ticket อัตโนมัติ');\n  }\n  const signature = `${ticket.diffType}:` + (groups.length ? groups.map(g => `${g.docNo}:${g.totalCount}`).sort().join(',') : `${docNo}:none`);\n  return { signature, needsWork: !groups.length || hasDup };\n}\n\n// ---------- STOCK_ADJUST ----------\nfunction evaluateStockAdjust(lines, ticket) {\n  const sa = cardAdjusts.find(a => a.docNo === ticket.docNo);\n  if (!sa) {\n    lines.push('|| stock_adjust docNo | refNo | result ||');\n    lines.push(`| ${ticket.docNo} | - | Could not find stock_adjust |`);\n    lines.push(`แนวทางแก้ไข: ${LINK.STOCK_ADJUST_NOT_GEN}`);\n    lines.push('ไม่พบเอกสารนี้ใน stock_adjusts ครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n    return { signature: `${ticket.diffType}:${ticket.docNo}:no-sa`, needsWork: true };\n  }\n  // เจอ stock_adjust แต่ไม่มี refNo (IA) -- script ต้นฉบับถือเป็น \"Could not find\" เหมือนกัน (hasStockAdjust.refNo == \"\")\n  const refNo = String(sa.refNo ?? '').trim();\n  if (!refNo) {\n    lines.push('|| stock_adjust docNo | refNo | isManual | result ||');\n    lines.push(`| ${sa.docNo} | (ว่าง) | ${String(sa.isManual === true)} | Could not find |`);\n    lines.push(`แนวทางแก้ไข: ${LINK.STOCK_ADJUST_NOT_GEN}`);\n    lines.push('พบเอกสารใน stock_adjusts แต่ไม่มี refNo (IA) ครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n    return { signature: `${ticket.diffType}:${ticket.docNo}:no-ref`, needsWork: true };\n  }\n\n  // DOC_DUP ของ STOCK_ADJUST หาด้วย IA (refNo) เสมอ ทั้ง AUTO และ MANUAL (ยืนยันกับนัทแล้ว)\n  if (ticket.diffType === 'DOC_DUP') return docDupResult(lines, ticket, refNo, STOCK_ADJUST_TYPES, LINK.STOCK_ADJUST_DOC_DUP);\n\n  // NOT_GEN และ NOT_MATCH ใช้ logic เดียวกันทุกตัวอักษรตาม script ต้นฉบับ:\n  // หา stock_adjusts ด้วย refNo + isManual ตาม doc_type ของการ์ด\n  const wantManual = ticket.docType === 'STOCK_ADJUST_MANUAL';\n  const adjusts = refAdjusts.filter(a => a.refNo === refNo && (a.isManual === true) === wantManual);\n  const rows = adjusts.length\n    ? adjusts.map(a => {\n        // manual หาด้วย docNo (SA) ของ stock_adjust เอง, auto หาด้วย refNo (IA)\n        const findDocNo = a.isManual ? a.docNo : refNo;\n        const tax = salesTaxes.find(s => s.docNo === findDocNo);\n        return {\n          saDocNo: a.docNo, isManual: String(a.isManual === true), findDocNo,\n          storeCode: tax ? tax.storeCode : '-', type: tax ? tax.type : '-', result: tax ? 'ok' : 'Could not find',\n        };\n      })\n    : [{ saDocNo: ticket.docNo, isManual: '-', findDocNo: '-', storeCode: '-', type: '-', result: 'Could not find stock_adjust' }];\n  lines.push('|| stock_adjust docNo | refNo | isManual | sales tax docNo | storeCode | type | result ||');\n  rows.forEach(r => lines.push(`| ${r.saDocNo} | ${refNo} | ${r.isManual} | ${r.findDocNo} | ${r.storeCode ?? '-'} | ${r.type ?? '-'} | ${r.result} |`));\n  const allOk = rows.every(r => r.result === 'ok');\n  if (allOk) {\n    lines.push('พบข้อมูลใน pos_daily_sales_taxes ครบแล้วครับ ปิด ticket อัตโนมัติ');\n  } else {\n    lines.push(`แนวทางแก้ไข: ${LINK.STOCK_ADJUST_NOT_GEN}`);\n    lines.push(adjusts.length\n      ? 'ยังไม่พบข้อมูลใน pos_daily_sales_taxes ครับ — รบกวนตรวจสอบตาม confluence ด้านบน'\n      : `ไม่พบ stock_adjust ที่ refNo ${refNo} ตรงกับ doc_type ${ticket.docType} ครับ — รบกวนตรวจสอบตาม confluence ด้านบน`);\n  }\n  const signature = `${ticket.diffType}:` + rows.map(r => `${r.saDocNo}>${r.findDocNo}:${r.result === 'ok' ? 'ok' : 'miss'}`).sort().join(',');\n  return { signature, needsWork: !allOk };\n}\n\n// ---------- DIFF_AMOUNT (มี logic ใน script เฉพาะ RECEIPT) ----------\nfunction evaluateDiffAmount(lines, ticket) {\n  const { type, docNo, diffType } = ticket;\n  if (type !== 'RECEIPT') {\n    lines.push('|| docNo | type | result ||');\n    lines.push(`| ${docNo} | ${type} | DIFF_AMOUNT มี logic เฉพาะ RECEIPT |`);\n    lines.push(`แนวทางแก้ไข: ${LINK[type] || CF}`);\n    lines.push(`DIFF_AMOUNT ของ ${type} ยังไม่มีเงื่อนไขตรวจอัตโนมัติครับ — รบกวนตรวจสอบตาม confluence ด้านบน`);\n    return { signature: `${diffType}:${docNo}:manual`, needsWork: true };\n  }\n  // doc_no เป็นช่วง \"RC..-TH......-......-RC..-TH......-......\" -- script ใช้ substr(0, 20) เอา RC ตัวแรก\n  const firstRcNo = docNo.substr(0, 20);\n  const firstRc = diffFirstReceipts.find(r => r.receiptNo === firstRcNo);\n  const tax = salesTaxes.find(s => s.docNo === docNo);\n  const missing = !firstRc ? `ไม่พบ ${firstRcNo} ใน store.receipts` : !tax ? 'ไม่พบเอกสารนี้ใน pos_daily_sales_taxes' : null;\n  if (missing) {\n    lines.push('|| docNo | first RC | result ||');\n    lines.push(`| ${docNo} | ${firstRcNo} | Could not find |`);\n    lines.push(`แนวทางแก้ไข: ${LINK.RECEIPT}`);\n    lines.push(`${missing} ครับ — รบกวนตรวจสอบตาม confluence ด้านบน`);\n    return { signature: `${diffType}:${docNo}:missing`, needsWork: true };\n  }\n\n  const { start, end } = bangkokDayWindow(firstRc.createdDate);\n  const dayReceipts = diffDayReceipts.filter(r => {\n    const t = new Date(r.createdDate).getTime();\n    return r.storeNo === firstRc.storeNo && t >= start.getTime() && t < end.getTime();\n  });\n  // เหมือน script ทุกเงื่อนไข: มี cancelHistories -> นับเป็นไม่ใช่ full tax เฉพาะเมื่อ taxInvoiceNo อยู่ในรายการที่ยกเลิก,\n  // ไม่มี cancelHistories แต่มี taxInvoiceNo -> full tax, นอกนั้น -> ไม่ใช่ full tax\n  const rcNoTaxInvoice = [];\n  dayReceipts.forEach(r => {\n    if (r.cancelHistories !== undefined && r.cancelHistories !== null) {\n      const cancelled = (Array.isArray(r.cancelHistories) ? r.cancelHistories : [r.cancelHistories])\n        .map(c => c && c.taxInvoiceNo).filter(v => v !== undefined);\n      if (cancelled.some(c => r.taxInvoiceNo == c)) rcNoTaxInvoice.push(r);\n    } else if (r.taxInvoiceNo === undefined || r.taxInvoiceNo === null) {\n      rcNoTaxInvoice.push(r);\n    }\n  });\n  const rcList = new Set(dayReceipts.map(r => r.receiptNo));\n  const totalNotFullTax = rcNoTaxInvoice.reduce((sum, r) => sum + toNum(r.summary?.totalAmount?.amount), 0);\n  const totalFullTax = diffFullTaxes.filter(f => rcList.has(f.refNo)).reduce((sum, f) => sum + toNum(f.totalAmount?.amount), 0);\n  const totalAmount = toNum(tax.totalAmount?.amount);\n  const totalReceived = totalNotFullTax + totalFullTax;\n  const realAmountCal = totalReceived - totalFullTax;\n  const isEqual = realAmountCal.toFixed(2) === totalAmount.toFixed(2);\n\n  lines.push(`receipts วันที่ ${start.toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' })} ของ storeNo ${firstRc.storeNo}: ${dayReceipts.length} ใบ`);\n  lines.push('|| docNo | totalReceived | totalFull_tax | realAmountCal | pos_daily_sales_taxes totalAmount | isAmountEqual ||');\n  lines.push(`| ${docNo} | ${fmtAmt(totalReceived)} | ${fmtAmt(totalFullTax)} | ${fmtAmt(realAmountCal)} | ${fmtAmt(totalAmount)} | ${isEqual ? 'Yes' : 'No'} |`);\n  if (isEqual) {\n    lines.push('ยอด receipt (ไม่รวม full tax) ตรงกับ pos_daily_sales_taxes แล้วครับ ปิด ticket อัตโนมัติ');\n  } else {\n    lines.push(`แนวทางแก้ไข: ${LINK.RECEIPT}`);\n    lines.push('ยอด receipt (ไม่รวม full tax) ยังไม่ตรงกับ pos_daily_sales_taxes ครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n  }\n  return { signature: `${diffType}:${docNo}:${isEqual ? 'ok' : 'diff'}`, needsWork: !isEqual };\n}\n\n// ---------- RECEIPT / FULL_TAX / REFUND ----------\nfunction evaluateSalesTaxDoc(lines, ticket) {\n  const { type, docNo, diffType } = ticket;\n\n  if (diffType === 'DIFF_AMOUNT') return evaluateDiffAmount(lines, ticket);\n\n  if (diffType === 'DOC_DUP') {\n    // script ใช้ลิงก์ FULLTAX ทั้งของ FULL_TAX และ RECEIPT, REFUND ใช้ของตัวเอง\n    return docDupResult(lines, ticket, docNo, [type], type === 'REFUND' ? LINK.REFUND : LINK.FULL_TAX);\n  }\n\n  if (diffType === 'NOT_GEN') {\n    const tax = salesTaxes.find(s => s.docNo === docNo && s.type === type);\n    lines.push('|| docNo | type | storeCode | createdDate | result ||');\n    lines.push(`| ${docNo} | ${type} | ${tax ? tax.storeCode ?? '-' : '-'} | ${tax ? fmtDate(tax.createdDate) : '-'} | ${tax ? 'ok' : 'Could not find'} |`);\n    if (tax) {\n      lines.push('พบข้อมูลใน pos_daily_sales_taxes แล้วครับ ปิด ticket อัตโนมัติ');\n    } else {\n      lines.push(`แนวทางแก้ไข: ${LINK[type]}`);\n      lines.push(type === 'REFUND'\n        ? 'ยังไม่พบข้อมูลใน pos_daily_sales_taxes ครับ — รบกวนตรวจสอบตาม confluence ด้านบน'\n        : 'ยังไม่พบข้อมูลใน pos_daily_sales_taxes ครับ — รบกวนเช็คว่าสาขาปิดร้านแล้วหรือยัง ตาม confluence ด้านบน');\n    }\n    return { signature: `${diffType}:${docNo}:${tax ? 'ok' : 'miss'}`, needsWork: !tax };\n  }\n\n  // NOT_MATCH\n  if (type === 'FULL_TAX') {\n    // script ตอบ \"This error has never occurred\" ทั้งตอนเจอและไม่เจอ -- ไม่มีเงื่อนไขให้ปิดได้ ตกลงกับนัทว่าให้ flag ทุกครั้ง\n    lines.push('|| docNo | type | result ||');\n    lines.push(`| ${docNo} | ${type} | This error has never occurred |`);\n    lines.push(`แนวทางแก้ไข: ${LINK.FULL_TAX}`);\n    lines.push('NOT_MATCH ของ FULL_TAX ยังไม่มีเงื่อนไขตรวจอัตโนมัติครับ — รบกวนตรวจสอบตาม confluence ด้านบน');\n    return { signature: `${diffType}:${docNo}:manual`, needsWork: true };\n  }\n  const master = type === 'RECEIPT'\n    ? receipts.find(r => r.receiptNo === docNo)\n    : refunds.find(r => r.docNo === docNo);\n  const masterName = type === 'RECEIPT' ? 'store.receipts' : 'billing.refunds';\n  lines.push('|| docNo | type | master | result ||');\n  lines.push(`| ${docNo} | ${type} | ${masterName} | ${master ? 'ok' : 'Could not find'} |`);\n  if (master) {\n    lines.push(`พบข้อมูลใน ${masterName} (Master) แล้วครับ ปิด ticket อัตโนมัติ`);\n  } else {\n    lines.push(`แนวทางแก้ไข: ${LINK[type]}`);\n    lines.push(type === 'RECEIPT'\n      ? `ไม่พบข้อมูลใน ${masterName} ครับ — ถ้า doc_no เป็นช่วง RC ต้องตัดเหลือ RC ใบเดียว รบกวนตรวจสอบตาม confluence ด้านบน`\n      : `ไม่พบข้อมูลใน ${masterName} ครับ — รบกวนตรวจสอบตาม confluence ด้านบน`);\n  }\n  return { signature: `${diffType}:${docNo}:${master ? 'ok' : 'miss'}`, needsWork: !master };\n}\n\nfunction formatComment(ticket) {\n  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n  const lines = [\n    `*Auto SaleTax Check* (${now})`,\n    `diff_type: ${ticket.diffTypeRaw} | doc_type: ${ticket.docType} | doc_no: ${ticket.docNo}`,\n  ];\n  const { signature, needsWork } = ticket.type === 'STOCK_ADJUST' && ticket.diffType !== 'DIFF_AMOUNT'\n    ? evaluateStockAdjust(lines, ticket)\n    : evaluateSalesTaxDoc(lines, ticket);\n  return { comment: lines.join('\\n'), signature, needsWork };\n}\n\nreturn tickets.map(ticket => {\n  const { comment, signature, needsWork } = formatComment(ticket);\n  return {\n    json: { key: ticket.key, docNo: ticket.docNo, needsWork, comment, signature, currentStatus: ticket.currentStatus, currentAssignee: ticket.currentAssignee },\n    pairedItem: 0,\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        -192
+      ],
+      "id": "stx-group-by-ticket",
+      "name": "Group By Ticket"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $json.key }}",
+        "updateFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
+            "mode": ""
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -192
+      ],
+      "id": "stx-assign-to-me",
+      "name": "Assign to Me",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3056,
+        -192
+      ],
+      "id": "stx-get-signature-property",
+      "name": "Get Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-1",
+              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
+              "rightValue": "={{ $('Group By Ticket').all()[$itemIndex].json.signature }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-comment-id",
+              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3280,
+        -192
+      ],
+      "id": "stx-already-reported",
+      "name": "Already Reported"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/comment/{{ $json.body.value.commentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Group By Ticket').item.json.comment }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3616,
+        -412
+      ],
+      "id": "stx-edit-comment",
+      "name": "Edit Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "edit-ok",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3840,
+        -412
+      ],
+      "id": "stx-edit-succeeded",
+      "name": "Edit Succeeded?"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "resource": "issueComment",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "comment": "={{ $('Group By Ticket').item.json.comment }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3504,
+        -112
+      ],
+      "id": "stx-post-comment",
+      "name": "Post Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ signature: $('Group By Ticket').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3728,
+        -112
+      ],
+      "id": "stx-set-signature-property",
+      "name": "Set Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-2",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3952,
+        -192
+      ],
+      "id": "stx-is-open",
+      "name": "Is Open"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "transitions",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        4176,
+        -256
+      ],
+      "id": "stx-get-transitions",
+      "name": "Get Transitions",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        -256
+      ],
+      "id": "stx-filter-in-progress-id",
+      "name": "Filter In Progress ID"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "updateFields": {
+          "statusId": {
+            "__rl": true,
+            "value": "={{ $json.transitionId }}",
+            "mode": "id"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        4624,
+        -256
+      ],
+      "id": "stx-do-transition-to-in-progress",
+      "name": "Do Transition to In Progress",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-3a",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "psm-cond-3b",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "In Progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4848,
+        -192
+      ],
+      "id": "stx-is-in-progress",
+      "name": "Is In Progress"
+    },
+    {
+      "parameters": {
+        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
+        "height": 260,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4320,
+        -400
+      ],
+      "id": "stx-sticky-note-is-in-progress",
+      "name": "Sticky Note: Is In Progress"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-4",
+              "leftValue": "={{ $('Group By Ticket').item.json.needsWork }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5072,
+        -192
+      ],
+      "id": "stx-needs-work",
+      "name": "Needs Work"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5296,
+        -288
+      ],
+      "id": "stx-flag-as-impediment",
+      "name": "Flag as Impediment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5296,
+        -96
+      ],
+      "id": "stx-remove-flag",
+      "name": "Remove Flag",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/transitions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5520,
+        -96
+      ],
+      "id": "stx-transition-to-close",
+      "name": "Transition to Close",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { __heartbeat: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2408,
+        268
+      ],
+      "id": "stx-heartbeat",
+      "name": "Heartbeat"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2508,
+        108
+      ],
+      "id": "stx-merge-digest-input",
+      "name": "Merge Digest Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\nconst tickets = $input.all()\n  .map(item => item.json)\n  .filter(j => !j.__heartbeat)\n  .map(j => ({\n    key: j.key,\n    needsWork: j.needsWork,\n    comment: j.comment,\n    context: j.docNo || null,\n  }));\nreturn {\n  json: {\n    checkName: 'SaleTax Check',\n    runAt: now,\n    tickets,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        108
+      ],
+      "id": "stx-build-digest-entry",
+      "name": "Build Digest Entry"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "once",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "saletax-check.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2832,
+        108
+      ],
+      "id": "stx-convert-digest-to-file",
+      "name": "Convert Digest to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/saletax-check.json",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        3056,
+        108
+      ],
+      "id": "stx-write-digest-to-disk",
+      "name": "Write Digest to Disk",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current User": {
+      "main": [
+        [
+          {
+            "node": "Get Open SaleTax Tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Heartbeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group By Ticket": {
+      "main": [
+        [
+          {
+            "node": "Assign to Me",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign to Me": {
+      "main": [
+        [
+          {
+            "node": "Get Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Already Reported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Reported": {
+      "main": [
+        [
+          {
+            "node": "Edit Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Comment": {
+      "main": [
+        [
+          {
+            "node": "Set Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Open": {
+      "main": [
+        [
+          {
+            "node": "Get Transitions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transitions": {
+      "main": [
+        [
+          {
+            "node": "Filter In Progress ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter In Progress ID": {
+      "main": [
+        [
+          {
+            "node": "Do Transition to In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Do Transition to In Progress": {
+      "main": [
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is In Progress": {
+      "main": [
+        [
+          {
+            "node": "Needs Work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Work": {
+      "main": [
+        [
+          {
+            "node": "Flag as Impediment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Flag": {
+      "main": [
+        [
+          {
+            "node": "Transition to Close",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Comment": {
+      "main": [
+        [
+          {
+            "node": "Edit Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Entry": {
+      "main": [
+        [
+          {
+            "node": "Convert Digest to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Digest to File": {
+      "main": [
+        [
+          {
+            "node": "Write Digest to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heartbeat": {
+      "main": [
+        [
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Digest Input": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Open SaleTax Tickets": {
+      "main": [
+        [
+          {
+            "node": "Parse Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Ticket": {
+      "main": [
+        [
+          {
+            "node": "Find Stock Adjusts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Stock Adjusts": {
+      "main": [
+        [
+          {
+            "node": "Find Stock Adjusts By RefNo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Stock Adjusts By RefNo": {
+      "main": [
+        [
+          {
+            "node": "Find Sales Taxes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Sales Taxes": {
+      "main": [
+        [
+          {
+            "node": "Find Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Receipts": {
+      "main": [
+        [
+          {
+            "node": "Find Refunds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Refunds": {
+      "main": [
+        [
+          {
+            "node": "Find Diff First Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Diff First Receipts": {
+      "main": [
+        [
+          {
+            "node": "Find Diff Day Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Diff Day Receipts": {
+      "main": [
+        [
+          {
+            "node": "Find Diff Full Taxes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Diff Full Taxes": {
+      "main": [
+        [
+          {
+            "node": "Group By Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false,
+  "pinData": {}
+}
