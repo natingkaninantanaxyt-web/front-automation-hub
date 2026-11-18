@@ -1,0 +1,1137 @@
+{
+  "name": "ProActive - POS SingleTask Check",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -96
+      ],
+      "id": "190595f4-69d0-434b-b2a8-f13d471e73ba",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -288
+      ],
+      "id": "f8162a47-21e1-40a6-af07-68694d16e9d1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://jira.tdshop.io/rest/api/2/myself",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        -192
+      ],
+      "id": "1eaab402-9164-462a-a7b4-23571e622c46",
+      "name": "Get Current User",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $json.key }}",
+        "updateFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
+            "mode": ""
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -192
+      ],
+      "id": "c64cda8b-4fb3-4972-ad9d-54f7184fab27",
+      "name": "Assign to Me",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2384,
+        -192
+      ],
+      "id": "3318dcea-413d-41d6-9e36-91dd32607bc1",
+      "name": "Get Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-1",
+              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
+              "rightValue": "={{ $('Group By Ticket').all()[$itemIndex].json.signature }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-comment-id",
+              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2608,
+        -192
+      ],
+      "id": "649fb949-e7b4-4cee-95b7-d43e27050b1c",
+      "name": "Already Reported"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/comment/{{ $json.body.value.commentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Group By Ticket').item.json.comment }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2944,
+        -412
+      ],
+      "id": "4dfbfbb1-4a4f-4683-a26c-7723f2616d80",
+      "name": "Edit Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "edit-ok",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3168,
+        -412
+      ],
+      "id": "cd0be65d-9805-4603-af60-c43f0946cb70",
+      "name": "Edit Succeeded?"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "resource": "issueComment",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "comment": "={{ $('Group By Ticket').item.json.comment }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -112
+      ],
+      "id": "cec7bf33-08e7-45e8-8db7-bcba1a149aee",
+      "name": "Post Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ signature: $('Group By Ticket').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3056,
+        -112
+      ],
+      "id": "7a349a50-9a33-45e3-ba35-9202ed962d66",
+      "name": "Set Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-2",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3280,
+        -192
+      ],
+      "id": "8dbdb502-b603-4b49-a5e2-8dd87f9d9d5b",
+      "name": "Is Open"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "transitions",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3504,
+        -256
+      ],
+      "id": "d49398bc-7cd2-4cc6-8d9a-8233c9939d96",
+      "name": "Get Transitions",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3728,
+        -256
+      ],
+      "id": "cbbaf610-5b43-4447-83e6-4dff88e25258",
+      "name": "Filter In Progress ID"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "updateFields": {
+          "statusId": {
+            "__rl": true,
+            "value": "={{ $json.transitionId }}",
+            "mode": "id"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3952,
+        -256
+      ],
+      "id": "1dada4ce-1b67-4c17-a78d-1d03358d9921",
+      "name": "Do Transition to In Progress",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-3a",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "psm-cond-3b",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "In Progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4176,
+        -192
+      ],
+      "id": "b5797847-e8ea-4b79-b240-313bf31e824b",
+      "name": "Is In Progress"
+    },
+    {
+      "parameters": {
+        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
+        "height": 260,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        -400
+      ],
+      "id": "b017151e-78ac-4f58-851f-cac4f7492da2",
+      "name": "Sticky Note: Is In Progress"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-4",
+              "leftValue": "={{ $('Group By Ticket').item.json.needsWork }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4400,
+        -192
+      ],
+      "id": "2a0b42bc-1fe6-4b8d-a8ed-24a9e44ae289",
+      "name": "Needs Work"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4624,
+        -288
+      ],
+      "id": "11d8a522-4a48-4e02-8183-2f77b57ad2e3",
+      "name": "Flag as Impediment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4624,
+        -96
+      ],
+      "id": "58a29353-289b-424e-a884-cbcb9ca7dfba",
+      "name": "Remove Flag",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/transitions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4848,
+        -96
+      ],
+      "id": "5e68c9b5-c07e-44a6-bc89-6c8f5ac22669",
+      "name": "Transition to Close",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { __heartbeat: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1736,
+        268
+      ],
+      "id": "da828a50-a94d-4157-8f51-4d6821138e71",
+      "name": "Heartbeat"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1836,
+        108
+      ],
+      "id": "ddba0c03-3989-4e9e-a1bc-af37587c6366",
+      "name": "Merge Digest Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\nconst tickets = $input.all()\n  .map(item => item.json)\n  .filter(j => !j.__heartbeat)\n  .map(j => ({\n    key: j.key,\n    needsWork: j.needsWork,\n    comment: j.comment,\n    context: j.storeCode || null,\n  }));\nreturn {\n  json: {\n    checkName: 'POS SingleTask Check',\n    runAt: now,\n    tickets,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        108
+      ],
+      "id": "ed22582c-40bc-4475-a85e-e199cc2674ac",
+      "name": "Build Digest Entry"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "once",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "pos-singletask-check.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        108
+      ],
+      "id": "e1508e8f-0b1a-4b9d-8f5f-5e630f488350",
+      "name": "Convert Digest to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/pos-singletask-check.json",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        108
+      ],
+      "id": "ee24f71f-7ed4-4e09-805b-1e673f8d5f1e",
+      "name": "Write Digest to Disk",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "jql": "project = SUP AND labels = PS_Front AND summary ~ \"POS SingleTask\" AND statusCategory != Done ORDER BY created ASC"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -192
+      ],
+      "id": "5049d59c-3236-4d18-a7f5-c56f3f9d8aad",
+      "name": "Get Open POS SingleTask Tickets",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// แต่ละการ์ดอาจมีหลายคู่ (คั่นด้วย ,) เช่น SUP-14681 -- doc_no/doc_sub_no/doc_date_time/diff_type\n// เรียงลำดับตรงกันทุก field ⇒ แตกเป็น 1 item ต่อ 1 คู่ (instance, pre_instance)\nconst results = [];\nfor (const item of $input.all()) {\n  const issue = item.json;\n  // กัน JQL แบบ fuzzy ดึงการ์ดประเภทอื่นที่มีคำว่า SingleTask ติดมา (เช่น Hand SingleTask)\n  if (!/^POS SingleTask\\s*:/i.test(issue.fields.summary || '')) continue;\n  const desc = issue.fields.description || '';\n  const field = name => {\n    const m = desc.match(new RegExp(`\\\\|\\\\|\\\\s*${name}\\\\s*\\\\|\\\\s*([^\\\\|\\\\n]+?)\\\\s*\\\\|`, 'i'));\n    return m ? m[1].split(',').map(s => s.trim()) : null;\n  };\n\n  const docNos = field('doc_no');            // <storeCode>-<instance uuid>\n  const subNos = field('doc_sub_no');        // <pre_instance uuid>\n  const docDateTimes = field('doc_date_time');\n  const diffTypes = field('diff_type') || [];\n  if (!docNos || !subNos || !docDateTimes) continue; // ticket ที่แกะข้อมูลไม่ได้ ข้ามไปก่อน\n  if (docNos.length !== subNos.length || docNos.length !== docDateTimes.length) continue;\n\n  const pairs = [];\n  for (let p = 0; p < docNos.length; p++) {\n    const m = docNos[p].match(/^([A-Z]{2}\\d+)-([0-9a-f-]{36})$/i);\n    if (!m || !/^[0-9a-f-]{36}$/i.test(subNos[p])) { pairs.length = 0; break; }\n    pairs.push({\n      storeCode: m[1],\n      instance: m[2].toLowerCase(),\n      preInstance: subNos[p].toLowerCase(),\n      // doc_date_time ไม่มี timezone suffix -- ตีความเป็นเวลา Bangkok local\n      docDateTime: docDateTimes[p],\n      docDateTimeUtc: new Date(docDateTimes[p] + '+07:00').toISOString(),\n      diffType: diffTypes[p] || '',\n    });\n  }\n  if (!pairs.length) continue;\n\n  pairs.forEach((pair, p) => results.push({\n    json: {\n      key: issue.key,\n      pairIndex: p,\n      pairCount: pairs.length,\n      ...pair,\n      currentStatus: issue.fields.status?.name,\n      currentAssignee: issue.fields.assignee?.name || issue.fields.assignee?.accountId || null,\n    },\n  }));\n}\nreturn results;\n"
+      },
+      "id": "84e1b10a-b0f4-481f-9867-2f54f6d71a7e",
+      "name": "Parse Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item, i) => {\n  const t = item.json;\n\n  // ช่วงค้นหา: doc_date_time - 10 นาที ถึง + 24 ชม. -- doc_date_time คือเวลา event แรกของ instance\n  // แต่ pre_instance อาจถูกสร้างห่างออกไปเป็นชั่วโมง (เช่น SUP-14638: instance 20:54, pre_instance\n  // ถูกสร้าง 22:16) ถ้าใช้แค่ ±10 นาทีจะหา pre_instance ไม่เจอ\n  const base = new Date(t.docDateTimeUtc);\n  const start = new Date(base.getTime() - 10 * 60 * 1000).toISOString().replace(/\\.\\d+Z$/, 'Z');\n  const end = new Date(base.getTime() + 24 * 60 * 60 * 1000).toISOString().replace(/\\.\\d+Z$/, 'Z');\n  const filter = [\n    'resource.type=\"global\"',\n    'logName=\"projects/tdshop-prod/logs/PosApp\"',\n    `labels.storeCode=\"${t.storeCode}\"`,\n    'labels.event=\"LifeCycleActivity\"',\n    `(\"${t.instance}\" OR \"${t.preInstance}\" OR \"[POS] on application create io.tdshop.android.pos.PosApp@\" OR \"[POS] --- On Create Main Activity\")`,\n    `timestamp>=\"${start}\"`,\n    `timestamp<=\"${end}\"`,\n  ].join('\\n');\n\n  // บรรทัดแรกของ stdout เป็น CTX (ข้อมูลการ์ด) เพื่อให้ node ถัดไปจับคู่ผลกับการ์ดจากข้อมูลจริง\n  // ไม่ต้องพึ่ง pairedItem / index -- ที่เหลือเป็น 1 บรรทัด JSON ต่อ 1 log entry\n  // ไล่ดึงทุกหน้าจน nextPageToken หมด (บทเรียนจาก RSP Sync: หน้าแรกอาจว่างทั้งที่หน้าถัดไปมีข้อมูล)\n  const ctx = { key: t.key, pairIndex: t.pairIndex };\n  const pyScript = [\n    'import subprocess, json, sys',\n    'TOKEN = subprocess.run([\"gcloud\",\"auth\",\"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    `FILTER = ${JSON.stringify(filter)}`,\n    `print(\"CTX \" + ${JSON.stringify(JSON.stringify(ctx))})`,\n    'page_token = None',\n    'ok = False',\n    'for _ in range(20):',\n    '    body = {\"resourceNames\": [\"projects/tdshop-prod\"], \"filter\": FILTER, \"pageSize\": 1000, \"orderBy\": \"timestamp asc\"}',\n    '    if page_token:',\n    '        body[\"pageToken\"] = page_token',\n    '    r = subprocess.run([\"curl\",\"-s\",\"-X\",\"POST\",\"-H\",f\"Authorization: Bearer {TOKEN}\",\"-H\",\"Content-Type: application/json\",\"https://logging.googleapis.com/v2/entries:list\",\"-d\", json.dumps(body)], capture_output=True, text=True, timeout=60)',\n    '    try:',\n    '        data = json.loads(r.stdout)',\n    '    except Exception:',\n    '        break',\n    '    if \"error\" in data:',\n    '        print(\"ERR \" + json.dumps(data[\"error\"].get(\"message\", \"\")))',\n    '        break',\n    '    ok = True',\n    '    for e in data.get(\"entries\", []):',\n    '        l = e.get(\"labels\") or {}',\n    '        print(json.dumps({\"ts\": e.get(\"timestamp\"), \"sw\": l.get(\"timeSwing\"), \"dev\": l.get(\"deviceTime\"), \"id\": e.get(\"insertId\"), \"text\": e.get(\"textPayload\") or \"\"}, ensure_ascii=False))',\n    '    page_token = data.get(\"nextPageToken\")',\n    '    if not page_token:',\n    '        break',\n    'if ok:',\n    '    print(\"DONE\")',\n  ].join('\\n');\n  const escapedPy = pyScript.replace(/'/g, `'\\\\''`);\n\n  return {\n    json: { ...t, command: `python3 -c '${escapedPy}'` },\n    pairedItem: i,\n  };\n});\n"
+      },
+      "id": "900b5ecb-6306-45ec-8cd5-d6b328729e67",
+      "name": "Build GCloud Command",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "={{ $json.command }}"
+      },
+      "id": "ede66781-37ae-4a53-af48-667ee3c0c1cb",
+      "name": "Run GCloud Log Query",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -192
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// วิเคราะห์ 1 คู่ (instance = A, pre_instance = B) ต่อ 1 item\n// pattern ปกติ (ตามที่ทีมตกลง): เรียงตาม timestamp แล้ว\n//   1) มี event ของ A ก่อน B   2) B แทรกกลางโดยมี \"on application create\" หรือ \"On Create Main Activity\"\n//   คั่นระหว่าง A ตัวสุดท้ายก่อน B กับ B ตัวแรก (นับ On Create Main Activity ของ B เองด้วย)\n//   3) จบด้วย A (มี event ของ A หลัง B)\n// ถ้ามีบรรทัด timeSwing=1 ในช่วงที่ใช้ตัดสิน => ห้ามสรุปอัตโนมัติ ต้องให้คนตรวจ (flag) เสมอ เพราะ\n// timestamp ของบรรทัดพวกนี้คือเวลาอัปโหลด ไม่ใช่เวลาเกิดจริง ลำดับที่เห็นจึงอาจผิด\nconst parsed = $('Parse Ticket').all().map(it => it.json);\n\nfunction insertIdKey(id) {\n  // log_<store>_<device>_<YYYY-MM-DD>_<HH>_<batch>_<seq> -- รูปแบบนี้อนุมานจาก log จริง ยังไม่ได้ยืนยันกับ dev\n  const m = (id || '').match(/^log_[^_]+_([^_]+)_(\\d{4}-\\d{2}-\\d{2})_(\\d+)_(\\d+)_(\\d+)$/);\n  return m ? { device: m[1], key: [m[2], +m[3], +m[4], +m[5]] } : null;\n}\nfunction cmpKey(a, b) {\n  for (let i = 0; i < 4; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; }\n  return 0;\n}\nfunction eventName(text) {\n  const app = text.match(/on application create io\\.tdshop\\.android\\.pos\\.(PosApp@\\w+)/);\n  if (app) return `on application create (${app[1]})`;\n  return text.replace(/^\\[POS\\]\\s*/, '').replace(/^-+\\s*/, '').split(/\\s*(?::|\\||io\\.tdshop)/)[0].trim();\n}\n\nreturn $input.all().map((item, i) => {\n  const lines = (item.json.stdout || '').split('\\n').map(s => s.trim()).filter(Boolean);\n  const ctxLine = lines.find(l => l.startsWith('CTX '));\n  const ctx = ctxLine ? JSON.parse(ctxLine.slice(4)) : null;\n  const t = ctx ? parsed.find(p => p.key === ctx.key && p.pairIndex === ctx.pairIndex) : parsed[i];\n  const A = t.instance, B = t.preInstance;\n\n  const errLine = lines.find(l => l.startsWith('ERR '));\n  const done = lines.includes('DONE');\n\n  // dedup ด้วย insertId -- log ที่อัปโหลดซ้ำจะมี insertId เดิมแต่ timestamp ต่างกัน (เจอใน SUP-14681)\n  const seen = new Set();\n  const events = [];\n  for (const l of lines) {\n    if (!l.startsWith('{')) continue;\n    const e = JSON.parse(l);\n    if (e.id && seen.has(e.id)) continue;\n    seen.add(e.id);\n    const who = e.text.includes(A) ? 'A' : e.text.includes(B) ? 'B'\n      : e.text.includes('on application create') ? 'APP' : 'MAIN';\n    const other = who === 'MAIN' ? ((e.text.match(/UUID : ([0-9a-f]{8})/) || [])[1] || '?') : null;\n    events.push({ ...e, who, other, isCreate: e.text.includes('On Create Main Activity'), name: eventName(e.text), ik: insertIdKey(e.id) });\n  }\n  events.sort((x, y) => (x.ts < y.ts ? -1 : x.ts > y.ts ? 1 : 0));\n\n  let status;\n  const bIdx = events.findIndex(e => e.who === 'B');\n  let aBefore = -1, aAfterFirst = -1, aLast = -1;\n  events.forEach((e, k) => { if (e.who === 'A') { if (k < bIdx) aBefore = k; if (k > bIdx && aAfterFirst === -1) aAfterFirst = k; aLast = k; } });\n  if (!done) status = 'QUERY_ERROR';\n  else if (bIdx === -1) status = 'NO_B';\n  else if (aBefore === -1) status = 'NO_A_BEFORE';\n  else if (aAfterFirst === -1) status = 'NO_A_AFTER';\n  else {\n    const between = events.slice(aBefore + 1, bIdx + 1);\n    const hasOpen = between.some(e => e.who === 'APP' || e.who === 'MAIN' || (e.who === 'B' && e.isCreate));\n    status = hasOpen ? 'MATCH' : 'NO_OPEN_EVENT';\n  }\n\n  // ช่วงที่ใช้ตัดสิน: ตั้งแต่ event แรกของ A ถึง event สุดท้ายของ A (รวม B / app create ที่อยู่ระหว่างนั้น)\n  const aFirst = events.findIndex(e => e.who === 'A');\n  const segStart = aFirst === -1 ? 0 : Math.min(aFirst, bIdx === -1 ? aFirst : bIdx);\n  const segEnd = aLast === -1 ? events.length - 1 : Math.max(aLast, bIdx);\n  const segment = events.slice(segStart, segEnd + 1);\n  const swRows = segment.filter(e => e.sw === '1');\n  const swDevDates = [...new Set(swRows.map(e => (e.dev || '').slice(0, 10)).filter(Boolean))].sort();\n\n  // ตัวช่วยสำหรับคนตรวจ: ลำดับจริงตาม insertId -- A ยังมี event หลัง B ตัวแรกจริงไหม\n  let insertIdHint = null;\n  if (swRows.length && bIdx !== -1) {\n    const bFirst = events.filter(e => e.who === 'B' && e.ik).sort((x, y) => cmpKey(x.ik.key, y.ik.key))[0];\n    const aEv = events.filter(e => e.who === 'A' && e.ik && bFirst && e.ik.device === bFirst.ik.device);\n    if (bFirst && aEv.length) insertIdHint = aEv.some(e => cmpKey(e.ik.key, bFirst.ik.key) > 0) ? 'A_AFTER_B' : 'A_BEFORE_B_ONLY';\n  }\n\n  // จุดสำคัญที่โชว์ใน comment (ไม่เกิน 4 จุด):\n  //   A ตัวสุดท้ายก่อน B > event เปิด app ตัวล่าสุดก่อน B > B ตัวแรก > A ตัวแรกหลัง B\n  // ส่งข้อมูลดิบไปให้ Build Ticket Results จัดข้อความเอง\n  const keyIdx = [];\n  if (bIdx === -1) {\n    if (aFirst !== -1) keyIdx.push(aFirst);\n  } else {\n    if (aBefore !== -1) keyIdx.push(aBefore);\n    let marker = -1;\n    for (let k = Math.max(aBefore, 0); k < bIdx; k++) if (events[k].who === 'APP' || events[k].who === 'MAIN') marker = k;\n    if (marker !== -1) keyIdx.push(marker);\n    keyIdx.push(bIdx);\n    if (aAfterFirst !== -1) keyIdx.push(aAfterFirst);\n  }\n  const rows = keyIdx.map(k => events[k]).map(e => ({ ts: e.ts, who: e.who, name: e.name, other: e.other, sw: e.sw === '1' }));\n\n  return {\n    json: {\n      key: t.key, pairIndex: t.pairIndex, pairCount: t.pairCount,\n      storeCode: t.storeCode, instance: A, preInstance: B, docDateTime: t.docDateTime, diffType: t.diffType,\n      status,\n      queryError: errLine ? JSON.parse(errLine.slice(4)) : (done ? null : (item.json.stderr || 'no output').slice(0, 200)),\n      timeSwingCount: swRows.length,\n      timeSwingDevDates: swDevDates,\n      insertIdHint,\n      rows,\n      currentStatus: t.currentStatus, currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
+      },
+      "id": "a33b5cf6-f508-4ddb-8cb7-66b4260d1daf",
+      "name": "Analyze Pair",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// รวมผลรายคู่เป็นรายการ์ด + เตรียมแถวที่จะลง Recon-Exclusion (เฉพาะคู่ที่เข้า pattern และไม่มี timeSwing)\n// comment ออกแบบให้อ่านจบในไม่กี่บรรทัด: ตารางสรุป 1 แถวต่อ 1 คู่ > ลำดับ event สั้นๆ > หมายเหตุ\nconst OK_TEXT = 'มี event เปิด app แทรกระหว่าง 2 instance';\nconst RESULT_TEXT = {\n  MATCH: 'เปิด app แทรก',\n  NO_B: 'ไม่พบ log ของ pre_instance',\n  NO_A_BEFORE: 'ไม่พบ instance ก่อน pre_instance',\n  NO_A_AFTER: 'ไม่พบ instance หลัง pre_instance',\n  NO_OPEN_EVENT: 'ไม่มีการเปิด app แทรก',\n  QUERY_ERROR: 'ดึง log ไม่สำเร็จ',\n};\nconst NOTE_TEXT = {\n  NO_B: 'ค้นหา pre_instance ในช่วง doc_date_time -10 นาที ถึง +24 ชม. แล้วไม่เจอ',\n  NO_A_BEFORE: 'ไม่พบ event ของ instance ก่อนที่ pre_instance จะเกิด',\n  NO_A_AFTER: 'หลัง pre_instance เกิดแล้ว ไม่พบ event ของ instance อีก',\n  NO_OPEN_EVENT: 'pre_instance เกิดขึ้นระหว่างที่ instance ยังทำงานอยู่ โดยไม่มีการเปิด app คั่น -- อาจเป็น singleTask ซ้อนจริง',\n};\n// ชื่อ event ใน log > คำอธิบายภาษาคน\nconst ACTION = [\n  [/On Create Main Activity|Main Activity onCreate|provide main view model/i, 'ถูกสร้าง'],\n  [/On Resume/i, 'กลับมาทำงาน'],\n  [/On Start/i, 'เริ่มทำงาน'],\n  [/On Pause/i, 'ถูกพักไว้'],\n  [/On Stop/i, 'หยุดทำงาน'],\n  [/Save Instance State/i, 'บันทึกสถานะก่อนหยุด'],\n  [/On Destroy/i, 'ถูกปิด'],\n];\nconst action = name => (ACTION.find(([re]) => re.test(name)) || [null, name])[1];\n\nconst bkk = iso => new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString(); // ISO แต่เป็นเวลาไทย\nconst short = uuid => uuid.slice(0, 8);\nconst fmtCardTime = dt => `${dt.slice(8, 10)}/${dt.slice(5, 7)} ${dt.slice(11, 19)}`; // 2026-10-12T19:21:05 > 12/10 19:21:05\n\nfunction describe(r) {\n  if (r.who === 'APP') return 'เปิด app ใหม่';\n  if (r.who === 'MAIN') return `หน้าจอหลักตัวอื่นถูกสร้าง (${r.other})`;\n  return `*${r.who === 'A' ? 'instance' : 'pre_instance'}* ${action(r.name)}`;\n}\n\nfunction timeline(p) {\n  const cardDate = p.docDateTime.slice(0, 10);\n  return p.rows.map(r => {\n    const t = bkk(r.ts);\n    const time = t.slice(0, 10) === cardDate ? t.slice(11, 19) : `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 19)}`;\n    return `* ${time} -- ${describe(r)}${r.sw ? ' _(timeSwing: เวลาไม่น่าเชื่อถือ)_' : ''}`;\n  });\n}\n\nfunction resultText(p) {\n  if (p.status === 'MATCH' && p.timeSwingCount > 0) return 'รอตรวจ: พบ timeSwing';\n  return RESULT_TEXT[p.status] + (p.timeSwingCount > 0 ? ' + timeSwing' : '');\n}\n\nconst grouped = {};\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  if (!grouped[r.key]) grouped[r.key] = { key: r.key, pairs: [], firstIndex: i, currentStatus: r.currentStatus, currentAssignee: r.currentAssignee };\n  grouped[r.key].pairs.push(r);\n});\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn Object.values(grouped).map(ticket => {\n  const pairs = ticket.pairs.sort((a, b) => a.pairIndex - b.pairIndex);\n  const multi = pairs.length > 1;\n  const sheetRows = [];\n  const lines = [`*Auto POS SingleTask Check* (${now})`];\n\n  // 1) ตารางสรุป: 1 แถวต่อ 1 คู่\n  // ผลตรวจอยู่คอลัมน์แรก -- Daily Digest ตัดข้อความยาวเกิน 80 ตัวอักษร ถ้าไว้ท้ายจะโดนตัดหาย\n  lines.push(`||${multi ? 'คู่||' : ''}ผลตรวจ||ร้าน||instance||pre_instance||เวลาในการ์ด||`);\n  for (const p of pairs) {\n    if (p.status === 'MATCH' && p.timeSwingCount === 0) {\n      sheetRows.push({ store_code: p.storeCode, instance: p.instance, pre_instance: p.preInstance, comment: `${OK_TEXT} (${ticket.key})` });\n    }\n    lines.push(`|${multi ? `${p.pairIndex + 1}|` : ''}${resultText(p)}|${p.storeCode}|${short(p.instance)}|${short(p.preInstance)}|${fmtCardTime(p.docDateTime)}|`);\n  }\n\n  // 2) ลำดับ event + หมายเหตุ ของแต่ละคู่\n  for (const p of pairs) {\n    lines.push('', `*ลำดับ event${multi ? ` คู่ที่ ${p.pairIndex + 1}` : ''}* (เวลาไทย)`);\n    if (p.status === 'QUERY_ERROR') {\n      lines.push(`ดึง log จาก GCP ไม่สำเร็จ${p.queryError ? ': ' + p.queryError : ''}`);\n      continue;\n    }\n    if (p.rows.length) lines.push(...timeline(p));\n    else lines.push('ไม่พบ event ของ instance และ pre_instance');\n    if (NOTE_TEXT[p.status]) lines.push(NOTE_TEXT[p.status]);\n    if (p.timeSwingCount > 0) {\n      const devDates = p.timeSwingDevDates.join(', ') || '?';\n      const hint = p.insertIdHint === 'A_BEFORE_B_ONLY' ? 'ลำดับจริง (ตาม insertId): instance เกิดก่อน pre_instance ทั้งหมด ไม่ได้กลับมาหลัง pre_instance'\n        : p.insertIdHint === 'A_AFTER_B' ? 'ลำดับจริง (ตาม insertId): instance ยังมี event หลัง pre_instance เกิด' : '';\n      lines.push(`(!) นาฬิกาเครื่องเพี้ยนเป็น ${devDates} (${p.timeSwingCount} บรรทัด) เวลาของ log ชุดนี้คือเวลาที่ส่ง log ขึ้นมา ไม่ใช่เวลาที่เกิดจริง`);\n      if (hint) lines.push(hint);\n    }\n  }\n\n  const tsPairs = pairs.filter(p => p.timeSwingCount > 0);\n  const errPairs = pairs.filter(p => p.status === 'QUERY_ERROR');\n  const badPairs = pairs.filter(p => p.timeSwingCount === 0 && p.status !== 'MATCH' && p.status !== 'QUERY_ERROR');\n  const needsWork = tsPairs.length > 0 || badPairs.length > 0 || errPairs.length > 0;\n\n  const signature = pairs.map(p => `${short(p.instance)}:${p.status}:${p.timeSwingCount > 0 ? 'ts' : 'clean'}`).join(',');\n\n  return {\n    json: {\n      key: ticket.key,\n      storeCode: pairs[0].storeCode,\n      needsWork,\n      tsPairs: tsPairs.length,\n      badPairs: badPairs.length,\n      errPairs: errPairs.length,\n      pairCount: pairs.length,\n      commentBody: lines.join('\\n'),\n      sheetRows,\n      signature,\n      currentStatus: ticket.currentStatus,\n      currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: ticket.firstIndex,\n  };\n});\n"
+      },
+      "id": "08c8b7cb-1649-4244-b70b-703630bebe64",
+      "name": "Build Ticket Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbwu0uZEb_84a2fH1J72G4wXwVjzw5mENw5AOmlq079xu8bJ07Ob-APKgGCPWSLm04bk/exec",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ key: $json.key, rows: $json.sheetRows }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "1340c990-fae6-4eaa-bf6e-06a3c3a07be5",
+      "name": "Write Exclusion Rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        -192
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "51OEjNP4xQalVQYC",
+          "name": "Query Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// รับผลจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const sheetOk = t.sheetRows.length === 0 || (resp.statusCode < 300 && body.ok === true);\n  const needsWork = t.needsWork || !sheetOk;\n\n  // สรุปท้าย comment: 1 บรรทัดต่อ 1 เรื่อง (/) = ผ่าน, (!) = รอคนตรวจ, (x) = ผิดปกติ\n  const closing = [];\n  if (!needsWork) {\n    closing.push('(/) มี event เปิด app แทรกระหว่าง 2 instance -- บันทึกลง Recon-Exclusion แล้ว ปิด ticket อัตโนมัติครับ');\n  } else {\n    if (t.sheetRows.length && sheetOk) closing.push(`(/) คู่ที่ผ่านบันทึกลง Recon-Exclusion แล้ว ${t.sheetRows.length} คู่`);\n    if (t.sheetRows.length && !sheetOk) closing.push(`(x) บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || 'HTTP ' + (resp.statusCode ?? '?')}) -- รบกวนกรอกเองครับ`);\n    if (t.tsPairs) closing.push('(!) พบ timeSwing -- รบกวนตรวจสอบลำดับ event เองก่อนครับ (ยังไม่บันทึกลง Recon-Exclusion)');\n    if (t.errPairs) closing.push('(!) ดึง log จาก GCP ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ');\n    if (t.badPairs) closing.push('(x) ไม่พบการเปิด app แทรกระหว่าง 2 instance -- รบกวนตรวจสอบเพิ่มเติมครับ');\n  }\n\n  return {\n    json: {\n      key: t.key,\n      storeCode: t.storeCode,\n      needsWork,\n      comment: `${t.commentBody}\\n\\n${closing.join('\\n')}`,\n      signature: `${t.signature}|sheet:${t.sheetRows.length ? (sheetOk ? 'ok' : 'fail') : 'none'}`,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
+      },
+      "id": "4ed83404-ddd1-4bfc-9daa-fb1652d7ac9e",
+      "name": "Group By Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Write Exclusion Rows\n\nPOST แถวที่ผ่าน (เข้า pattern + ไม่มี timeSwing) ไปที่ Apps Script web app ซึ่งเขียนลงแท็บ `POS-SingleTask` ของชีต Recon-Exclusion\n\n- URL: Web app URL จาก deployment ของ `pos-singletask-exclusion.gs`\n- Credential: **Query Auth** ชื่อ `secret` ค่า = SECRET ใน Script Properties\n- เรียกทุกการ์ด (rows ว่างก็ได้ script ตอบ ok) -- Apps Script กันแถวซ้ำด้วย store_code+instance+pre_instance เอง",
+        "height": 300,
+        "width": 380,
+        "color": 4
+      },
+      "id": "cb4fda69-7e11-41c6-be7d-85117613a226",
+      "name": "Sticky Note: Write Exclusion Rows",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current User": {
+      "main": [
+        [
+          {
+            "node": "Get Open POS SingleTask Tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Heartbeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group By Ticket": {
+      "main": [
+        [
+          {
+            "node": "Assign to Me",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign to Me": {
+      "main": [
+        [
+          {
+            "node": "Get Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Already Reported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Reported": {
+      "main": [
+        [
+          {
+            "node": "Edit Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Comment": {
+      "main": [
+        [
+          {
+            "node": "Set Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Open": {
+      "main": [
+        [
+          {
+            "node": "Get Transitions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transitions": {
+      "main": [
+        [
+          {
+            "node": "Filter In Progress ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter In Progress ID": {
+      "main": [
+        [
+          {
+            "node": "Do Transition to In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Do Transition to In Progress": {
+      "main": [
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is In Progress": {
+      "main": [
+        [
+          {
+            "node": "Needs Work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Work": {
+      "main": [
+        [
+          {
+            "node": "Flag as Impediment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Flag": {
+      "main": [
+        [
+          {
+            "node": "Transition to Close",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Comment": {
+      "main": [
+        [
+          {
+            "node": "Edit Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Entry": {
+      "main": [
+        [
+          {
+            "node": "Convert Digest to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Digest to File": {
+      "main": [
+        [
+          {
+            "node": "Write Digest to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heartbeat": {
+      "main": [
+        [
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Digest Input": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Open POS SingleTask Tickets": {
+      "main": [
+        [
+          {
+            "node": "Parse Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Ticket": {
+      "main": [
+        [
+          {
+            "node": "Build GCloud Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build GCloud Command": {
+      "main": [
+        [
+          {
+            "node": "Run GCloud Log Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run GCloud Log Query": {
+      "main": [
+        [
+          {
+            "node": "Analyze Pair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Pair": {
+      "main": [
+        [
+          {
+            "node": "Build Ticket Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Ticket Results": {
+      "main": [
+        [
+          {
+            "node": "Write Exclusion Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Exclusion Rows": {
+      "main": [
+        [
+          {
+            "node": "Group By Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false,
+  "pinData": {}
+}
