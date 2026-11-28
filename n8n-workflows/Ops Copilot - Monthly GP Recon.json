@@ -1,0 +1,179 @@
+{
+  "name": "Ops Copilot - Monthly GP Recon (Schedule)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10 1-4,28-31 * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "id": "7e725a9b-f57c-410b-b806-0a50b6fcb4ad",
+      "name": "Schedule Trigger",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "46135881-8f20-4dcc-aef2-86620ff654ed",
+      "name": "When clicking ‘Execute workflow’",
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bbe22dd8-3bb1-4ea6-be22-8abeab748b40",
+              "name": "teams",
+              "value": "open",
+              "type": "string"
+            },
+            {
+              "id": "07cf1036-954f-4d76-b08c-13c5864ca989",
+              "name": "month",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "30e1dc90-52d0-4625-a234-e4a5b46d7f95",
+      "name": "Settings",
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/jobs/monthly-gp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ teams: $json.teams, ...($json.month ? { month: $json.month } : {}) }) }}",
+        "options": {
+          "timeout": 600000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "bad65970-2f97-449c-99ca-4f8122771c11",
+      "name": "Run Monthly GP (Ops Copilot)",
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Ops Copilot Job Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ops-copilot answers 200 + ok:true with a summary; anything else fails this execution (red in the list).\nconst res = $input.first().json;\nconst body = res.body ?? {};\nif (res.statusCode !== 200 || !body.ok) {\n  const why = body.message ?? body.detail ?? JSON.stringify(body).slice(0, 300);\n  throw new Error(`ops-copilot ตอบ ${res.statusCode}: ${why}`);\n}\nconst summary = `Monthly GP ${body.month}: board ${body.stores} สาขา · not synced ${body.notSynced} · ลงชีต ${body.toFollow} สาขา`\n  + ` · แท็บ ${body.sheet?.tab ?? '-'} · Teams ${body.teams}`;\nreturn [{ json: { summary, ...body } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "946f2645-70cd-424d-a52c-ef7b0a6d4786",
+      "name": "Check Result",
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Monthly Reconcile : Daily Gross Profit (ผ่าน Ops Copilot)\n\nn8n แค่ตั้งเวลา งานจริงทำใน ops-copilot เหมือนกดปุ่ม Run: เช็ค board → ลงชีต CS แท็บวันนี้ → ส่งการ์ด Teams\n\n- **เวลา:** วันที่ 28–31 และ 1–4 เวลา 10:30 (หลัง board Month End Readiness อัปเดต 09:00)\n- **ต้องพร้อม:** Mac เปิด + ต่อ VPN + ops-copilot รันอยู่ (`DATA_SOURCE=cjx ./run.sh`)\n- **Settings › month:** ว่าง = ให้ ops-copilot เลือกเอง (วันที่ 28 ขึ้นไป = เดือนนี้, 1–27 = เดือนก่อน) หรือใส่ `2026-10`\n- **Settings › teams:** `open` = ส่งการ์ดเข้าห้อง CS เฉพาะรอบที่มีร้านต้องตาม · `always` = ส่งทุกรอบ · `never` = ลงชีตอย่างเดียว\n- **Credential:** Header Auth · Name `X-Job-Token` · Value = `job_token` ใน ops-copilot/config.local.json\n- ops-copilot ตอบไม่ ok หรือต่อไม่ได้ → execution ขึ้นแดงพร้อมเหตุผล",
+        "height": 400,
+        "width": 520,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "84efda5b-4674-4af8-9f52-938f2d31ffd2",
+      "name": "Sticky Note: How it works",
+      "position": [
+        240,
+        -460
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Run Monthly GP (Ops Copilot)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Monthly GP (Ops Copilot)": {
+      "main": [
+        [
+          {
+            "node": "Check Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok"
+  },
+  "active": false,
+  "pinData": {}
+}
