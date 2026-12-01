@@ -1,0 +1,1485 @@
+{
+  "name": "ProActive - POS Assortment Check",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "bbc69763-20ea-4155-917d-6448ebb3fa6c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "jql": "project = SUP AND labels = PS_Front AND summary ~ \"\\\"POS Assortment\\\"\" AND statusCategory != Done ORDER BY created ASC"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9ebe3862-e29c-4663-bf85-ce84fa442224",
+      "name": "Get Open POS Assortment Tickets",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const issue = item.json;\n  const desc = issue.fields.description || '';\n\n  const barcodeMatch = desc.match(/\\|\\|\\s*Barcode\\s*\\|\\s*([^\\|\\n]+?)\\s*\\|/);\n  const storeCodesMatch = desc.match(/\\|\\|\\s*Store Codes\\s*\\|([\\s\\S]*?)\\|\\s*\\n/);\n\n  if (!barcodeMatch || !storeCodesMatch) {\n    continue; // ตั๋วที่แกะข้อมูลไม่ได้ ข้ามไปก่อน\n  }\n\n  const storeCodesRaw = storeCodesMatch[1].replace(/\\{noformat\\}/g, '');\n  const storeCodes = storeCodesRaw.trim().split(/[\\s,]+/).filter(Boolean);\n\n  if (storeCodes.length === 0) continue;\n\n  results.push({\n    json: {\n      key: issue.key,\n      summary: issue.fields.summary,\n      barcode: barcodeMatch[1],\n      store_codes: storeCodes,\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1ed642cd-9381-423b-9744-d4790196d81d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "collection": "stores",
+        "options": {
+          "limit": 1,
+          "sort": "={\"_id\": -1}"
+        },
+        "query": "={ \"code\": { \"$in\": [\"{{ $json.store_codes }}\"] } }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        0
+      ],
+      "id": "bcf88590-a2f1-43db-b109-c3fc4348432e",
+      "name": "Find Store",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "pos_assortments",
+        "options": {
+          "limit": 1,
+          "sort": "={\"_id\": -1}",
+          "projection": "={ \"_id\": 0, \"articleNo\": 1, \"storeNo\": 1, \"createdDate\": 1, \"lastModifiedDate\": 1, \"lastSyncedDate\": 1, \"barcode\": 1 }"
+        },
+        "query": "={ \"storeNo\": \"{{ $json.storeNo }}\", \"barcode\": \"{{ $json.barcode }}\" }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        0
+      ],
+      "id": "724aedff-d863-4061-8fe0-626792d62a97",
+      "name": "Find Assortment",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9310baf0-6676-4180-9b0b-0631db3a4c56",
+              "leftValue": "={{ $json.storeNo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "9f9876a2-9be9-4e87-b733-1db188ee418e",
+      "name": "Store Found"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "109e6baa-fe84-4526-a83d-5a5cccaeae14",
+              "leftValue": "={{ $json.articleNo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1408,
+        -96
+      ],
+      "id": "21867e56-bab7-4e6e-aedc-b7fdc69d59c5",
+      "name": "Is Synced"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "store_codes",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "c69cb6ac-7df9-4085-b3ab-b9e245e73b85",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "collection": "hold_orders",
+        "options": {
+          "limit": 20,
+          "sort": "={\"dateTo\": -1}"
+        },
+        "query": "={ \"storeCode\": \"{{ $json.store_codes }}\" }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1584,
+        0
+      ],
+      "id": "4fd9b005-fbc6-441d-83c1-78a9e27c8529",
+      "name": "Find Hold Reason",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "r20IVYTzLGvolJ4L",
+          "name": "MongoDB account (order db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst byStore = {};\nfor (const item of $input.all()) {\n  const doc = item.json;\n  if (!doc || !doc.storeCode) continue;\n  (byStore[doc.storeCode] ||= []).push(doc);\n}\nconst priorItems = $('Merge Assortment Info').all().filter(t => !t.json.articleNo);\nreturn priorItems.map((t) => {\n  const candidates = byStore[t.json.store_codes] || [];\n  let holdReason = '-';\n  for (const doc of candidates) {\n    if (doc.dateFrom && doc.dateTo) {\n      const from = new Date(doc.dateFrom);\n      const to = new Date(doc.dateTo);\n      if (now >= from && now <= to && doc.reason) { holdReason = doc.reason; break; }\n    }\n  }\n  return { json: { ...t.json, holdReason } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "d6d2afce-913f-4b8d-8442-28dabab75e6e",
+      "name": "Check Hold Active"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fde269b0-7170-40f6-92cd-bc7200bab7a4",
+              "name": "=key",
+              "value": "={{ $json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "4ec2a0a3-be9b-4e98-8cc4-b31bacdc9cfc",
+              "name": "=storeCode",
+              "value": "={{ $json.store_codes }}",
+              "type": "string"
+            },
+            {
+              "id": "d1272916-36e2-43d9-a1fa-9950515dc8f3",
+              "name": "=storeNo",
+              "value": "={{ $json.storeNo }}",
+              "type": "string"
+            },
+            {
+              "id": "c6c3aa93-3962-4a04-ac79-059bb5070295",
+              "name": "status",
+              "value": "synced",
+              "type": "string"
+            },
+            {
+              "id": "f74ec3c9-2052-4369-b60d-fcf56d2e1315",
+              "name": "=articleNo",
+              "value": "={{ $json.articleNo }}",
+              "type": "string"
+            },
+            {
+              "id": "85887d0a-5ee2-4137-84a5-10f36d8e2d22",
+              "name": "holdReason",
+              "value": "-",
+              "type": "string"
+            },
+            {
+              "id": "bdebf8af-fb4a-4808-8001-55e93bdb3458",
+              "name": "solution",
+              "value": "-",
+              "type": "string"
+            },
+            {
+              "id": "774661e3-fc00-4f33-9f85-2a994a5687ac",
+              "name": "=barcode",
+              "value": "={{ $json.barcode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1632,
+        -192
+      ],
+      "id": "8a7e112d-29db-4345-a241-de1be1298cd8",
+      "name": "Result: Synced"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4af18173-934e-46e5-b03c-b9c77f387a67",
+              "name": "=key",
+              "value": "={{ $json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "a6350f8c-7b67-4b8f-b7f6-d83f9854e864",
+              "name": "=storeCode",
+              "value": "={{ $json.store_codes }}",
+              "type": "string"
+            },
+            {
+              "id": "40f20733-f90c-468a-bf20-34e7c17e9ec1",
+              "name": "=storeNo",
+              "value": "={{ $json.storeNo }}",
+              "type": "string"
+            },
+            {
+              "id": "d2a854d0-6599-4a42-946f-e39e1fe65950",
+              "name": "status",
+              "value": "not_synced",
+              "type": "string"
+            },
+            {
+              "id": "b61e1015-6467-4ac2-81c8-3d0c76922b65",
+              "name": "=articleNo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "6016ad39-390f-47f7-b9b8-9760dfe51bb8",
+              "name": "=holdReason",
+              "value": "={{ $json.holdReason }}",
+              "type": "string"
+            },
+            {
+              "id": "443edd5c-890c-4b94-a492-dc8429e81841",
+              "name": "=solution",
+              "value": "pls export DB to re-check on Assortment table. If not found Run POS-Assortment on Jenkins",
+              "type": "string"
+            },
+            {
+              "id": "49889fde-2448-4ea5-855e-2e445d9edb37",
+              "name": "=barcode",
+              "value": "={{ $json.barcode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2032,
+        0
+      ],
+      "id": "ea33eb27-177b-4fbf-987a-50111a8df015",
+      "name": "Result: Not Synced"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "126dd84b-f823-4ec8-8908-c39741b4f133",
+              "name": "=key",
+              "value": "={{ $json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "f230fe61-82d0-4a01-8837-be3b16d41557",
+              "name": "=storeCode",
+              "value": "={{ $json.store_codes }}",
+              "type": "string"
+            },
+            {
+              "id": "de2c9e30-f11c-46be-b98d-a071ce0dcbcb",
+              "name": "=storeNo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "1644a0c4-81ee-4373-a53e-75f2583ca94e",
+              "name": "status",
+              "value": "store_not_found",
+              "type": "string"
+            },
+            {
+              "id": "adc2a9bb-60b7-41ec-8f01-af7965a5471b",
+              "name": "articleNo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "20334729-c264-41b7-9f7c-b57536c9cc9b",
+              "name": "holdReason",
+              "value": "-",
+              "type": "string"
+            },
+            {
+              "id": "b4e4fed6-60a0-433d-ba50-71bf5a330f70",
+              "name": "solution",
+              "value": "={{ 'Can not find ' + $json.store_codes + ' pls check storeCode input' }}",
+              "type": "string"
+            },
+            {
+              "id": "382e572e-600a-4ff4-89f0-5227abd5513c",
+              "name": "=barcode",
+              "value": "={{ $json.barcode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1408,
+        96
+      ],
+      "id": "be755fc5-2ccc-45e3-8f52-fae0ee9cf9e1",
+      "name": "Result: Store Not Found"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\n\n// สถานะร้านจาก store.stores (Find Store) -- ร้านที่ status = INACTIVE คือปิดร้าน/terminate ไปแล้ว\n// (เช่น TH000119 TERMINATE_STORE 2026-10-13) ไม่ต้องรอ assortment sync อีก ถือว่าไม่ต้องทำอะไร\n// ใช้ status อย่างเดียว ไม่ใช้ saleStatus เพราะร้านใหม่ที่ยังไม่เปิดขายเป็น ACTIVE + saleStatus DISABLE (เช่น TH004051)\nconst storeStatusByCode = {};\nfor (const item of $('Find Store').all()) {\n  const doc = item.json;\n  if (doc && doc.code) storeStatusByCode[doc.code] = String(doc.status || '').trim().toUpperCase();\n}\nconst isInactiveStore = code => storeStatusByCode[code] === 'INACTIVE';\n\nconst grouped = {};\nfor (let i = 0; i < inputItems.length; i++) {\n  const row = inputItems[i].json;\n  if (!grouped[row.key]) {\n    grouped[row.key] = { key: row.key, barcode: row.barcode, results: [], firstIndex: i };\n  }\n  // ร้านที่ยังไม่ sync แต่ร้านปิดไปแล้ว -> status 'inactive' (ไม่ต้องทำต่อ) -- ร้านที่ sync แล้วคงเป็น synced\n  // ส่วน store_not_found ไม่แตะ เพราะหาร้านไม่เจอก็ไม่รู้สถานะร้าน\n  const status = row.status === 'not_synced' && isInactiveStore(row.storeCode) ? 'inactive' : row.status;\n  grouped[row.key].results.push({\n    storeCode: row.storeCode,\n    status,\n    holdReason: status === 'inactive' ? '-' : row.holdReason,\n  });\n}\n\nfunction formatComment(ticket) {\n  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n  // โชว์แค่ร้านที่ยังไม่ sync เท่านั้น -- ร้านที่ sync แล้วไม่ actionable ไม่ต้องโชว์ (เดิมโชว์ทุกร้าน\n  // ทำให้ ticket ที่เช็คหลายสิบร้านตารางยาวเกินจำเป็น) แล้วจัดกลุ่มตาม holdReason เดียวกันไว้แถว\n  // เดียวกัน (store หลายร้านอาจติด hold เหตุผลเดียวกันพร้อมกัน) ลดจำนวนแถวลงอีก ส่วน solution เป็น\n  // ข้อความคงที่ไม่เปลี่ยนตามร้านอยู่แล้ว เลยย้ายไปพูดครั้งเดียวตรง closing line แทนที่จะพิมพ์ซ้ำทุกแถว\n  const notSynced = ticket.results.filter(r => r.status !== 'synced' && r.status !== 'inactive');\n  const inactive = ticket.results.filter(r => r.status === 'inactive');\n\n  const lines = [\n    `*Auto POS Assortment Check* (${now})`,\n    `barcode: ${ticket.barcode}`,\n  ];\n  if (notSynced.length) {\n    const byReason = {};\n    for (const r of notSynced) {\n      const key = r.holdReason || '-';\n      (byReason[key] ||= []).push(r.storeCode);\n    }\n    lines.push(`ร้านที่ยังไม่ sync (${notSynced.length} ร้าน):`);\n    lines.push('|| holdReason | ร้านค้า ||');\n    for (const [reason, stores] of Object.entries(byReason)) {\n      lines.push(`| ${reason} | ${stores.join(', ')} |`);\n    }\n  }\n  if (inactive.length) {\n    lines.push(`ร้านที่ยังไม่ sync แต่เป็นร้าน INACTIVE (ปิดร้านแล้ว ไม่ต้อง sync assortment) (${inactive.length} ร้าน): ${inactive.map(r => r.storeCode).join(', ')}`);\n  }\n  const allSynced = notSynced.length === 0;\n  lines.push(!allSynced\n    ? 'ยังมีร้านค้าที่ยังไม่ sync — pls export DB to re-check on Assortment table. If not found Run POS-Assortment on Jenkins'\n    : inactive.length\n      ? 'ร้านที่ยัง active sync assortment ครบแล้ว ร้านที่เหลือเป็นร้าน INACTIVE ทั้งหมด -- ปิด ticket อัตโนมัติครับ'\n      : 'ทุกร้านค้า sync assortment แล้วครับ ปิด ticket อัตโนมัติ');\n  // holdReason รวมอยู่ใน signature ด้วย -- ถ้า hold เปลี่ยน (แม้ status ยังไม่ sync เหมือนเดิม) ต้องถือ\n  // ว่าข้อมูลเปลี่ยน จะได้ไม่ค้าง comment เก่าที่ hold reason ผิดพลาดไปแล้ว (ตรงกับบั๊กที่เพิ่งแก้ไป)\n  const signature = ticket.results.map(r => `${r.storeCode}:${r.status}:${r.holdReason || '-'}`).join(',');\n  return { comment: lines.join('\\n'), signature, needsWork: !allSynced };\n}\n\nconst issues = $('Get Open POS Assortment Tickets').all().map(i => i.json);\n\nreturn Object.values(grouped).map(ticket => {\n  const issue = issues.find(i => i.key === ticket.key);\n  const { comment, signature, needsWork } = formatComment(ticket);\n  return {\n    json: {\n      key: ticket.key,\n      barcode: ticket.barcode,\n      needsWork,\n      comment,\n      signature,\n      currentStatus: issue?.fields?.status?.name,\n      currentAssignee: issue?.fields?.assignee?.name || issue?.fields?.assignee?.accountId || null,\n    },\n    pairedItem: ticket.firstIndex,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        -208
+      ],
+      "id": "baa27e49-dc16-436e-9c3b-bcbbe22eff22",
+      "name": "Group By Ticket"
+    },
+    {
+      "parameters": {
+        "url": "https://jira.tdshop.io/rest/api/2/myself",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        -192
+      ],
+      "id": "82557676-239f-40bd-b5c5-6193fe575998",
+      "name": "Get Current User",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $json.key }}",
+        "updateFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
+            "mode": ""
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -208
+      ],
+      "id": "b4eedf03-fc89-4a41-adcc-4798d359997b",
+      "name": "Assign to Me",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f456c0c4-9ffa-4356-8de0-b5e3b995e338",
+              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
+              "rightValue": "={{ $('Group By Ticket').all()[$itemIndex].json.signature }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-comment-id",
+              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2624,
+        -208
+      ],
+      "id": "703f5d5a-3ded-4820-a5e2-855bff838971",
+      "name": "Already Reported"
+    },
+    {
+      "parameters": {
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2432,
+        -208
+      ],
+      "id": "c1fc8680-fc61-4aba-8736-58c219bfc70f",
+      "name": "Get Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "resource": "issueComment",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "comment": "={{ $('Group By Ticket').item.json.comment }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        0
+      ],
+      "id": "69b65e28-848c-4efe-af96-7ca9709b5868",
+      "name": "Post Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8a8beee4-1012-4187-bee7-b3cfc11365d0",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2688,
+        0
+      ],
+      "id": "586f04af-22f1-4e5f-897f-3a9b938eab69",
+      "name": "Is Open"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "transitions",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        -96
+      ],
+      "id": "b71f63d0-0fdc-41be-b186-6f38e51837e1",
+      "name": "Get Transitions",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3104,
+        -80
+      ],
+      "id": "1bf1478f-e9e6-4277-92de-1e0c72321531",
+      "name": "Filter In Progress ID"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
+        "updateFields": {
+          "statusId": {
+            "__rl": true,
+            "value": "={{ $json.transitionId }}",
+            "mode": "id"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3328,
+        -80
+      ],
+      "id": "f6a56dc7-059c-4c24-83d8-71da3263a49c",
+      "name": "Do Transition to In Progress",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e9df5d8d-a521-4fd5-aee8-a9d7a18d4625",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "19ecd69f-1855-4701-8333-1f5b026fadb9",
+              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
+              "rightValue": "In Progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3552,
+        -80
+      ],
+      "id": "6f88bc12-c063-4fac-8cec-63e42b99a32c",
+      "name": "Is In Progress"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "57fbf898-5498-4efb-b084-ac8b4e6ed564",
+              "leftValue": "={{ $('Group By Ticket').item.json.needsWork }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3776,
+        -176
+      ],
+      "id": "367cbaf9-43a6-46f8-a796-9902611f8c2b",
+      "name": "Needs Work"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4000,
+        -80
+      ],
+      "id": "6fd1f247-d5b2-438a-b216-870763411f18",
+      "name": "Remove Flag",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/transitions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4224,
+        -80
+      ],
+      "id": "40d6a9e9-b0df-4ce4-b88a-433fd0906dbc",
+      "name": "Transition to Close",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4000,
+        -272
+      ],
+      "id": "db015ba1-eb58-49f3-b648-5e59f2e965b1",
+      "name": "Flag as Impediment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ signature: $('Group By Ticket').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2528,
+        96
+      ],
+      "id": "assortment-set-sig-prop",
+      "name": "Set Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Group By Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
+        "height": 260,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3552,
+        -360
+      ],
+      "id": "assortment-sticky-is-in-progress",
+      "name": "Sticky Note: Is In Progress"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1882,
+        -58
+      ],
+      "id": "assortment-merge-results",
+      "name": "Merge Results"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/comment/{{ $json.body.value.commentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Group By Ticket').item.json.comment }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2656,
+        -428
+      ],
+      "id": "edit-comment-inplace",
+      "name": "Edit Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\nconst tickets = $input.all()\n  .map(item => item.json)\n  .filter(j => !j.__heartbeat)\n  .map(j => ({\n    key: j.key,\n    needsWork: j.needsWork,\n    comment: j.comment,\n    context: j.barcode || j.memberId || null,\n  }));\nreturn {\n  json: {\n    checkName: 'POS Assortment Check',\n    runAt: now,\n    tickets,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        92
+      ],
+      "id": "digest-assort-build",
+      "name": "Build Digest Entry"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "once",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "pos-assortment-check.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2256,
+        92
+      ],
+      "id": "digest-assort-convert",
+      "name": "Convert Digest to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/pos-assortment-check.json",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2480,
+        92
+      ],
+      "id": "digest-assort-write",
+      "name": "Write Digest to Disk",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -352
+      ],
+      "id": "schedule-trigger-1015",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { __heartbeat: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1832,
+        252
+      ],
+      "id": "digest-heartbeat",
+      "name": "Heartbeat"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1932,
+        92
+      ],
+      "id": "digest-merge-input",
+      "name": "Merge Digest Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const byCode = {};\nfor (const item of $input.all()) {\n  const doc = item.json;\n  if (!doc || !doc.code) continue;\n  byCode[doc.code] = doc;\n}\nreturn $('Split Out').all().map((t) => {\n  const store = byCode[t.json.store_codes] || null;\n  return { json: { ...t.json, storeNo: store ? (store.no || null) : null } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -140
+      ],
+      "id": "merge-store-info",
+      "name": "Merge Store Info"
+    },
+    {
+      "parameters": {
+        "jsCode": "const byKey = {};\nfor (const item of $input.all()) {\n  const doc = item.json;\n  if (!doc || !doc.storeNo) continue;\n  byKey[`${doc.storeNo}|${doc.barcode}`] = doc;\n}\nconst priorItems = $('Merge Store Info').all().filter(t => t.json.storeNo);\nreturn priorItems.map((t) => {\n  const found = byKey[`${t.json.storeNo}|${t.json.barcode}`] || null;\n  return { json: { ...t.json, articleNo: found ? (found.articleNo || null) : null } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1290,
+        -140
+      ],
+      "id": "merge-assortment-info",
+      "name": "Merge Assortment Info"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Store": {
+      "main": [
+        [
+          {
+            "node": "Merge Store Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Assortment": {
+      "main": [
+        [
+          {
+            "node": "Merge Assortment Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Found": {
+      "main": [
+        [
+          {
+            "node": "Find Assortment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result: Store Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Find Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Synced": {
+      "main": [
+        [
+          {
+            "node": "Result: Synced",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Hold Reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Hold Reason": {
+      "main": [
+        [
+          {
+            "node": "Check Hold Active",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Hold Active": {
+      "main": [
+        [
+          {
+            "node": "Result: Not Synced",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result: Synced": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result: Not Synced": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Group By Ticket": {
+      "main": [
+        [
+          {
+            "node": "Assign to Me",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current User": {
+      "main": [
+        [
+          {
+            "node": "Get Open POS Assortment Tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Heartbeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign to Me": {
+      "main": [
+        [
+          {
+            "node": "Get Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Reported": {
+      "main": [
+        [
+          {
+            "node": "Edit Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Comment": {
+      "main": [
+        [
+          {
+            "node": "Set Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Open": {
+      "main": [
+        [
+          {
+            "node": "Get Transitions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transitions": {
+      "main": [
+        [
+          {
+            "node": "Filter In Progress ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter In Progress ID": {
+      "main": [
+        [
+          {
+            "node": "Do Transition to In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Do Transition to In Progress": {
+      "main": [
+        [
+          {
+            "node": "Is In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is In Progress": {
+      "main": [
+        [
+          {
+            "node": "Needs Work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Work": {
+      "main": [
+        [
+          {
+            "node": "Flag as Impediment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Flag": {
+      "main": [
+        [
+          {
+            "node": "Transition to Close",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Open POS Assortment Tickets": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result: Store Not Found": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Already Reported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Group By Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Comment": {
+      "main": [
+        [
+          {
+            "node": "Is Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Entry": {
+      "main": [
+        [
+          {
+            "node": "Convert Digest to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Digest to File": {
+      "main": [
+        [
+          {
+            "node": "Write Digest to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heartbeat": {
+      "main": [
+        [
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Digest Input": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Store Info": {
+      "main": [
+        [
+          {
+            "node": "Store Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Assortment Info": {
+      "main": [
+        [
+          {
+            "node": "Is Synced",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false,
+  "pinData": {}
+}
