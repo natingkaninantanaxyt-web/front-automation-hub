@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -1184,
-        160
+        160,
+        -48
       ],
-      "id": "dedf70cb-6d61-4c5f-a281-03b961d20854",
+      "id": "82de0e6c-5d1a-4fad-9691-6e6bb550b8c6",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -24,10 +24,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        -960,
-        64
+        384,
+        -144
       ],
-      "id": "aeda96ad-380f-4ce9-bdcb-e02c45774112",
+      "id": "e38c2c3c-b807-4b7e-b75d-86f2c8586335",
       "name": "Get Open RSP Sync Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -43,23 +43,23 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -736,
-        64
+        608,
+        -144
       ],
-      "id": "02440f28-fb9b-4e4d-8526-d106a649e5fe",
+      "id": "204ed99a-b176-4a5c-bc1f-0ee558f9013d",
       "name": "Parse Ticket"
     },
     {
       "parameters": {
-        "jsCode": "// RSP Sync Check แบบใหม่ (2026-12-01) -- ตัดสินทีละร้านตามลำดับ ผ่านจุดไหนก็จบที่จุดนั้น\n//  สถานี 3: ราคาที่ board อ่านจากเครื่องครั้งล่าสุด (BigQuery wsp_rsp_track) ตรงกับ NEST -> sync แล้ว\n//  สถานี 4: ถ้าไม่ผ่าน ดูบันทึก sync ของเครื่อง (Mongo retail_price_status) ต้องมี COMPLETED ที่ผ่านครบ 3 ข้อ\n//     (1) หลังรอบส่งราคาเข้า Firestore 02:15 (Cloud Scheduler function-sync-data-to-firestore) รอบแรกหลังราคาถูกสร้าง\n//     (2) ก่อนวันนี้ -- sync เช้าวันเดียวกันยังไม่นับ (กรองไว้แล้วใน Find Sync Records)\n//     (3) หลังวันสุดท้ายที่ board อ่านร้านนี้แล้วยังไม่ถูก (ราคาผิด หรือไม่เจอ barcode)\n//  ไม่ผ่านทั้งคู่: เคยอ่านได้ราคาผิด = ราคาไม่ตรง / board อ่านร้านได้แต่ไม่เจอ barcode = เครื่องยังไม่มี barcode นี้ /\n//     ไม่มีอะไรเลย = ไม่มีข้อมูลจากเครื่อง -- ถ้าร้านเป็น INACTIVE ย้ายไปแถว INACTIVE ไม่นับเป็นงาน (กติกาเดิม 2026-11-24)\n// ทดสอบกับข้อมูลจริง ก.ย.-พ.ย. 2026: จุดที่เครื่องยังไม่มีราคาที่ถูก 2,351 จุด กติกานี้บอกว่า sync แล้ว 0 จุด\n// ชื่อ node ยังเป็น \"Compute Missing Stores\" เพราะ node ด้านล่าง (comment/dedup/flag/close) อ้างชื่อนี้อยู่\nconst board = (() => {\n  try { return JSON.parse($('Query Board Track').first().json.stdout || ''); } catch (e) { return { ok: false, error: 'stdout is not JSON' }; }\n})();\nif (!board.ok) {\n  // ล้มทั้งรอบดีกว่า comment ผลว่าง (บทเรียนจาก log GCP ที่ทำให้การ์ดเด้งเป็น 0/46)\n  throw new Error('Query Board Track (BigQuery) failed, skip this run: ' + (board.error || 'unknown error'));\n}\n\nconst BKK_MS = 7 * 3600e3;\nconst bkkDate = d => new Date(new Date(d).getTime() + BKK_MS).toISOString().slice(0, 10);\nconst bkkMidnight = ymd => new Date(ymd + 'T00:00:00+07:00');\nconst addDays = (ymd, n) => { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\n// รอบส่งราคาเข้า Firestore = ทุกวัน 02:15 เวลาไทย (19:15 UTC ของวันก่อน) -- เอารอบแรกที่อยู่หลังเวลาที่ราคาถูกสร้าง\nconst firestoreRunAfter = created => {\n  const t = new Date(created);\n  const x = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), 19, 15));\n  if (x <= t) x.setUTCDate(x.getUTCDate() + 1);\n  return x;\n};\nconst same = (a, b) => Math.abs(a - b) <= 0.001;\nconst fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n\nconst storeByCode = {};\nfor (const item of $('Find Store Status').all()) {\n  const d = item.json;\n  if (d && d.code) storeByCode[d.code] = { no: d.no, status: String(d.status || '').trim().toUpperCase() };\n}\nconst lastSyncByNo = {};\nfor (const item of $('Find Sync Records').all()) {\n  const d = item.json;\n  if (d && d._id && d.lastSync) lastSyncByNo[d._id] = new Date(d.lastSync);\n}\n// board.rows = [ticketKey, storeCode, 'YYYY-MM-DD', has_bc, price] (ค่าจาก BigQuery REST เป็น string หมด)\nconst obsByTicket = {};\nfor (const [k, s, d, has, p] of board.rows || []) {\n  const byStore = obsByTicket[k] || (obsByTicket[k] = {});\n  (byStore[s] || (byStore[s] = [])).push({ d, has: has === true || has === 'true', p: p === null || p === undefined ? null : parseFloat(p) });\n}\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn $('Group Price Docs By Barcode').all().map(item => {\n  const t = item.json;\n  const base = { key: t.key, barcode: t.barcode, currentStatus: t.currentStatus, currentAssignee: t.currentAssignee };\n\n  // ราคาที่ถูก = price doc ที่ effective ตรงกับวันมีผลของการ์ด (เลือกแบบเดียวกับ Group Price Docs By Barcode)\n  const effDay = t.effectiveDate;\n  const docs = (t.priceDocs || []).filter(d => d && d.priceIncVat && typeof d.priceIncVat.amount === 'number' && d.effectiveDate);\n  const applicable = docs.filter(d => bkkDate(d.effectiveDate) <= effDay)\n    .sort((a, b) => new Date(b.effectiveDate) - new Date(a.effectiveDate));\n  const priceDoc = applicable[0];\n  if (!priceDoc || !t.applicablePriceDocCreatedDate) {\n    const comment = `*Auto RSP Sync Check* (${now})\\n|| Field | Value ||\\n| Effective Date | ${effDay} |\\n| Barcode | ${t.barcode} |\\n` +\n      `ไม่พบราคาของ barcode นี้ใน NEST (product.retail_prices) ที่มีผลภายในวันที่ ${effDay} ตรวจสอบอัตโนมัติไม่ได้ครับ`;\n    return { json: { ...base, needsWork: true, comment, signature: 'noprice' }, pairedItem: 0 };\n  }\n  const correctPrice = priceDoc.priceIncVat.amount;\n  // ราคาที่ยอมรับ = ราคาของการ์ดนี้ หรือราคาใหม่กว่าที่มาแทนทีหลัง (เครื่องที่ได้ราคาใหม่กว่าย่อม sync ผ่านราคานี้มาแล้ว)\n  const okPrices = docs.filter(d => bkkDate(d.effectiveDate) >= bkkDate(priceDoc.effectiveDate)).map(d => d.priceIncVat.amount);\n  const isOk = o => o.has && o.p !== null && okPrices.some(x => same(x, o.p));\n  const fsRun = firestoreRunAfter(t.applicablePriceDocCreatedDate);\n\n  const byStore = obsByTicket[t.key] || {};\n  const board3 = [], sync4 = [], wrong = [], missing = [], nodata = [], inactive = [];\n  for (const s of t.stores) {\n    const obs = (byStore[s] || []).sort((a, b) => a.d.localeCompare(b.d));\n    const latest = obs[obs.length - 1];\n    if (latest && isOk(latest)) { board3.push(s); continue; }\n    const bad = obs.filter(o => !isOk(o));\n    const lastBad = bad.length ? bad[bad.length - 1].d : null;\n    const threshold = lastBad && bkkMidnight(addDays(lastBad, 1)) > fsRun ? bkkMidnight(addDays(lastBad, 1)) : fsRun;\n    const info = storeByCode[s] || {};\n    const lastSync = info.no ? lastSyncByNo[info.no] : undefined;\n    if (lastSync && lastSync >= threshold) { sync4.push(s); continue; }\n    if (info.status === 'INACTIVE') { inactive.push(s); continue; }\n    const wrongObs = obs.filter(o => o.has && o.p !== null && !isOk(o));\n    if (wrongObs.length) wrong.push(`${s} (${fmt(wrongObs[wrongObs.length - 1].p)})`);\n    else if (obs.some(o => !o.has)) missing.push(s);\n    else nodata.push(s);\n  }\n\n  const total = t.stores.length;\n  const okCount = board3.length + sync4.length;\n  const rows = [\n    ['Effective Date', effDay],\n    ['Barcode', t.barcode],\n    ['ราคาที่ถูก (NEST)', fmt(correctPrice)],\n    ['Synced', `${okCount}/${total}`],\n    ['ยืนยันจากราคาบนเครื่อง (board)', `${board3.length} ร้าน`],\n  ];\n  if (sync4.length) rows.push([`ยืนยันจากบันทึก sync ของเครื่อง (${sync4.length})`, sync4.join(',')]);\n  if (wrong.length) rows.push([`ราคาบนเครื่องไม่ตรง (${wrong.length}) ราคาที่อ่านได้ในวงเล็บ`, wrong.join(', ')]);\n  if (missing.length) rows.push([`เครื่องยังไม่มี barcode นี้ (${missing.length})`, missing.join(',')]);\n  if (nodata.length) rows.push([`ไม่มีข้อมูลจากเครื่อง (${nodata.length})`, nodata.join(',')]);\n  if (inactive.length) rows.push([`ร้าน INACTIVE ปิดร้านแล้ว ไม่ต้อง sync (${inactive.length})`, inactive.join(',')]);\n  const table = ['|| Field | Value ||', ...rows.map(([k, v]) => `| ${k} | ${v} |`)].join('\\n');\n\n  const needsWork = wrong.length > 0 || missing.length > 0 || nodata.length > 0;\n  const closingLine = needsWork\n    ? 'ยังมีร้านที่ราคาไม่ตรงหรือยังยืนยันไม่ได้ครับ — ดูรายละเอียดในตารางด้านบน'\n    : inactive.length\n      ? 'ร้านที่ยัง active sync ราคาครบแล้ว ร้านที่เหลือเป็นร้าน INACTIVE ทั้งหมด -- ปิด ticket อัตโนมัติครับ'\n      : 'ทุกร้านค้า sync ราคาแล้วครับ ปิด ticket อัตโนมัติ';\n  const comment = `*Auto RSP Sync Check* (${now})\\n${table}\\n${closingLine}`;\n\n  // signature (เก็บใน Issue Property ไม่โชว์ใน comment) -- ใส่เฉพาะร้านที่ยังเป็นงาน + INACTIVE ไม่ใส่ราคา/จำนวน\n  // จะได้ไม่ comment ซ้ำทุกรอบถ้าสถานะไม่เปลี่ยน\n  const strip = list => list.map(x => x.split(' ')[0]).join(',');\n  const parts = [];\n  if (wrong.length) parts.push(`wrong:${strip(wrong)}`);\n  if (missing.length) parts.push(`missing:${missing.join(',')}`);\n  if (nodata.length) parts.push(`nodata:${nodata.join(',')}`);\n  if (inactive.length) parts.push(`inactive:${inactive.join(',')}`);\n  const signature = 'v2|' + (parts.length ? parts.join('|') : 'allsynced');\n\n  return { json: { ...base, needsWork, comment, signature }, pairedItem: 0 };\n});\n"
+        "jsCode": "// RSP Sync Check แบบใหม่ (2026-12-01) -- ตัดสินทีละร้านตามลำดับ ผ่านจุดไหนก็จบที่จุดนั้น\n//  สถานี 3: ราคาที่ board อ่านจากเครื่องครั้งล่าสุด (BigQuery wsp_rsp_track) ตรงกับ NEST -> sync แล้ว\n//  สถานี 4: ถ้าไม่ผ่าน ดูบันทึก sync ของเครื่อง (Mongo retail_price_status) ต้องมี COMPLETED ที่ผ่านครบ 3 ข้อ\n//     (1) หลังรอบส่งราคาเข้า Firestore 02:15 (Cloud Scheduler function-sync-data-to-firestore) รอบแรกหลังราคาถูกสร้าง\n//     (2) ก่อนวันนี้ -- sync เช้าวันเดียวกันยังไม่นับ (กรองไว้แล้วใน Find Sync Records)\n//     (3) หลังวันสุดท้ายที่ board อ่านร้านนี้แล้วยังไม่ถูก (ราคาผิด หรือไม่เจอ barcode)\n//  ไม่ผ่านทั้งคู่: เคยอ่านได้ราคาผิด = ราคาไม่ตรง / board อ่านร้านได้แต่ไม่เจอ barcode = เครื่องยังไม่มี barcode นี้ /\n//     ไม่มีอะไรเลย = ไม่มีข้อมูลจากเครื่อง -- ถ้าร้านเป็น INACTIVE ย้ายไปแถว INACTIVE ไม่นับเป็นงาน (กติกาเดิม 2026-11-24)\n// ทดสอบกับข้อมูลจริง ก.ย.-พ.ย. 2026: จุดที่เครื่องยังไม่มีราคาที่ถูก 2,351 จุด กติกานี้บอกว่า sync แล้ว 0 จุด\n// ชื่อ node ยังเป็น \"Compute Missing Stores\" เพราะ node ด้านล่าง (comment/dedup/flag/close) อ้างชื่อนี้อยู่\nconst board = (() => {\n  try { return JSON.parse($('Query Board Track').first().json.stdout || ''); } catch (e) { return { ok: false, error: 'stdout is not JSON' }; }\n})();\nif (!board.ok) {\n  // ล้มทั้งรอบดีกว่า comment ผลว่าง (บทเรียนจาก log GCP ที่ทำให้การ์ดเด้งเป็น 0/46)\n  throw new Error('Query Board Track (BigQuery) failed, skip this run: ' + (board.error || 'unknown error'));\n}\n\nconst BKK_MS = 7 * 3600e3;\nconst bkkDate = d => new Date(new Date(d).getTime() + BKK_MS).toISOString().slice(0, 10);\nconst bkkMidnight = ymd => new Date(ymd + 'T00:00:00+07:00');\nconst addDays = (ymd, n) => { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\n// รอบส่งราคาเข้า Firestore = ทุกวัน 02:15 เวลาไทย (19:15 UTC ของวันก่อน) -- เอารอบแรกที่อยู่หลังเวลาที่ราคาถูกสร้าง\nconst firestoreRunAfter = created => {\n  const t = new Date(created);\n  const x = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), 19, 15));\n  if (x <= t) x.setUTCDate(x.getUTCDate() + 1);\n  return x;\n};\nconst same = (a, b) => Math.abs(a - b) <= 0.001;\nconst fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n\nconst storeByCode = {};\nfor (const item of $('Find Store Status').all()) {\n  const d = item.json;\n  if (d && d.code) storeByCode[d.code] = { no: d.no, status: String(d.status || '').trim().toUpperCase() };\n}\nconst lastSyncByNo = {}, todaySyncByNo = {};\nfor (const item of $('Find Sync Records').all()) {\n  const d = item.json;\n  if (d && d._id && d.lastSync) lastSyncByNo[d._id] = new Date(d.lastSync);\n  if (d && d._id && d.lastSyncToday) todaySyncByNo[d._id] = new Date(d.lastSyncToday);\n}\n// board.rows = [ticketKey, storeCode, 'YYYY-MM-DD', has_bc, price] (ค่าจาก BigQuery REST เป็น string หมด)\nconst obsByTicket = {};\nfor (const [k, s, d, has, p] of board.rows || []) {\n  const byStore = obsByTicket[k] || (obsByTicket[k] = {});\n  (byStore[s] || (byStore[s] = [])).push({ d, has: has === true || has === 'true', p: p === null || p === undefined ? null : parseFloat(p) });\n}\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\nconst bkkTime = d => new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16);\nconst list = a => a.length ? a.join(', ') : '-';\n\nreturn $('Group Price Docs By Barcode').all().map(item => {\n  const t = item.json;\n  const base = { key: t.key, barcode: t.barcode, currentStatus: t.currentStatus, currentAssignee: t.currentAssignee };\n\n  // ราคาที่ถูก = price doc ที่ effective ตรงกับวันมีผลของการ์ด (เลือกแบบเดียวกับ Group Price Docs By Barcode)\n  const effDay = t.effectiveDate;\n  const docs = (t.priceDocs || []).filter(d => d && d.priceIncVat && typeof d.priceIncVat.amount === 'number' && d.effectiveDate);\n  const applicable = docs.filter(d => bkkDate(d.effectiveDate) <= effDay)\n    .sort((a, b) => new Date(b.effectiveDate) - new Date(a.effectiveDate));\n  const priceDoc = applicable[0];\n  if (!priceDoc || !t.applicablePriceDocCreatedDate) {\n    const comment = `*Auto RSP Sync Check* (${now})\\n` +\n      `*ผล: (?) ตรวจอัตโนมัติไม่ได้*\\n\\n` +\n      `|| รายการ || ค่า ||\\n| Barcode | ${t.barcode} |\\n| วันที่ราคามีผล | ${effDay} |\\n\\n` +\n      `ไม่พบราคาของ barcode นี้ใน NEST (product.retail_prices) ที่มีผลภายในวันที่ ${effDay} ต้องให้คนตรวจครับ`;\n    return { json: { ...base, needsWork: true, comment, signature: 'noprice' }, pairedItem: 0 };\n  }\n  const correctPrice = priceDoc.priceIncVat.amount;\n  // ราคาที่ยอมรับ = ราคาของการ์ดนี้ หรือราคาใหม่กว่าที่มาแทนทีหลัง (เครื่องที่ได้ราคาใหม่กว่าย่อม sync ผ่านราคานี้มาแล้ว)\n  const okPrices = docs.filter(d => bkkDate(d.effectiveDate) >= bkkDate(priceDoc.effectiveDate)).map(d => d.priceIncVat.amount);\n  const isOk = o => o.has && o.p !== null && okPrices.some(x => same(x, o.p));\n  const fsRun = firestoreRunAfter(t.applicablePriceDocCreatedDate);\n\n  const byStore = obsByTicket[t.key] || {};\n  const board3 = [], sync4 = [], wrong = [], missing = [], nodata = [], pending = [], inactive = [];\n  for (const s of t.stores) {\n    const obs = (byStore[s] || []).sort((a, b) => a.d.localeCompare(b.d));\n    const latest = obs[obs.length - 1];\n    if (latest && isOk(latest)) { board3.push(s); continue; }\n    const bad = obs.filter(o => !isOk(o));\n    const lastBad = bad.length ? bad[bad.length - 1].d : null;\n    const threshold = lastBad && bkkMidnight(addDays(lastBad, 1)) > fsRun ? bkkMidnight(addDays(lastBad, 1)) : fsRun;\n    const info = storeByCode[s] || {};\n    const lastSync = info.no ? lastSyncByNo[info.no] : undefined;\n    if (lastSync && lastSync >= threshold) { sync4.push(s); continue; }\n    if (info.status === 'INACTIVE') { inactive.push(s); continue; }\n    const wrongObs = obs.filter(o => o.has && o.p !== null && !isOk(o));\n    if (wrongObs.length) wrong.push(`${s} (${fmt(wrongObs[wrongObs.length - 1].p)})`);\n    else if (obs.some(o => !o.has)) missing.push(s);\n    else {\n      nodata.push(s);\n      // แสดงผลอย่างเดียว: ไม่มีข้อมูล แต่เช้านี้เครื่อง sync หลังรอบส่งราคาแล้ว = รอ board/กติกายืนยันรอบหน้า\n      const today = info.no ? todaySyncByNo[info.no] : undefined;\n      if (today && today >= fsRun) pending.push(s);\n    }\n  }\n\n  // comment แบบอ่านง่าย (2026-12-02): บรรทัดสรุป + ตารางข้อมูลราคา + ตารางสถานะร้าน (แสดงเฉพาะแถวที่มีร้าน)\n  const total = t.stores.length;\n  const okCount = board3.length + sync4.length;\n  const noSync = nodata.filter(s => !pending.includes(s));\n  const remaining = wrong.length + missing.length + nodata.length;\n  const summary = `*ผล: ราคาถูกแล้ว ${okCount}/${total} ร้าน*` +\n    (remaining ? ` · ยังเหลือ ${remaining} ร้าน` : '') +\n    (inactive.length ? ` · ร้านปิดแล้ว ${inactive.length} ร้าน` : '');\n  const priceInfo = [\n    ['Barcode', t.barcode],\n    ['ราคาที่ถูกต้อง (NEST)', `${fmt(correctPrice)} บาท`],\n    ['วันที่ราคามีผล', effDay],\n    ['สร้างราคาใน NEST เมื่อ', bkkTime(t.applicablePriceDocCreatedDate)],\n    ['ส่งราคาให้เครื่องรอบแรก', `${bkkTime(fsRun)} (รอบส่งราคาประจำวัน)`],\n  ];\n  const status = [];\n  if (board3.length) status.push(['(/) ราคาบนเครื่องถูกแล้ว', board3.length, sync4.length + remaining + inactive.length ? 'ร้านที่ไม่ได้อยู่ในแถวอื่น' : 'ทุกร้าน']);\n  if (sync4.length) status.push(['(/) เครื่อง sync ราคานี้ไปแล้ว', sync4.length, list(sync4)]);\n  if (pending.length) status.push(['(i) sync แล้วเมื่อเช้า รอยืนยันรอบหน้า', pending.length, list(pending)]);\n  if (wrong.length) status.push(['(x) ราคาบนเครื่องผิด (ในวงเล็บ = ราคาที่เครื่องมี)', wrong.length, list(wrong)]);\n  if (missing.length) status.push(['(!) เครื่องยังไม่มีสินค้านี้', missing.length, list(missing)]);\n  if (noSync.length) status.push(['(!) ยังไม่มีข้อมูลจากเครื่อง และยังไม่ sync', noSync.length, list(noSync)]);\n  if (inactive.length) status.push(['(off) ร้านปิดแล้ว ไม่ต้องตาม', inactive.length, list(inactive)]);\n  const infoTable = ['|| รายการ || ค่า ||', ...priceInfo.map(([k, v]) => `| ${k} | ${v} |`)].join('\\n');\n  const statusTable = ['|| สถานะ || จำนวนร้าน || ร้าน ||', ...status.map(([k, n, v]) => `| ${k} | ${n} | ${v} |`)].join('\\n');\n\n  const needsWork = remaining > 0;\n  const closingLine = !needsWork\n    ? (inactive.length\n      ? '(/) ร้านที่ยังเปิดอยู่ sync ราคาครบแล้ว ที่เหลือเป็นร้านปิดแล้ว ปิด ticket อัตโนมัติครับ'\n      : '(/) ทุกร้าน sync ราคาแล้ว ปิด ticket อัตโนมัติครับ')\n    : pending.length === remaining\n      ? 'ร้านที่เหลือ sync ราคาแล้วเมื่อเช้า ยังไม่ต้องทำอะไร ระบบจะเช็กอีกครั้งรอบถัดไป (วันทำการ 10:30) ครับ'\n      : 'ยังมีร้านที่ต้องตาม ดูแถว (x) และ (!) ในตาราง ระบบจะเช็กซ้ำทุกวันทำการ 10:30 ครับ';\n  const comment = `*Auto RSP Sync Check* (${now})\\n${summary}\\n\\n${infoTable}\\n\\n${statusTable}\\n\\n${closingLine}\\n` +\n    '_ราคาบนเครื่อง = ราคาที่ board Recon POS RSP Sync อ่านจากเครื่อง POS ทุกเช้าประมาณ 07:50_';\n\n  // signature (เก็บใน Issue Property ไม่โชว์ใน comment) -- ใส่เฉพาะร้านที่ยังเป็นงาน + INACTIVE ไม่ใส่ราคา/จำนวน\n  // คงรูปแบบเดิมไว้ (pending ยังนับอยู่ใน nodata) เปลี่ยนแค่หน้าตา comment จะได้ edit comment เดิม ไม่ post ใหม่ทุกการ์ด\n  // จะได้ไม่ comment ซ้ำทุกรอบถ้าสถานะไม่เปลี่ยน\n  const strip = list => list.map(x => x.split(' ')[0]).join(',');\n  const parts = [];\n  if (wrong.length) parts.push(`wrong:${strip(wrong)}`);\n  if (missing.length) parts.push(`missing:${missing.join(',')}`);\n  if (nodata.length) parts.push(`nodata:${nodata.join(',')}`);\n  if (inactive.length) parts.push(`inactive:${inactive.join(',')}`);\n  const signature = 'v2|' + (parts.length ? parts.join('|') : 'allsynced');\n\n  return { json: { ...base, needsWork, comment, signature }, pairedItem: 0 };\n});\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -80,
-        64
+        1264,
+        -144
       ],
-      "id": "1d55d177-53f0-4a60-a9be-4a4bd768f7eb",
+      "id": "949d5176-c7b8-4aa1-9379-85efb1bedfe1",
       "name": "Compute Missing Stores"
     },
     {
@@ -72,10 +72,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -960,
-        -128
+        384,
+        -336
       ],
-      "id": "b1774b51-7ada-4dd3-af2b-51fccfceee0a",
+      "id": "b1cdd032-756b-4f62-84b4-0409e7a6e2bf",
       "name": "Get Current User",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -100,10 +100,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        144,
-        64
+        1488,
+        -144
       ],
-      "id": "fcfff3f1-aee7-444f-954e-f4c2ce2c07e0",
+      "id": "3a09d91a-6d81-4769-bce7-df582cd912a1",
       "name": "Assign to Me",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -149,10 +149,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        576,
-        64
+        1920,
+        -144
       ],
-      "id": "a62286f2-fe0c-45c9-8573-44c49b387396",
+      "id": "d0478ca8-74d3-43f2-b6e1-9e0b6d898369",
       "name": "Already Reported"
     },
     {
@@ -166,10 +166,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        576,
-        240
+        1920,
+        48
       ],
-      "id": "a29ceffd-0a9c-4817-ac7f-70bc9033592a",
+      "id": "9beba501-d1de-4372-9790-bfd0bbe3fd68",
       "name": "Post Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -205,10 +205,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        800,
-        64
+        2144,
+        -144
       ],
-      "id": "022dadf5-3484-4212-b718-79486e78302c",
+      "id": "783b18ce-59a7-4928-b7d5-ffe31b0c4f35",
       "name": "Is Open"
     },
     {
@@ -221,10 +221,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        1024,
-        -32
+        2368,
+        -240
       ],
-      "id": "d17452f6-6aa6-43cb-bd6e-0c90c1d88bed",
+      "id": "cc65e38a-2ee4-4b17-be8b-f4ff87bfb12e",
       "name": "Get Transitions",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -240,10 +240,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1248,
-        -32
+        2592,
+        -240
       ],
-      "id": "3fcebb3f-48b0-426c-8808-05e91a11eb2b",
+      "id": "84f829cd-9225-4725-b04d-8b6c5dd0f372",
       "name": "Filter In Progress ID"
     },
     {
@@ -262,10 +262,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        1456,
-        -32
+        2800,
+        -240
       ],
-      "id": "71bd3e42-d421-4298-a643-f1647b6c9362",
+      "id": "f1fee6dd-c358-446c-903d-ffa6a1b5b5d2",
       "name": "Do Transition to In Progress",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -312,10 +312,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1680,
-        64
+        3024,
+        -144
       ],
-      "id": "ae484944-e050-4b56-8798-533f5e4834bf",
+      "id": "b5bd966c-868d-4f21-adbe-1d4e3f18cd32",
       "name": "Is In Progress"
     },
     {
@@ -346,10 +346,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1904,
-        64
+        3248,
+        -144
       ],
-      "id": "de464eed-895d-4a04-8714-2bc84b0a7358",
+      "id": "dc04310a-3799-4260-bb1b-a9c39cb223e5",
       "name": "Needs Work"
     },
     {
@@ -366,10 +366,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2128,
-        160
+        3472,
+        -48
       ],
-      "id": "7c99a1ea-5a1a-4601-86b3-94c1ecc65806",
+      "id": "f95626f7-7d5f-4589-abd7-da123e33a6a4",
       "name": "Remove Flag",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -392,10 +392,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2336,
-        160
+        3680,
+        -48
       ],
-      "id": "2bba574f-70e1-42f2-af16-a203c801c6fb",
+      "id": "78cb2139-ec45-4376-8dd1-ea9a8cdec398",
       "name": "Transition to Close",
       "notesInFlow": true,
       "credentials": {
@@ -420,10 +420,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2128,
-        -32
+        3472,
+        -240
       ],
-      "id": "76dc1793-1186-4f16-b730-f032df4afc23",
+      "id": "526a375a-06dd-407f-945b-f74a86605cd0",
       "name": "Flag as Impediment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -445,10 +445,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        -80,
-        224
+        1264,
+        32
       ],
-      "id": "fc075916-d24a-4894-9c1d-e3bbf603b5ab",
+      "id": "1eb9e146-127a-448b-be70-63e19ed5eca1",
       "name": "Get Correct Price",
       "alwaysOutputData": true,
       "credentials": {
@@ -465,10 +465,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        144,
-        224
+        1488,
+        32
       ],
-      "id": "68991d9f-6294-45b7-a979-30305ebb66c6",
+      "id": "9d691181-d6c4-4cd0-bd83-9460a1d68c50",
       "name": "Group Price Docs By Barcode"
     },
     {
@@ -488,10 +488,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        368,
-        64
+        1712,
+        -144
       ],
-      "id": "60a9dc11-c9b3-47de-9a29-f7548eeacf1a",
+      "id": "828ba57d-fbf0-4182-a5c5-512c28842562",
       "name": "Get Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -514,10 +514,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        800,
-        320
+        2144,
+        128
       ],
-      "id": "bf98d42e-0c14-4c2d-bd42-1c337e8e72be",
+      "id": "4f84bb13-93c0-495f-aba9-d4241b7539b4",
       "name": "Set Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -536,10 +536,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1664,
-        -256
+        3008,
+        -464
       ],
-      "id": "6b04cb26-d614-4e21-b547-df8b1a8de3e8",
+      "id": "e4a4ede5-6f8c-427f-9f78-26b87ca533ad",
       "name": "Sticky Note: Is In Progress"
     },
     {
@@ -556,10 +556,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        688,
-        -160
+        2032,
+        -368
       ],
-      "id": "8c475bc7-b6b6-4d02-b0f1-d16b1a70d616",
+      "id": "f54298a5-43e6-4781-b0b8-18eedec8d18d",
       "name": "Edit Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -575,10 +575,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -80,
-        368
+        1264,
+        176
       ],
-      "id": "fd7de658-6467-4d42-add1-d2a6ec18fb4d",
+      "id": "6857db6c-9c3a-4d53-8efa-d29df74c0db5",
       "name": "Build Digest Entry"
     },
     {
@@ -591,10 +591,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        144,
-        368
+        1488,
+        176
       ],
-      "id": "1acfe2ef-9c0c-4f2b-92c2-1f81f9e6b732",
+      "id": "2764ac2a-b7e2-4624-b5d1-e7690fb108c6",
       "name": "Convert Digest to File"
     },
     {
@@ -606,10 +606,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        368,
-        368
+        1712,
+        176
       ],
-      "id": "8dd0aa75-6aa7-4c67-ade1-9be87628fd1a",
+      "id": "b09e3f75-776c-4c97-b88d-0dd5904ffa7e",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -627,10 +627,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -1184,
-        -32
+        160,
+        -240
       ],
-      "id": "eed95da6-d011-4883-b8ff-5c8cfca6d147",
+      "id": "5500312d-0ba3-4ad2-b1cd-73fc461c8e28",
       "name": "Schedule Trigger"
     },
     {
@@ -640,10 +640,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -288,
-        528
+        1056,
+        336
       ],
-      "id": "e28c26f3-8eaa-4da6-a016-8cd374da9f37",
+      "id": "85d66520-5b21-448b-be85-e3d00718b3ae",
       "name": "Heartbeat"
     },
     {
@@ -651,10 +651,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        -176,
-        368
+        1168,
+        176
       ],
-      "id": "a76d4f07-abb1-4df2-a744-c194943afd87",
+      "id": "8a32236e-8e03-4d60-b946-c49bd8384d97",
       "name": "Merge Digest Input"
     },
     {
@@ -665,13 +665,13 @@
         },
         "query": "={ \"code\": { \"$in\": {{ JSON.stringify($('Parse Ticket').all().flatMap(t => t.json.stores)) }} } }"
       },
-      "id": "cd6d13a7-f791-4e76-9185-d6825e1ee45e",
+      "id": "d0240538-df06-447a-86ed-ba177d2c8e35",
       "name": "Find Store Status",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        -736,
-        -160
+        608,
+        -368
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -684,15 +684,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// RSP Sync Check แบบใหม่ (2026-12-01): เลิกค้น log GCP แล้ว (log PosApp เก็บแค่ 30 วัน, ค้นแล้วได้ผลว่างบ่อยจนการ์ดเด้ง 0/46,\n// และบางเครื่องไม่ส่ง log เลย เช่น TH007129) มาใช้หลักฐาน 2 แหล่งที่ไม่หมดอายุแทน:\n//  1) BigQuery audits_stages.wsp_rsp_track = ราคาที่อ่านจากเครื่อง POS รายร้าน/barcode ทุกเช้า ~07:52 (ชุดเดียวกับ board\n//     \"NEST : Recon - POS - RSP Sync\" ซึ่งเป็นตัวสร้างการ์ดเหล่านี้) ติดตามแต่ละ article 7 วันหลังเปลี่ยนราคา เก็บย้อนหลังตั้งแต่ 2021\n//  2) Mongo store.retail_price_status = บันทึก sync ราคาของเครื่อง (syncStatus COMPLETED) -- ค้นด้วย stores.no\n//     ซึ่งไม่ใช่เลขท้ายรหัสร้าน (TH000320 = 000352) เลยต้องดึง no จาก Find Store Status ก่อน\n// node นี้สร้าง query ของทั้งสองแหล่ง: command (python เรียก BigQuery REST ด้วย token จาก gcloud) และ syncPipeline (Mongo aggregate)\nconst tickets = $('Group Price Docs By Barcode').all().map(i => i.json);\n\n// ค่าทุกตัวที่ใส่ใน SQL มาจาก regex ใน Parse Ticket อยู่แล้ว แต่เช็กซ้ำอีกชั้นกัน SQL พัง/แทรก\nconst usable = t => /^[A-Z][A-Z0-9]*-\\d+$/.test(t.key || '') && /^\\d+$/.test(t.barcode || '') &&\n  !!t.applicablePriceDocCreatedDate && Array.isArray(t.stores) && t.stores.length > 0 &&\n  t.stores.every(s => /^[A-Z0-9]+$/.test(s));\nconst valid = tickets.filter(usable);\n\nlet command = `echo '{\"ok\": true, \"rows\": []}'`;\nif (valid.length) {\n  const iso = d => new Date(d).toISOString();\n  // partition filter ต้องเป็นค่าคงที่ BigQuery ถึงจะตัด partition ได้ -- ใช้วันที่ (UTC) ของราคาที่เก่าที่สุดในทุก ticket\n  const minDate = valid.map(t => iso(t.applicablePriceDocCreatedDate).slice(0, 10)).sort()[0];\n  const tk = valid.map(t =>\n    `STRUCT('${t.key}' AS k, '${t.barcode}' AS bc, TIMESTAMP('${iso(t.applicablePriceDocCreatedDate)}') AS c, ` +\n    `[${t.stores.map(s => `'${s}'`).join(',')}] AS stores)`).join(',\\n    ');\n  // ผลลัพธ์: 1 แถวต่อ (ticket, ร้าน, วันที่ board อ่านร้านนั้นได้) เฉพาะวันที่ board ยังติดตาม barcode นี้อยู่\n  //   has_bc = วันนั้นเจอ barcode นี้ในเครื่องไหม, p = ราคาที่อ่านได้ (ค่าล่าสุดของวัน)\n  const sql = `WITH tk AS (SELECT * FROM UNNEST([\n    ${tk}\n  ])),\n  tks AS (SELECT k, bc, c, s FROM tk, UNNEST(stores) s),\n  v AS (\n    SELECT date, storeCode, barcode, priceIncVat\n    FROM \\`tdshop-prod.audits_stages.wsp_rsp_track\\`\n    WHERE DATE(date) >= DATE('${minDate}') AND rspWsp = 'RSP' AND priceIncVat IS NOT NULL\n  ),\n  tracked AS (\n    SELECT tk.k, DATE(v.date, 'Asia/Bangkok') d\n    FROM tk JOIN v ON v.barcode = tk.bc AND v.date >= tk.c\n    GROUP BY 1, 2\n  ),\n  batches AS (\n    SELECT tks.k, v.storeCode, DATE(v.date, 'Asia/Bangkok') d,\n      LOGICAL_OR(v.barcode = tks.bc) AS has_bc,\n      ARRAY_AGG(IF(v.barcode = tks.bc, v.priceIncVat, NULL) IGNORE NULLS ORDER BY v.date DESC LIMIT 1)[SAFE_OFFSET(0)] AS p\n    FROM tks JOIN v ON v.storeCode = tks.s AND v.date >= tks.c\n    GROUP BY 1, 2, 3\n  )\n  SELECT b.k, b.storeCode, FORMAT_DATE('%F', b.d) AS d, b.has_bc, b.p\n  FROM batches b JOIN tracked t USING (k, d)\n  ORDER BY 1, 2, 3`;\n\n  // python + curl (แบบเดียวกับตัวเดิมที่เรียก Cloud Logging) -- ถ้าพลาดตรงไหนพิมพ์ {\"ok\": false} ออกมา\n  // แล้ว Compute Missing Stores จะ throw ให้รอบนั้นล้มไปเลย ไม่ comment ผลว่างแบบ 0/46 อีก\n  const py = [\n    'import subprocess, json, urllib.parse',\n    `SQL = ${JSON.stringify(sql)}`,\n    'BASE = \"https://bigquery.googleapis.com/bigquery/v2/projects/tdshop-prod/queries\"',\n    'def call(url, body=None):',\n    '    args = [\"curl\", \"-s\", \"--max-time\", \"150\", \"-H\", \"Authorization: Bearer \" + TOKEN, \"-H\", \"Content-Type: application/json\"]',\n    '    if body is not None:',\n    '        args += [\"-X\", \"POST\", \"--data-binary\", \"@-\"]',\n    '    r = subprocess.run(args + [url], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, timeout=170)',\n    '    data = json.loads(r.stdout)',\n    '    if \"error\" in data:',\n    '        raise RuntimeError(json.dumps(data[\"error\"])[:600])',\n    '    return data',\n    'try:',\n    '    TOKEN = subprocess.run([\"gcloud\", \"auth\", \"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    '    res = call(BASE, {\"query\": SQL, \"useLegacySql\": False, \"location\": \"asia-southeast1\", \"timeoutMs\": 120000, \"maxResults\": 20000})',\n    '    job = res[\"jobReference\"][\"jobId\"]',\n    '    rows = []',\n    '    for _ in range(60):',\n    '        if not res.get(\"jobComplete\"):',\n    '            res = call(f\"{BASE}/{job}?location=asia-southeast1&timeoutMs=60000&maxResults=20000\")',\n    '            continue',\n    '        rows += [[c.get(\"v\") for c in r[\"f\"]] for r in res.get(\"rows\", [])]',\n    '        tok = res.get(\"pageToken\")',\n    '        if not tok:',\n    '            break',\n    '        res = call(f\"{BASE}/{job}?location=asia-southeast1&maxResults=20000&pageToken={urllib.parse.quote(tok)}\")',\n    '    else:',\n    '        raise RuntimeError(\"BigQuery query did not finish\")',\n    '    print(json.dumps({\"ok\": True, \"rows\": rows}))',\n    'except Exception as e:',\n    '    print(json.dumps({\"ok\": False, \"error\": str(e)[:800]}))',\n  ].join('\\n');\n  command = `python3 -c '${py.replace(/'/g, `'\\\\''`)}'`;\n}\n\n// Mongo: sync COMPLETED ล่าสุดของแต่ละเครื่อง/ร้าน \"ก่อนวันนี้\" (เวลาไทย) -- sync เช้าวันเดียวกันยังไม่นับ เพราะข้อมูลย้อนหลัง\n// 3 เดือนเจอ 1,730 ครั้งที่ sync เสร็จไม่กี่นาทีก่อน board อ่าน แต่เครื่องยังไม่มีราคาใหม่\n// เอาแค่ max(syncDate) ต่อร้านก็พอ: \"มี sync ใน [เกณฑ์, วันนี้)\" เท่ากับ \"sync ล่าสุดก่อนวันนี้ >= เกณฑ์\"\n// (Mongo node parse query ด้วย JSON ธรรมดา ใส่ ISODate ไม่ได้ เลยใช้ $expr + $toDate)\nconst nos = [...new Set($('Find Store Status').all().map(i => i.json && i.json.no).filter(Boolean))];\nconst todayStartUtc = new Date(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) + 'T00:00:00+07:00').toISOString();\nconst since = new Date(Date.now() - 120 * 864e5).toISOString();\nconst syncPipeline = JSON.stringify([\n  { $match: { storeNo: { $in: nos }, syncStatus: 'COMPLETED' } },\n  { $match: { $expr: { $and: [\n    { $gte: ['$syncDate', { $toDate: since }] },\n    { $lt: ['$syncDate', { $toDate: todayStartUtc }] },\n  ] } } },\n  { $group: { _id: '$storeNo', lastSync: { $max: '$syncDate' } } },\n]);\n\nreturn [{ json: { command, syncPipeline, ticketCount: valid.length } }];\n"
+        "jsCode": "// RSP Sync Check แบบใหม่ (2026-12-01): เลิกค้น log GCP แล้ว (log PosApp เก็บแค่ 30 วัน, ค้นแล้วได้ผลว่างบ่อยจนการ์ดเด้ง 0/46,\n// และบางเครื่องไม่ส่ง log เลย เช่น TH007129) มาใช้หลักฐาน 2 แหล่งที่ไม่หมดอายุแทน:\n//  1) BigQuery audits_stages.wsp_rsp_track = ราคาที่อ่านจากเครื่อง POS รายร้าน/barcode ทุกเช้า ~07:52 (ชุดเดียวกับ board\n//     \"NEST : Recon - POS - RSP Sync\" ซึ่งเป็นตัวสร้างการ์ดเหล่านี้) ติดตามแต่ละ article 7 วันหลังเปลี่ยนราคา เก็บย้อนหลังตั้งแต่ 2021\n//  2) Mongo store.retail_price_status = บันทึก sync ราคาของเครื่อง (syncStatus COMPLETED) -- ค้นด้วย stores.no\n//     ซึ่งไม่ใช่เลขท้ายรหัสร้าน (TH000320 = 000352) เลยต้องดึง no จาก Find Store Status ก่อน\n// node นี้สร้าง query ของทั้งสองแหล่ง: command (python เรียก BigQuery REST ด้วย token จาก gcloud) และ syncPipeline (Mongo aggregate)\nconst tickets = $('Group Price Docs By Barcode').all().map(i => i.json);\n\n// ค่าทุกตัวที่ใส่ใน SQL มาจาก regex ใน Parse Ticket อยู่แล้ว แต่เช็กซ้ำอีกชั้นกัน SQL พัง/แทรก\nconst usable = t => /^[A-Z][A-Z0-9]*-\\d+$/.test(t.key || '') && /^\\d+$/.test(t.barcode || '') &&\n  !!t.applicablePriceDocCreatedDate && Array.isArray(t.stores) && t.stores.length > 0 &&\n  t.stores.every(s => /^[A-Z0-9]+$/.test(s));\nconst valid = tickets.filter(usable);\n\nlet command = `echo '{\"ok\": true, \"rows\": []}'`;\nif (valid.length) {\n  const iso = d => new Date(d).toISOString();\n  // partition filter ต้องเป็นค่าคงที่ BigQuery ถึงจะตัด partition ได้ -- ใช้วันที่ (UTC) ของราคาที่เก่าที่สุดในทุก ticket\n  const minDate = valid.map(t => iso(t.applicablePriceDocCreatedDate).slice(0, 10)).sort()[0];\n  const tk = valid.map(t =>\n    `STRUCT('${t.key}' AS k, '${t.barcode}' AS bc, TIMESTAMP('${iso(t.applicablePriceDocCreatedDate)}') AS c, ` +\n    `[${t.stores.map(s => `'${s}'`).join(',')}] AS stores)`).join(',\\n    ');\n  // ผลลัพธ์: 1 แถวต่อ (ticket, ร้าน, วันที่ board อ่านร้านนั้นได้) เฉพาะวันที่ board ยังติดตาม barcode นี้อยู่\n  //   has_bc = วันนั้นเจอ barcode นี้ในเครื่องไหม, p = ราคาที่อ่านได้ (ค่าล่าสุดของวัน)\n  const sql = `WITH tk AS (SELECT * FROM UNNEST([\n    ${tk}\n  ])),\n  tks AS (SELECT k, bc, c, s FROM tk, UNNEST(stores) s),\n  v AS (\n    SELECT date, storeCode, barcode, priceIncVat\n    FROM \\`tdshop-prod.audits_stages.wsp_rsp_track\\`\n    WHERE DATE(date) >= DATE('${minDate}') AND rspWsp = 'RSP' AND priceIncVat IS NOT NULL\n  ),\n  tracked AS (\n    SELECT tk.k, DATE(v.date, 'Asia/Bangkok') d\n    FROM tk JOIN v ON v.barcode = tk.bc AND v.date >= tk.c\n    GROUP BY 1, 2\n  ),\n  batches AS (\n    SELECT tks.k, v.storeCode, DATE(v.date, 'Asia/Bangkok') d,\n      LOGICAL_OR(v.barcode = tks.bc) AS has_bc,\n      ARRAY_AGG(IF(v.barcode = tks.bc, v.priceIncVat, NULL) IGNORE NULLS ORDER BY v.date DESC LIMIT 1)[SAFE_OFFSET(0)] AS p\n    FROM tks JOIN v ON v.storeCode = tks.s AND v.date >= tks.c\n    GROUP BY 1, 2, 3\n  )\n  SELECT b.k, b.storeCode, FORMAT_DATE('%F', b.d) AS d, b.has_bc, b.p\n  FROM batches b JOIN tracked t USING (k, d)\n  ORDER BY 1, 2, 3`;\n\n  // python + curl (แบบเดียวกับตัวเดิมที่เรียก Cloud Logging) -- ถ้าพลาดตรงไหนพิมพ์ {\"ok\": false} ออกมา\n  // แล้ว Compute Missing Stores จะ throw ให้รอบนั้นล้มไปเลย ไม่ comment ผลว่างแบบ 0/46 อีก\n  const py = [\n    'import subprocess, json, urllib.parse',\n    `SQL = ${JSON.stringify(sql)}`,\n    'BASE = \"https://bigquery.googleapis.com/bigquery/v2/projects/tdshop-prod/queries\"',\n    'def call(url, body=None):',\n    '    args = [\"curl\", \"-s\", \"--max-time\", \"150\", \"-H\", \"Authorization: Bearer \" + TOKEN, \"-H\", \"Content-Type: application/json\"]',\n    '    if body is not None:',\n    '        args += [\"-X\", \"POST\", \"--data-binary\", \"@-\"]',\n    '    r = subprocess.run(args + [url], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, timeout=170)',\n    '    data = json.loads(r.stdout)',\n    '    if \"error\" in data:',\n    '        raise RuntimeError(json.dumps(data[\"error\"])[:600])',\n    '    return data',\n    'try:',\n    '    TOKEN = subprocess.run([\"gcloud\", \"auth\", \"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    '    res = call(BASE, {\"query\": SQL, \"useLegacySql\": False, \"location\": \"asia-southeast1\", \"timeoutMs\": 120000, \"maxResults\": 20000})',\n    '    job = res[\"jobReference\"][\"jobId\"]',\n    '    rows = []',\n    '    for _ in range(60):',\n    '        if not res.get(\"jobComplete\"):',\n    '            res = call(f\"{BASE}/{job}?location=asia-southeast1&timeoutMs=60000&maxResults=20000\")',\n    '            continue',\n    '        rows += [[c.get(\"v\") for c in r[\"f\"]] for r in res.get(\"rows\", [])]',\n    '        tok = res.get(\"pageToken\")',\n    '        if not tok:',\n    '            break',\n    '        res = call(f\"{BASE}/{job}?location=asia-southeast1&maxResults=20000&pageToken={urllib.parse.quote(tok)}\")',\n    '    else:',\n    '        raise RuntimeError(\"BigQuery query did not finish\")',\n    '    print(json.dumps({\"ok\": True, \"rows\": rows}))',\n    'except Exception as e:',\n    '    print(json.dumps({\"ok\": False, \"error\": str(e)[:800]}))',\n  ].join('\\n');\n  command = `python3 -c '${py.replace(/'/g, `'\\\\''`)}'`;\n}\n\n// Mongo: sync COMPLETED ล่าสุดของแต่ละเครื่อง/ร้าน \"ก่อนวันนี้\" (เวลาไทย) -- sync เช้าวันเดียวกันยังไม่นับ เพราะข้อมูลย้อนหลัง\n// 3 เดือนเจอ 1,730 ครั้งที่ sync เสร็จไม่กี่นาทีก่อน board อ่าน แต่เครื่องยังไม่มีราคาใหม่\n// เอาแค่ max(syncDate) ต่อร้านก็พอ: \"มี sync ใน [เกณฑ์, วันนี้)\" เท่ากับ \"sync ล่าสุดก่อนวันนี้ >= เกณฑ์\"\n// lastSyncToday (2026-12-02) = sync ของเช้าวันนี้ ใช้แสดงใน comment อย่างเดียว (\"sync แล้วเช้านี้ รอยืนยันรอบหน้า\")\n// ไม่ใช้ตัดสินปิดการ์ด -- กติกาปิดยังนับเฉพาะ lastSync (ก่อนวันนี้) เหมือนเดิม\n// (Mongo node parse query ด้วย JSON ธรรมดา ใส่ ISODate ไม่ได้ เลยใช้ $expr + $toDate)\nconst nos = [...new Set($('Find Store Status').all().map(i => i.json && i.json.no).filter(Boolean))];\nconst todayStartUtc = new Date(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) + 'T00:00:00+07:00').toISOString();\nconst since = new Date(Date.now() - 120 * 864e5).toISOString();\nconst beforeToday = { $lt: ['$syncDate', { $toDate: todayStartUtc }] };\nconst syncPipeline = JSON.stringify([\n  { $match: { storeNo: { $in: nos }, syncStatus: 'COMPLETED' } },\n  { $match: { $expr: { $gte: ['$syncDate', { $toDate: since }] } } },\n  { $group: {\n    _id: '$storeNo',\n    lastSync: { $max: { $cond: [beforeToday, '$syncDate', null] } },\n    lastSyncToday: { $max: { $cond: [beforeToday, null, '$syncDate'] } },\n  } },\n]);\n\nreturn [{ json: { command, syncPipeline, ticketCount: valid.length } }];\n"
       },
-      "id": "da07ec30-84d3-406d-a858-f7000782f426",
+      "id": "8466d030-9195-4669-88c5-ca70f8408257",
       "name": "Build Queries",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -512,
-        -160
+        832,
+        -368
       ]
     },
     {
@@ -701,13 +701,13 @@
         "collection": "retail_price_status",
         "query": "={{ $('Build Queries').first().json.syncPipeline }}"
       },
-      "id": "0f8862cc-8095-4d88-86d6-5e80831b4950",
+      "id": "2b21fff4-0677-4e99-86ff-d92d198a1867",
       "name": "Find Sync Records",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        -288,
-        -160
+        1056,
+        -368
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -720,16 +720,15 @@
     },
     {
       "parameters": {
-        "executeOnce": true,
         "command": "={{ $('Build Queries').first().json.command }}"
       },
-      "id": "28bf287e-2960-4191-9bb2-f58adb8259db",
+      "id": "c816bd9e-51f2-435a-bcec-0bc6c576ccba",
       "name": "Query Board Track",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -64,
-        -160
+        1280,
+        -368
       ]
     },
     {
@@ -739,13 +738,13 @@
         "width": 520,
         "color": 5
       },
-      "id": "8927acf7-3008-455d-86c5-ab6de57aaea6",
+      "id": "428818e9-a0cb-452f-92af-071b672fee35",
       "name": "Sticky Note: RSP v2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -736,
-        -500
+        608,
+        -704
       ]
     }
   ],

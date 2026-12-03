@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -80,
-        -96
+        -2752,
+        -160
       ],
-      "id": "psm-when-clicking-‘execute-workflow’",
+      "id": "cdb52211-31e4-4f21-9170-94fe60e69214",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -22,10 +22,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        144,
-        -192
+        -2528,
+        -256
       ],
-      "id": "psm-get-current-user",
+      "id": "57913a00-42be-43f3-97c2-30b40bdcc03d",
       "name": "Get Current User",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -46,10 +46,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        368,
-        -192
+        -2304,
+        -256
       ],
-      "id": "psm-get-open-pos/nest-stockmovement-tickets",
+      "id": "41e5b5aa-3443-4685-9e3e-00eac431c62d",
       "name": "Get Open POS/NEST StockMovement Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -65,10 +65,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        592,
-        -192
+        -2080,
+        -256
       ],
-      "id": "psm-parse-ticket",
+      "id": "ea55f8d2-efb5-4b9b-a4b7-20e8b8492602",
       "name": "Parse Ticket"
     },
     {
@@ -83,10 +83,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        816,
-        -192
+        -1856,
+        -256
       ],
-      "id": "psm-find-store",
+      "id": "fd3e835b-89d7-47a9-a0e6-0015ed6400f2",
       "name": "Find Store",
       "alwaysOutputData": true,
       "credentials": {
@@ -123,10 +123,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1040,
-        -192
+        -1632,
+        -256
       ],
-      "id": "psm-is-doc_type-ro",
+      "id": "64df3621-b809-440c-bec1-e40e314cd157",
       "name": "Is doc_type RO"
     },
     {
@@ -140,10 +140,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1264,
-        -288
+        -1408,
+        -352
       ],
-      "id": "psm-find-good-receive",
+      "id": "0491d941-bbad-48ec-b55b-3818e43d077e",
       "name": "Find Good Receive",
       "alwaysOutputData": true,
       "credentials": {
@@ -160,10 +160,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        -288
+        -1184,
+        -352
       ],
-      "id": "psm-extract-articles-from-gr",
+      "id": "02de5195-3ac0-4ddd-ba34-0fee46d72b8f",
       "name": "Extract Articles From GR"
     },
     {
@@ -177,10 +177,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1264,
-        -96
+        -1408,
+        -160
       ],
-      "id": "psm-find-receipt",
+      "id": "2f7e51c9-1db4-478e-b006-d9a408041b80",
       "name": "Find Receipt",
       "alwaysOutputData": true,
       "credentials": {
@@ -197,10 +197,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        -96
+        -1184,
+        -160
       ],
-      "id": "psm-extract-articles-from-receipt",
+      "id": "4c783ba7-7aa8-4167-912b-9737f7ae7bf7",
       "name": "Extract Articles From Receipt"
     },
     {
@@ -212,10 +212,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        1936,
-        -192
+        -736,
+        -256
       ],
-      "id": "psm-split-out",
+      "id": "729229d5-e87b-4f12-b2e3-fdf53a392cc5",
       "name": "Split Out"
     },
     {
@@ -230,10 +230,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2160,
-        -192
+        -512,
+        -256
       ],
-      "id": "psm-find-pos-stock-candidates",
+      "id": "7ef4e1d5-f8dd-4111-a791-ba2f1053114a",
       "name": "Find POS Stock Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -250,10 +250,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2384,
-        -192
+        -288,
+        -256
       ],
-      "id": "psm-collapse-pos-stock",
+      "id": "8dad8bf4-c85a-491d-bba4-2566fe389805",
       "name": "Collapse POS Stock"
     },
     {
@@ -268,10 +268,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2608,
-        -192
+        -64,
+        -256
       ],
-      "id": "psm-find-nest-stock-candidates",
+      "id": "4c95deea-89c4-49a5-90f9-d7e356ed830b",
       "name": "Find NEST Stock Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -288,36 +288,36 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2832,
-        -192
+        160,
+        -256
       ],
-      "id": "psm-collapse-nest-stock",
+      "id": "66995ce4-9aff-4252-bc4f-058c6fbaed5f",
       "name": "Collapse NEST Stock"
     },
     {
       "parameters": {
-        "jsCode": "// POS/NEST StockMovement Check v2 (2026-12-01): เทียบ \"เอกสารใบนี้\" ตรงๆ ทั้งสองฝั่ง\n// Find POS/NEST Stock Candidates ค้นด้วยเลขที่เอกสารแล้ว (POS stock_histories.documentNo, NEST stock_movements.refNo)\n// แทนการดึง 50 ใบล่าสุดของ article -- เดิมเอกสารเก่ากว่า 50 ใบล่าสุดจะหลุดออกไปเป็น \"-\" ทั้งที่มีครบทั้งสองฝั่ง\n// (เคส SUP-15252 RO26-TH001911-0459: 292/292 article ตรงกันหมด แต่ขึ้น \"-\" ตามจำนวนการขายหลังวันรับ)\n// และเลิกเช็ก \"ยอดคงเหลือล่าสุด\" ใน node นี้ (ใช้หน้าต่าง 50 ใบเดียวกัน = false diff) -- ยอดคงเหลือเป็นหน้าที่ของ Stock POS/NEST Check\n// กติกาเทียบเหมือน recon ต้นทาง (audits.recon_stock_movement_nest_pos_raw: full outer join ด้วย ref_no + article + location + barcode)\n// และเทียบจำนวนเพิ่ม: แต่ละ barcode ต้องมีทั้งสองฝั่ง และจำนวน (ไม่สนเครื่องหมาย) เท่ากัน\n// รายการที่ตรวจ = สินค้าที่ \"ควรเคลื่อนไหว\" เท่านั้น (Extract Articles: RO รับ > 0 ชิ้น / RC qty != 0) -- ตรวจกับข้อมูลจริง\n// พ.ย. 2026: RO 150 ใบ + RC 180 ใบ สินค้าที่ควรเคลื่อนไหวมีครบทั้งสองฝั่งทุกตัว และไม่มีความเคลื่อนไหวนอกรายการ\n// ดังนั้นถ้าหายฝั่งใดฝั่งหนึ่ง หรือหายทั้งสองฝั่ง = diff เสมอ\n// เทียบจำนวนด้วยผลรวมค่าสัมบูรณ์ทั้งสองฝั่ง (NEST อาจแตก 1 รายการเป็นหลาย record, ใบที่ void มีทั้ง - และ +)\n// output (rows / articleHasDiff / dateAnomaly) เหมือนเดิม Build Ticket Results + TimeSwing + Recon-Exclusion ใช้ต่อได้ไม่ต้องแก้\nfunction unwrapQty(v) {\n  if (v && typeof v === 'object' && 'value' in v) return v.value;\n  return v;\n}\nconst num = v => Number(unwrapQty(v)) || 0;\n\nconst items = $input.all();\nreturn items.map((item, i) => {\n  const d = item.json;\n  const pos = (d.posStockDocs || []).filter(p => p.documentNo === d.docNo && p.articleNo === d.articleNo);\n  const nest = (d.nestStockDocs || []).filter(n => n.refNo === d.docNo && n.articleNo === d.articleNo);\n  const rows = [];\n\n  if (!pos.length && !nest.length) {\n    rows.push({ articleNo: d.articleNo, docNo: d.docNo, posQty: null, posPrevQty: null, nestTotal: null, nestPrevQty: null, hasDiff: true });\n  } else {\n    const barcodes = [...new Set([...pos.map(p => p.barcode), ...nest.map(n => n.barcode)])];\n    for (const bc of barcodes) {\n      const pb = pos.filter(p => p.barcode === bc);\n      const nb = nest.filter(n => n.barcode === bc);\n      const posQty = pb.length ? pb.reduce((s, p) => s + num(p.qty), 0) : null;\n      const nestTotal = nb.length ? nb.reduce((s, n) => s + num(n.total), 0) : null;\n      const posAbs = pb.reduce((s, p) => s + Math.abs(num(p.qty)), 0);\n      const nestAbs = nb.reduce((s, n) => s + Math.abs(num(n.total)), 0);\n      const hasDiff = !pb.length || !nb.length || Math.abs(posAbs - nestAbs) > 0.0001;\n\n      // นาฬิกาเครื่อง POS ย้อน (time swing): POS createdDate กับ NEST movementDate คนละปี (กติกาเดิม)\n      let dateAnomaly = false, dateAnomalyNote = null, posCreatedDate = null, nestMovementDate = null;\n      if (pb.length && nb.length && pb[0].createdDate && nb[0].movementDate) {\n        posCreatedDate = String(pb[0].createdDate).slice(0, 10);\n        nestMovementDate = String(nb[0].movementDate).slice(0, 10);\n        const posYear = new Date(pb[0].createdDate).getUTCFullYear();\n        const nestYear = new Date(nb[0].movementDate).getUTCFullYear();\n        if (posYear !== nestYear) {\n          dateAnomaly = true;\n          dateAnomalyNote = `POS created ${posCreatedDate} (${posYear}), NEST recorded ${nestMovementDate} (${nestYear}) -- different year`;\n        }\n      }\n      rows.push({\n        articleNo: d.articleNo, docNo: d.docNo,\n        posQty, posPrevQty: pb.length ? unwrapQty(pb[0].previousQty) : null,\n        nestTotal, nestPrevQty: nb.length ? unwrapQty(nb[0].originalOnHandStock) : null,\n        hasDiff, dateAnomaly, dateAnomalyNote, posCreatedDate, nestMovementDate,\n      });\n    }\n  }\n\n  return {\n    json: {\n      key: d.key, storeCode: d.storeCode, articleNo: d.articleNo,\n      rows, articleHasDiff: rows.some(r => r.hasDiff),\n      currentStatus: d.currentStatus, currentAssignee: d.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
+        "jsCode": "// POS/NEST StockMovement Check v2 (2026-12-01): เทียบ \"เอกสารใบนี้\" ตรงๆ ทั้งสองฝั่ง\n// Find POS/NEST Stock Candidates ค้นด้วยเลขที่เอกสารแล้ว (POS stock_histories.documentNo, NEST stock_movements.refNo)\n// แทนการดึง 50 ใบล่าสุดของ article -- เดิมเอกสารเก่ากว่า 50 ใบล่าสุดจะหลุดออกไปเป็น \"-\" ทั้งที่มีครบทั้งสองฝั่ง\n// (เคส SUP-15252 RO26-TH001911-0459: 292/292 article ตรงกันหมด แต่ขึ้น \"-\" ตามจำนวนการขายหลังวันรับ)\n// และเลิกเช็ก \"ยอดคงเหลือล่าสุด\" ใน node นี้ (ใช้หน้าต่าง 50 ใบเดียวกัน = false diff) -- ยอดคงเหลือเป็นหน้าที่ของ Stock POS/NEST Check\n// กติกาเทียบเหมือน recon ต้นทาง (audits.recon_stock_movement_nest_pos_raw: full outer join ด้วย ref_no + article + location + barcode)\n// และเทียบจำนวนเพิ่ม: แต่ละ barcode ต้องมีทั้งสองฝั่ง และจำนวน (ไม่สนเครื่องหมาย) เท่ากัน\n// รายการที่ตรวจ = สินค้าที่ \"ควรเคลื่อนไหว\" เท่านั้น (Extract Articles: RO รับ > 0 ชิ้น / RC qty != 0) -- ตรวจกับข้อมูลจริง\n// พ.ย. 2026: RO 150 ใบ + RC 180 ใบ สินค้าที่ควรเคลื่อนไหวมีครบทั้งสองฝั่งทุกตัว และไม่มีความเคลื่อนไหวนอกรายการ\n// ดังนั้นถ้าหายฝั่งใดฝั่งหนึ่ง หรือหายทั้งสองฝั่ง = diff เสมอ\n// เทียบจำนวนด้วยผลรวมค่าสัมบูรณ์ทั้งสองฝั่ง (NEST อาจแตก 1 รายการเป็นหลาย record, ใบที่ void มีทั้ง - และ +)\n// output (rows / articleHasDiff / dateAnomaly) เหมือนเดิม Build Ticket Results + TimeSwing + Recon-Exclusion ใช้ต่อได้ไม่ต้องแก้\nfunction unwrapQty(v) {\n  if (v && typeof v === 'object' && 'value' in v) return v.value;\n  return v;\n}\nconst num = v => Number(unwrapQty(v)) || 0;\n\nconst items = $input.all();\nreturn items.map((item, i) => {\n  const d = item.json;\n  const pos = (d.posStockDocs || []).filter(p => p.documentNo === d.docNo && p.articleNo === d.articleNo);\n  const nest = (d.nestStockDocs || []).filter(n => n.refNo === d.docNo && n.articleNo === d.articleNo);\n  const rows = [];\n\n  if (!pos.length && !nest.length) {\n    rows.push({ articleNo: d.articleNo, docNo: d.docNo, posQty: null, posPrevQty: null, nestTotal: null, nestPrevQty: null, hasDiff: true });\n  } else {\n    const barcodes = [...new Set([...pos.map(p => p.barcode), ...nest.map(n => n.barcode)])];\n    for (const bc of barcodes) {\n      const pb = pos.filter(p => p.barcode === bc);\n      const nb = nest.filter(n => n.barcode === bc);\n      const posQty = pb.length ? pb.reduce((s, p) => s + num(p.qty), 0) : null;\n      const nestTotal = nb.length ? nb.reduce((s, n) => s + num(n.total), 0) : null;\n      const posAbs = pb.reduce((s, p) => s + Math.abs(num(p.qty)), 0);\n      const nestAbs = nb.reduce((s, n) => s + Math.abs(num(n.total)), 0);\n      const hasDiff = !pb.length || !nb.length || Math.abs(posAbs - nestAbs) > 0.0001;\n\n      // นาฬิกาเครื่อง POS ย้อน (time swing): POS createdDate กับ NEST movementDate คนละปี (กติกาเดิม)\n      let dateAnomaly = false, dateAnomalyNote = null, posCreatedDate = null, nestMovementDate = null;\n      if (pb.length && nb.length && pb[0].createdDate && nb[0].movementDate) {\n        posCreatedDate = String(pb[0].createdDate).slice(0, 10);\n        nestMovementDate = String(nb[0].movementDate).slice(0, 10);\n        const posYear = new Date(pb[0].createdDate).getUTCFullYear();\n        const nestYear = new Date(nb[0].movementDate).getUTCFullYear();\n        if (posYear !== nestYear) {\n          dateAnomaly = true;\n          dateAnomalyNote = `POS created ${posCreatedDate} (${posYear}), NEST recorded ${nestMovementDate} (${nestYear}) -- different year`;\n        }\n      }\n      rows.push({\n        articleNo: d.articleNo, docNo: d.docNo, barcode: bc,\n        // posAbs/nestAbs = ยอดที่ใช้เทียบจริง (ไม่สนเครื่องหมาย) -- ใช้แสดงใน comment (2026-12-02)\n        posAbs: pb.length ? posAbs : null, nestAbs: nb.length ? nestAbs : null,\n        posQty, posPrevQty: pb.length ? unwrapQty(pb[0].previousQty) : null,\n        nestTotal, nestPrevQty: nb.length ? unwrapQty(nb[0].originalOnHandStock) : null,\n        hasDiff, dateAnomaly, dateAnomalyNote, posCreatedDate, nestMovementDate,\n      });\n    }\n  }\n\n  return {\n    json: {\n      key: d.key, storeCode: d.storeCode, articleNo: d.articleNo,\n      rows, articleHasDiff: rows.some(r => r.hasDiff),\n      currentStatus: d.currentStatus, currentAssignee: d.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3056,
-        -192
+        384,
+        -256
       ],
-      "id": "psm-compute-article-diff",
+      "id": "8d7b97d4-2fe9-467d-b5ca-dafb868bea80",
       "name": "Compute Article Diff"
     },
     {
       "parameters": {
-        "jsCode": "// แยกตาม ticket + ทำตาราง comment -- บรรทัดปิดท้าย/needsWork สุดท้าย ตัดสินที่ Group By Ticket หลังเขียน Recon-Exclusion\n// input = คำตอบของ Lookup TimeSwing Sheet (1 item) ส่วนผลเทียบ stock อ่านจาก Compute Article Diff\nconst items = $('Compute Article Diff').all();\n// docNo/summary ดึงจาก Parse Ticket ด้วย key (ไม่อ่าน pairedItem ที่ผ่าน IF + Mongo มาแล้ว)\nconst parsed = {};\nfor (const it of $('Parse Ticket').all()) parsed[it.json.key] = it.json;\nconst grouped = {};\nfor (let i = 0; i < items.length; i++) {\n  const row = items[i].json;\n  if (!grouped[row.key]) {\n    grouped[row.key] = { key: row.key, articles: [], firstIndex: i, currentStatus: row.currentStatus, currentAssignee: row.currentAssignee };\n  }\n  grouped[row.key].articles.push({ articleNo: row.articleNo, rows: row.rows, hasDiff: row.articleHasDiff });\n}\n\nfunction formatComment(ticket) {\n  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n  const lines = [\n    `*Auto POS/NEST StockMovement Check* (${now})`,\n    '|| articleNo | docNo | POS qty | POS prevQty | NEST total | NEST prevQty | match ||',\n  ];\n  const anomalyRows = [];\n  for (const a of ticket.articles) {\n    for (const r of a.rows) {\n      lines.push(`| ${r.articleNo} | ${r.docNo} | ${r.posQty ?? '-'} | ${r.posPrevQty ?? '-'} | ${r.nestTotal ?? '-'} | ${r.nestPrevQty ?? '-'} | ${r.hasDiff ? 'No' : 'Yes'} |`);\n      if (r.dateAnomaly) anomalyRows.push(r);\n    }\n  }\n  if (anomalyRows.length) {\n    lines.push('');\n    lines.push('*Backdate sync detected*');\n    lines.push('|| articleNo | docNo | POS created | NEST recorded ||');\n    anomalyRows.forEach(r => lines.push(`| ${r.articleNo} | ${r.docNo} | ${r.posCreatedDate} | ${r.nestMovementDate} |`));\n  }\n  const qtyAllSynced = ticket.articles.every(a => a.rows.every(r => !r.hasDiff));\n  const allSynced = qtyAllSynced && anomalyRows.length === 0;\n  let closingLine;\n  if (allSynced) {\n    closingLine = 'stock sync ครบทุก article แล้วครับ ปิด ticket อัตโนมัติ';\n  } else if (!qtyAllSynced) {\n    closingLine = 'ยังมี article ที่ stock ไม่ตรงกันครับ — ดูรายละเอียดในตารางด้านบน';\n  } else {\n    closingLine = 'ตัวเลข POS/NEST ตรงกันแล้ว แต่พบข้อมูล RC/RO ที่ sync ย้อนหลัง (backdate) ผิดปกติ — รบกวนตรวจสอบอีกครั้งก่อนปิด ticket ครับ';\n  }\n  const signature = ticket.articles.map(a => `${a.articleNo}:${a.hasDiff ? 'diff' : 'ok'}:${a.rows.some(r => r.dateAnomaly) ? 'bd' : 'clean'}`).join(',');\n  const needsWork = !qtyAllSynced || anomalyRows.length > 0;\n  return { commentBody: lines.join('\\n'), closingLine, signature, needsWork };\n}\n\n// กฎ TimeSwing (นัทยืนยัน 2026-11-18): การ์ด RC23 ที่ stock ไม่ตรง ถ้าเลข RC อยู่ในชีต TD TimeSwing Loging = ปิดได้\n// ต้องตรงกับ Collect TimeSwing RCs -- แก้ที่หนึ่งต้องแก้อีกที่ด้วย\nconst isRc23 = p => String(p.docType || '').trim().toUpperCase() === 'RC' && /^RC23-TH\\d{6}-\\d+$/.test(p.docNo || '');\nconst lk = $input.first().json || {};\nconst lkBody = lk.body && typeof lk.body === 'object' ? lk.body : {};\nconst lookupOk = lk.statusCode < 300 && lkBody.ok === true && lkBody.v >= 3 && !!lkBody.found && typeof lkBody.found === 'object';\nconst errText = x => !x ? '' : typeof x === 'string' ? x : (x.message || JSON.stringify(x)).slice(0, 150);\nconst lookupError = lookupOk ? '' : (errText(lkBody.error) || errText(lk.error)\n  || (lkBody.ok === true ? 'web app ยังไม่ใช่ v3' : lk.statusCode ? 'HTTP ' + lk.statusCode : 'ไม่มีคำตอบ'));\n\nreturn Object.values(grouped).map(ticket => {\n  const { commentBody, closingLine, signature, needsWork: stockNeedsWork } = formatComment(ticket);\n  const p = parsed[ticket.key] || {};\n\n  // เทียบชีต TimeSwing เฉพาะการ์ด RC23 ที่ stock ไม่ตรง: found / notfound / error (เช็กไม่สำเร็จ = ไม่ปิด)\n  let ts = null;\n  let tsTabs = [];\n  if (stockNeedsWork && isRc23(p)) {\n    if (!lookupOk) ts = 'error';\n    else {\n      const hit = lkBody.found[p.docNo.toUpperCase()];\n      tsTabs = Array.isArray(hit) ? hit : [];\n      ts = tsTabs.length ? 'found' : 'notfound';\n    }\n  }\n  const closeReason = !stockNeedsWork ? 'SYNCED' : ts === 'found' ? 'TIMESWING' : null;\n  const needsWork = closeReason === null;\n\n  let needsWorkLine = closingLine;\n  if (ts === 'notfound') needsWorkLine += `\\n(!) ไม่พบ ${p.docNo} ในชีต TD TimeSwing Loging -- รบกวนตรวจสอบเพิ่มเติมครับ`;\n  if (ts === 'error') needsWorkLine += `\\n(!) เช็กชีต TD TimeSwing Loging ไม่สำเร็จ (${lookupError}) -- จะลองใหม่ในรอบถัดไปครับ`;\n\n  // จะปิดการ์ดได้ต้อง exclude doc_no ออกจาก Recon \"SM-NEST vs POS\" ก่อน ไม่งั้น recon เปิดการ์ดซ้ำทุกวัน\n  const sheetRows = needsWork ? [] : [{ nest_ref_no: p.docNo || '', comment: `[${ticket.key}] ${p.summary || ''}`.trim() }];\n  return {\n    json: {\n      key: ticket.key, docNo: p.docNo, needsWork, closeReason, tsTabs, commentBody, closingLine: needsWorkLine,\n      signature: ts ? `${signature}|ts:${ts}` : signature,\n      sheetRows, currentStatus: ticket.currentStatus, currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: 0,\n  };\n});\n"
+        "jsCode": "// แยกตาม ticket + ทำตาราง comment -- บรรทัดปิดท้าย/needsWork สุดท้าย ตัดสินที่ Group By Ticket หลังเขียน Recon-Exclusion\n// input = คำตอบของ Lookup TimeSwing Sheet (1 item) ส่วนผลเทียบ stock อ่านจาก Compute Article Diff\nconst items = $('Compute Article Diff').all();\n// docNo/summary ดึงจาก Parse Ticket ด้วย key (ไม่อ่าน pairedItem ที่ผ่าน IF + Mongo มาแล้ว)\nconst parsed = {};\nfor (const it of $('Parse Ticket').all()) parsed[it.json.key] = it.json;\nconst grouped = {};\nfor (let i = 0; i < items.length; i++) {\n  const row = items[i].json;\n  if (!grouped[row.key]) {\n    grouped[row.key] = { key: row.key, articles: [], firstIndex: i, currentStatus: row.currentStatus, currentAssignee: row.currentAssignee };\n  }\n  grouped[row.key].articles.push({ articleNo: row.articleNo, rows: row.rows, hasDiff: row.articleHasDiff });\n}\n\n// comment แบบอ่านง่าย (2026-12-02): บรรทัดสรุป + ข้อมูลเอกสาร + ตารางเฉพาะรายการที่มีปัญหา\n// (เดิมเป็นตาราง 7 คอลัมน์ทุก article แบบเดียวกับ Stock POS/NEST ตัวเก่า -- RO 292 รายการยาว 17,000 ตัวอักษร)\n// จำนวนที่แสดง = ยอดที่ใช้เทียบจริง ไม่สนเครื่องหมาย (posAbs/nestAbs) -- signature/needsWork ไม่เปลี่ยน\nconst MAX_COMMENT_LEN = 28000; // Jira รับได้ 32,767 ตัวอักษร เผื่อบรรทัดปิดท้าย/TimeSwing ที่ต่อทีหลัง\nconst DOC_TYPE_TH = { RO: 'RO (รับสินค้า)', RC: 'RC (ใบเสร็จขาย)' };\nconst bkkTime = d => d ? new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) : '-';\nconst qty = v => (v === null || v === undefined) ? '-' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 3 });\n\nfunction problemOf(r) {\n  const parts = [];\n  if (r.posQty == null && r.nestTotal == null) parts.push('(x) ไม่พบทั้งสองฝั่ง');\n  else if (r.posQty == null) parts.push('(x) ไม่มีฝั่ง POS');\n  else if (r.nestTotal == null) parts.push('(x) ไม่มีฝั่ง NEST');\n  else if (r.hasDiff) parts.push('(x) จำนวนไม่เท่ากัน');\n  if (r.dateAnomaly) parts.push(`(!) วันที่คนละปี: POS ${r.posCreatedDate} · NEST ${r.nestMovementDate}`);\n  return parts.join(' · ');\n}\n\nfunction formatComment(ticket, p) {\n  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n  const total = ticket.articles.length;\n  const okArticles = ticket.articles.filter(a => !a.hasDiff).length;\n  const badRows = [], anomalyRows = [];\n  for (const a of ticket.articles) {\n    for (const r of a.rows) {\n      if (r.dateAnomaly) anomalyRows.push(r);\n      if (r.hasDiff || r.dateAnomaly) badRows.push(r);\n    }\n  }\n  const anomalyArticles = new Set(anomalyRows.map(r => r.articleNo)).size;\n\n  const lines = [\n    `*Auto POS/NEST StockMovement Check* (${now})`,\n    `*ผล: จำนวน POS กับ NEST ตรงกัน ${okArticles}/${total} รายการ*` +\n      (total - okArticles ? ` · ไม่ตรง ${total - okArticles} รายการ` : '') +\n      (anomalyArticles ? ` · วันที่ผิดปกติ ${anomalyArticles} รายการ` : ''),\n    '',\n    '|| รายการ || ค่า ||',\n    `| เอกสาร | ${p.docNo || ticket.articles[0]?.rows[0]?.docNo || '-'} |`,\n    `| ประเภท | ${DOC_TYPE_TH[String(p.docType || '').toUpperCase()] || p.docType || '-'} |`,\n    `| ร้าน | ${p.storeCode || '-'} |`,\n    `| วันที่เอกสาร (ในการ์ด) | ${bkkTime(p.startDate)} |`,\n    `| สินค้าที่ตรวจ | ${total} รายการ |`,\n  ];\n  let truncated = 0;\n  if (badRows.length) {\n    lines.push('', '*รายการที่มีปัญหา*', '|| articleNo || barcode || จำนวน POS || จำนวน NEST || ปัญหา ||');\n    for (let i = 0; i < badRows.length; i++) {\n      const r = badRows[i];\n      const line = `| ${r.articleNo} | ${r.barcode || '-'} | ${qty(r.posAbs)} | ${qty(r.nestAbs)} | ${problemOf(r)} |`;\n      if (lines.join('\\n').length + line.length > MAX_COMMENT_LEN) { truncated = badRows.length - i; break; }\n      lines.push(line);\n    }\n    if (truncated) lines.push(`(แสดงไม่หมด ยังมีอีก ${truncated} แถว เพราะ comment ยาวเกินที่ Jira รับได้)`);\n  }\n  // บรรทัดปิดท้าย + หมายเหตุ ต่อที่ Group By Ticket\n\n  const qtyAllSynced = ticket.articles.every(a => a.rows.every(r => !r.hasDiff));\n  const allSynced = qtyAllSynced && anomalyRows.length === 0;\n  let closingLine;\n  if (allSynced) {\n    closingLine = '(/) stock ตรงกันครบทุกรายการแล้ว ปิด ticket อัตโนมัติครับ';\n  } else if (!qtyAllSynced) {\n    closingLine = 'ยังมีสินค้าที่ POS กับ NEST ไม่ตรงกัน ดูตาราง \"รายการที่มีปัญหา\" ระบบจะเช็กซ้ำทุกวันทำการ 10:30 ครับ';\n  } else {\n    closingLine = '(!) จำนวนตรงกันแล้ว แต่วันที่ POS กับ NEST คนละปี (เอกสาร sync ย้อนหลัง หรือนาฬิกาเครื่องย้อน) รบกวนตรวจสอบก่อนปิด ticket ครับ';\n  }\n  const signature = ticket.articles.map(a => `${a.articleNo}:${a.hasDiff ? 'diff' : 'ok'}:${a.rows.some(r => r.dateAnomaly) ? 'bd' : 'clean'}`).join(',');\n  const needsWork = !qtyAllSynced || anomalyRows.length > 0;\n  return { commentBody: lines.join('\\n'), closingLine, signature, needsWork };\n}\n\n// กฎ TimeSwing (นัทยืนยัน 2026-11-18): การ์ด RC23 ที่ stock ไม่ตรง ถ้าเลข RC อยู่ในชีต TD TimeSwing Loging = ปิดได้\n// ต้องตรงกับ Collect TimeSwing RCs -- แก้ที่หนึ่งต้องแก้อีกที่ด้วย\nconst isRc23 = p => String(p.docType || '').trim().toUpperCase() === 'RC' && /^RC23-TH\\d{6}-\\d+$/.test(p.docNo || '');\nconst lk = $input.first().json || {};\nconst lkBody = lk.body && typeof lk.body === 'object' ? lk.body : {};\nconst lookupOk = lk.statusCode < 300 && lkBody.ok === true && lkBody.v >= 3 && !!lkBody.found && typeof lkBody.found === 'object';\nconst errText = x => !x ? '' : typeof x === 'string' ? x : (x.message || JSON.stringify(x)).slice(0, 150);\nconst lookupError = lookupOk ? '' : (errText(lkBody.error) || errText(lk.error)\n  || (lkBody.ok === true ? 'web app ยังไม่ใช่ v3' : lk.statusCode ? 'HTTP ' + lk.statusCode : 'ไม่มีคำตอบ'));\n\nreturn Object.values(grouped).map(ticket => {\n  const p = parsed[ticket.key] || {};\n  const { commentBody, closingLine, signature, needsWork: stockNeedsWork } = formatComment(ticket, p);\n\n  // เทียบชีต TimeSwing เฉพาะการ์ด RC23 ที่ stock ไม่ตรง: found / notfound / error (เช็กไม่สำเร็จ = ไม่ปิด)\n  let ts = null;\n  let tsTabs = [];\n  if (stockNeedsWork && isRc23(p)) {\n    if (!lookupOk) ts = 'error';\n    else {\n      const hit = lkBody.found[p.docNo.toUpperCase()];\n      tsTabs = Array.isArray(hit) ? hit : [];\n      ts = tsTabs.length ? 'found' : 'notfound';\n    }\n  }\n  const closeReason = !stockNeedsWork ? 'SYNCED' : ts === 'found' ? 'TIMESWING' : null;\n  const needsWork = closeReason === null;\n\n  let needsWorkLine = closingLine;\n  if (ts === 'notfound') needsWorkLine += `\\n(!) ไม่พบ ${p.docNo} ในชีต TD TimeSwing Loging -- รบกวนตรวจสอบเพิ่มเติมครับ`;\n  if (ts === 'error') needsWorkLine += `\\n(!) เช็กชีต TD TimeSwing Loging ไม่สำเร็จ (${lookupError}) -- จะลองใหม่ในรอบถัดไปครับ`;\n\n  // จะปิดการ์ดได้ต้อง exclude doc_no ออกจาก Recon \"SM-NEST vs POS\" ก่อน ไม่งั้น recon เปิดการ์ดซ้ำทุกวัน\n  const sheetRows = needsWork ? [] : [{ nest_ref_no: p.docNo || '', comment: `[${ticket.key}] ${p.summary || ''}`.trim() }];\n  return {\n    json: {\n      key: ticket.key, docNo: p.docNo, needsWork, closeReason, tsTabs, commentBody, closingLine: needsWorkLine,\n      signature: ts ? `${signature}|ts:${ts}` : signature,\n      sheetRows, currentStatus: ticket.currentStatus, currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: 0,\n  };\n});\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3728,
-        -192
+        1056,
+        -256
       ],
-      "id": "psm-group-by-ticket",
+      "id": "c31ddba2-611b-4be2-95ad-4be2a17281ea",
       "name": "Build Ticket Results"
     },
     {
@@ -336,10 +336,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        4400,
-        -192
+        1728,
+        -256
       ],
-      "id": "psm-assign-to-me",
+      "id": "2e830b84-e356-4ddf-ac90-0f7d1950686f",
       "name": "Assign to Me",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -365,10 +365,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4624,
-        -192
+        1952,
+        -256
       ],
-      "id": "psm-get-signature-property",
+      "id": "f49a7f71-2ebb-4d3e-b9e1-24ae9e480160",
       "name": "Get Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -414,10 +414,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4848,
-        -192
+        2176,
+        -256
       ],
-      "id": "psm-already-reported",
+      "id": "ef1a6693-68db-431a-a2e1-7df07d3d500a",
       "name": "Already Reported"
     },
     {
@@ -431,10 +431,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        5072,
-        -112
+        2400,
+        -176
       ],
-      "id": "psm-post-comment",
+      "id": "e22f44b3-7426-4474-83b6-1b567b6a0edc",
       "name": "Post Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -457,10 +457,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5296,
-        -112
+        2624,
+        -176
       ],
-      "id": "psm-set-signature-property",
+      "id": "06e74141-e26f-4f8f-a8c2-bc46cbfc71b1",
       "name": "Set Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -496,10 +496,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        5520,
-        -192
+        2848,
+        -256
       ],
-      "id": "psm-is-open",
+      "id": "2530e9b5-d7b7-4e5e-bcfe-8982dcc5bfd5",
       "name": "Is Open"
     },
     {
@@ -512,10 +512,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        5744,
-        -256
+        3072,
+        -320
       ],
-      "id": "psm-get-transitions",
+      "id": "741f44eb-f592-41c6-854e-752368850c88",
       "name": "Get Transitions",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -531,10 +531,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5968,
-        -256
+        3296,
+        -320
       ],
-      "id": "psm-filter-in-progress-id",
+      "id": "0276050c-04d0-4a02-bef7-c7678f66f4aa",
       "name": "Filter In Progress ID"
     },
     {
@@ -553,10 +553,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        6192,
-        -256
+        3520,
+        -320
       ],
-      "id": "psm-do-transition-to-in-progress",
+      "id": "2fa2d1d0-1e69-48b1-8a53-a5f8a9029efb",
       "name": "Do Transition to In Progress",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -603,10 +603,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        6416,
-        -192
+        3744,
+        -256
       ],
-      "id": "psm-is-in-progress",
+      "id": "7adbe8e0-7b10-4660-9169-ab940394ef5e",
       "name": "Is In Progress"
     },
     {
@@ -619,10 +619,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5888,
-        -400
+        3216,
+        -464
       ],
-      "id": "psm-sticky-note:-is-in-progress",
+      "id": "b4e3af37-a9af-4623-8a98-db227befb910",
       "name": "Sticky Note: Is In Progress"
     },
     {
@@ -653,10 +653,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        6640,
-        -192
+        3968,
+        -256
       ],
-      "id": "psm-needs-work",
+      "id": "1a4bf171-2501-4a8a-82f8-b499bc5808f4",
       "name": "Needs Work"
     },
     {
@@ -673,10 +673,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        6864,
-        -288
+        4192,
+        -352
       ],
-      "id": "psm-flag-as-impediment",
+      "id": "68220e41-6835-4207-916d-871ca1e5e849",
       "name": "Flag as Impediment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -699,10 +699,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        6864,
-        -96
+        4192,
+        -160
       ],
-      "id": "psm-remove-flag",
+      "id": "9cecf2fe-8d3f-4f69-8650-5bedf9783704",
       "name": "Remove Flag",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -725,10 +725,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        7088,
-        -96
+        4416,
+        -160
       ],
-      "id": "psm-transition-to-close",
+      "id": "8a9a23d5-7ef5-40df-9d00-adc07e6bf7d9",
       "name": "Transition to Close",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -742,10 +742,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1712,
-        -192
+        -960,
+        -256
       ],
-      "id": "psm-merge-articles",
+      "id": "a452ae3a-b59c-4654-ae6f-ae3cd0ce0f76",
       "name": "Merge Article Sources"
     },
     {
@@ -769,10 +769,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5184,
-        -412
+        2512,
+        -480
       ],
-      "id": "edit-comment-inplace",
+      "id": "9456cd8b-4fa9-425b-861c-2c6bb9f760a6",
       "name": "Edit Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -789,17 +789,15 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4176,
-        108
+        1504,
+        48
       ],
-      "id": "digest-stockmove-build",
+      "id": "5c68aaba-9f2e-463b-b9d0-7ac2d1b42274",
       "name": "Build Digest Entry"
     },
     {
       "parameters": {
         "operation": "toJson",
-        "mode": "once",
-        "binaryPropertyName": "data",
         "options": {
           "fileName": "pos-nest-stockmovement-check.json"
         }
@@ -807,26 +805,25 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        4400,
-        108
+        1728,
+        48
       ],
-      "id": "digest-stockmove-convert",
+      "id": "2794b21c-ad19-4572-8323-822297eb92be",
       "name": "Convert Digest to File"
     },
     {
       "parameters": {
         "operation": "write",
         "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/pos-nest-stockmovement-check.json",
-        "dataPropertyName": "data",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        4624,
-        108
+        1952,
+        48
       ],
-      "id": "digest-stockmove-write",
+      "id": "f5648cd6-11f1-45bc-a131-281d903e6df1",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -844,10 +841,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -80,
-        -288
+        -2752,
+        -352
       ],
-      "id": "schedule-trigger-1015",
+      "id": "294b04d0-555f-4deb-8fd4-8d7878e9abf2",
       "name": "Schedule Trigger"
     },
     {
@@ -857,24 +854,21 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3976,
-        268
+        1312,
+        208
       ],
-      "id": "digest-heartbeat",
+      "id": "83a95316-b01d-4c79-8f5c-5bb0cc71bf49",
       "name": "Heartbeat"
     },
     {
-      "parameters": {
-        "mode": "append",
-        "numberInputs": 2
-      },
+      "parameters": {},
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        4076,
-        108
+        1408,
+        48
       ],
-      "id": "digest-merge-input",
+      "id": "a7365e67-e803-4dd3-af59-fa5c86d9f376",
       "name": "Merge Digest Input"
     },
     {
@@ -904,10 +898,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        5408,
-        -412
+        2736,
+        -480
       ],
-      "id": "edit-comment-succeeded-if",
+      "id": "b889de56-fc47-47db-9e64-97cbaae72e63",
       "name": "Edit Succeeded?"
     },
     {
@@ -928,13 +922,13 @@
           }
         }
       },
-      "id": "e3146174-7196-41c2-a579-a67e19790923",
+      "id": "f402f8f1-ae5c-47d6-8d7d-9d9ebe39f3d9",
       "name": "Write Exclusion Rows",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3952,
-        -192
+        1280,
+        -256
       ],
       "credentials": {
         "httpQueryAuth": {
@@ -946,15 +940,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// รับคำตอบจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork สุดท้าย\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\nconst TD_LINE = 'มีข้อมูลใน Sheet แล้ว และจะมี Workflow ไป Post ที่ Channel TD IT X Oper';\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const wrote = t.sheetRows.length > 0;\n  const sheetOk = !wrote || (resp.statusCode < 300 && body.ok === true && body.tab === 'SM-NEST vs POS');\n  const needsWork = t.needsWork || !sheetOk;\n\n  const reason = t.closeReason === 'TIMESWING'\n    ? `พบ ${t.docNo} ในชีต TD TimeSwing Loging (แท็บ ${t.tsTabs.join(', ')}) = ใบเสร็จที่เกิดตอนนาฬิกาเครื่องย้อน (timeSwing)`\n    : 'stock sync ครบทุก article แล้ว';\n  let closingLine = t.closingLine;\n  if (wrote && sheetOk) {\n    closingLine = `${reason} -- บันทึกลง Recon-Exclusion (SM-NEST vs POS) แล้ว ปิด ticket อัตโนมัติครับ`\n      + (t.closeReason === 'TIMESWING' ? `\\n${TD_LINE}` : '');\n  } else if (wrote) {\n    closingLine = `${reason} แต่บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || (body.ok === true ? 'web app ยังไม่ใช่ v2 ที่รู้จัก tab' : 'HTTP ' + (resp.statusCode ?? '?'))}) -- รบกวนกรอก ${t.docNo || 'doc_no'} ในแท็บ SM-NEST vs POS เองครับ`;\n  }\n\n  return {\n    json: {\n      key: t.key,\n      needsWork,\n      comment: `${t.commentBody}\\n${closingLine}`,\n      // ต่อท้ายเฉพาะการ์ดที่เขียนชีต -- การ์ดที่ยังไม่ sync signature เหมือนเดิม จะได้แก้ comment เดิม ไม่โพสต์ใหม่\n      signature: wrote ? `${t.signature}|sheet:${sheetOk ? 'ok' : 'fail'}` : t.signature,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
+        "jsCode": "// รับคำตอบจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork สุดท้าย\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\nconst TD_LINE = 'มีข้อมูลใน Sheet แล้ว และจะมี Workflow ไป Post ที่ Channel TD IT X Oper';\nconst FOOTNOTE = '_จำนวน = จำนวนชิ้นของสินค้าในเอกสารนี้ ไม่สนเครื่องหมาย (POS บันทึกขายเป็นลบ NEST เป็นบวก)_';\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const wrote = t.sheetRows.length > 0;\n  const sheetOk = !wrote || (resp.statusCode < 300 && body.ok === true && body.tab === 'SM-NEST vs POS');\n  const needsWork = t.needsWork || !sheetOk;\n\n  const reason = t.closeReason === 'TIMESWING'\n    ? `พบ ${t.docNo} ในชีต TD TimeSwing Loging (แท็บ ${t.tsTabs.join(', ')}) = ใบเสร็จที่เกิดตอนนาฬิกาเครื่องย้อน (timeSwing)`\n    : 'stock ตรงกันครบทุกรายการแล้ว';\n  let closingLine = t.closingLine;\n  if (wrote && sheetOk) {\n    closingLine = `(/) ${reason} -- บันทึกลง Recon-Exclusion (SM-NEST vs POS) แล้ว ปิด ticket อัตโนมัติครับ`\n      + (t.closeReason === 'TIMESWING' ? `\\n${TD_LINE}` : '');\n  } else if (wrote) {\n    closingLine = `(!) ${reason} แต่บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || (body.ok === true ? 'web app ยังไม่ใช่ v2 ที่รู้จัก tab' : 'HTTP ' + (resp.statusCode ?? '?'))}) -- รบกวนกรอก ${t.docNo || 'doc_no'} ในแท็บ SM-NEST vs POS เองครับ`;\n  }\n\n  return {\n    json: {\n      key: t.key,\n      needsWork,\n      comment: `${t.commentBody}\\n\\n${closingLine}\\n${FOOTNOTE}`,\n      // ต่อท้ายเฉพาะการ์ดที่เขียนชีต -- การ์ดที่ยังไม่ sync signature เหมือนเดิม จะได้แก้ comment เดิม ไม่โพสต์ใหม่\n      signature: wrote ? `${t.signature}|sheet:${sheetOk ? 'ok' : 'fail'}` : t.signature,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
       },
-      "id": "6dee2b54-6424-45e8-a7de-0f22ed6b320c",
+      "id": "163d6d41-0443-4753-8e7b-57768feae537",
       "name": "Group By Ticket",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4176,
-        -192
+        1504,
+        -256
       ]
     },
     {
@@ -964,26 +958,26 @@
         "width": 400,
         "color": 4
       },
-      "id": "a3d23aa9-8ad9-4a8b-927e-4c85417d1e17",
+      "id": "0b5198cd-5b65-4b39-8e20-81b2748ab1e9",
       "name": "Sticky Note: Write Exclusion Rows",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3840,
-        -520
+        1168,
+        -576
       ]
     },
     {
       "parameters": {
         "jsCode": "// รวมเลข RC23 ของทุก ticket ส่งไปเทียบกับชีต TD TimeSwing Loging ครั้งเดียว (Lookup TimeSwing Sheet)\n// กฎเดียวกับ Build Ticket Results -- แก้ที่หนึ่งต้องแก้อีกที่ด้วย\nconst isRc23 = p => String(p.docType || '').trim().toUpperCase() === 'RC' && /^RC23-TH\\d{6}-\\d+$/.test(p.docNo || '');\nconst parsed = {};\nfor (const it of $('Parse Ticket').all()) parsed[it.json.key] = it.json;\nconst keys = [...new Set($input.all().map(it => it.json.key))];\nconst rcs = [...new Set(keys.map(k => parsed[k]).filter(p => p && isRc23(p)).map(p => p.docNo))];\nreturn [{ json: { rcs }, pairedItem: 0 }];\n"
       },
-      "id": "5b99f053-8889-49e3-9f8c-c13df7be4bb5",
+      "id": "6b1f2da7-7f74-4394-ade5-d9a9df8a214b",
       "name": "Collect TimeSwing RCs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3280,
-        -192
+        608,
+        -256
       ]
     },
     {
@@ -1004,13 +998,13 @@
           }
         }
       },
-      "id": "6825acc0-13ec-4878-b733-963eac4c760c",
+      "id": "264e7dde-8d30-49db-98e3-1fa1bfd4ad19",
       "name": "Lookup TimeSwing Sheet",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3504,
-        -192
+        832,
+        -256
       ],
       "credentials": {
         "httpQueryAuth": {
@@ -1027,13 +1021,13 @@
         "width": 420,
         "color": 6
       },
-      "id": "c72b7680-5e19-4e14-88cc-46db318800fa",
+      "id": "16d41671-349c-46db-bc21-0feef4aa2444",
       "name": "Sticky Note: Lookup TimeSwing Sheet",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3280,
-        -580
+        608,
+        -640
       ]
     },
     {
@@ -1043,13 +1037,13 @@
         "width": 560,
         "color": 5
       },
-      "id": "4f315e21-821b-4b4b-a157-c606485f7055",
+      "id": "c5d839ca-4ffc-47ba-8b60-fcbecd6a3832",
       "name": "Sticky Note: StockMovement v2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2160,
-        -572
+        -512,
+        -640
       ]
     }
   ],
@@ -1556,6 +1550,5 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "active": false,
   "pinData": {}
 }

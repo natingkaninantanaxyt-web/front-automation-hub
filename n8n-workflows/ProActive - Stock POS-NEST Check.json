@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -3824,
-        976
+        -2768,
+        784
       ],
-      "id": "1a812a70-6141-413c-8b05-224bf2bef008",
+      "id": "adaec62f-c6c1-4b1c-b1f2-407009c87a69",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -22,10 +22,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -3616,
-        880
+        -2560,
+        688
       ],
-      "id": "c32aa888-a776-4419-9c92-15385ad2bb10",
+      "id": "0530f425-6b02-483b-b1e4-93e4bc07a1f3",
       "name": "Get Current User",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -46,10 +46,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        -3392,
-        880
+        -2336,
+        688
       ],
-      "id": "59e2db49-9102-409c-8bd0-b9d71f9e571a",
+      "id": "63e5e2e6-1a6f-4184-a8c4-12af780aa01e",
       "name": "Get Open Stock POS/NEST Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -65,23 +65,23 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -3168,
-        880
+        -2112,
+        688
       ],
-      "id": "c1804725-756d-44b7-ab90-3190d034c41d",
+      "id": "67bfda60-aa8f-46cf-94fa-974d3234fee6",
       "name": "Parse Ticket"
     },
     {
       "parameters": {
-        "jsCode": "// ตัดสินทีละการ์ดจากผลตรวจสต๊อกประจำคืนล่าสุดของร้าน (คืนของการ์ดเองหรือคืนหลังจากนั้น)\n//  - article ในการ์ดไม่อยู่ใน diff ของคืนล่าสุดเลย = stock ตรงกันแล้ว -> ปิดการ์ด\n//  - ยังอยู่ = ยังไม่ตรง -> แสดงยอด POS (expectedQty) กับ NEST (actualQty) ของตัวที่ยังไม่ตรง\n//  - ไม่มีผลตรวจของร้านนี้เลยตั้งแต่คืนของการ์ด หรือ diff ใน status ไม่ตรงกับจำนวนแถวรายตัว = ตรวจไม่ได้ ไม่ปิดการ์ด\n// เป็นยอดตอนปิดวัน จึงไม่มีบิลที่กำลังขายตอนรันมาปน -- การ์ดปิดได้หลังผลตรวจคืนถัดไปออก (ราว 01:45)\n// ชื่อ node ยังเป็น \"Group By Ticket\" และ output field เดิม เพราะ node ด้านล่าง (comment/dedup/flag/close) อ้างชื่อนี้อยู่\nconst MAX_COMMENT_LEN = 30000; // Jira รับได้ 32,767 ตัวอักษร\nconst bkkDay = d => new Date(new Date(d).getTime() + 7 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('/');\n\nconst statusByStore = {};\nfor (const it of $('Find Audit Status').all()) {\n  const d = it.json;\n  if (d && d._id && d.date) statusByStore[d._id] = { date: new Date(d.date), diff: Number(d.diff) || 0 };\n}\nconst diffsByStoreNight = {};\nfor (const it of $('Find Audit Diffs').all()) {\n  const d = it.json;\n  if (!d || !d.storeCode || !d.date || !d.articleNo) continue;\n  const k = d.storeCode + '|' + new Date(d.date).toISOString();\n  (diffsByStoreNight[k] || (diffsByStoreNight[k] = {}))[d.articleNo] = { pos: d.expectedQty, nest: d.actualQty };\n}\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn $('Parse Ticket').all().map(item => {\n  const t = item.json;\n  const base = { key: t.key, currentStatus: t.currentStatus, currentAssignee: t.currentAssignee };\n  const cardNight = new Date(new Date(t.startDate).getTime() - 1);\n  const st = statusByStore[t.storeCode];\n  const head = `*Auto Stock POS/NEST Check* (${now})`;\n\n  if (!st || st.date < cardNight) {\n    const comment = `${head}\\n|| Field | Value ||\\n| ร้าน | ${t.storeCode} |\\n| คืนของการ์ด | ${bkkDay(cardNight)} |\\n` +\n      `ไม่พบผลตรวจสต๊อกประจำคืน (audit_diff_stock_status) ของร้านนี้ตั้งแต่คืนของการ์ด ตรวจสอบอัตโนมัติไม่ได้ครับ`;\n    return { json: { ...base, needsWork: true, comment, signature: 'v2|noaudit' }, pairedItem: 0 };\n  }\n\n  const diffs = st.diff > 0 ? (diffsByStoreNight[t.storeCode + '|' + st.date.toISOString()] || {}) : {};\n  if (st.diff > 0 && Object.keys(diffs).length !== st.diff) {\n    // ตัวเลขสรุปกับรายตัวไม่ตรงกัน -- ห้ามปิดการ์ดจากข้อมูลที่ไม่ครบ\n    const comment = `${head}\\n|| Field | Value ||\\n| ร้าน | ${t.storeCode} |\\n| ผลตรวจสต๊อกคืน | ${bkkDay(st.date)} |\\n` +\n      `| diff ในสรุป / แถวรายตัว | ${st.diff} / ${Object.keys(diffs).length} |\\n` +\n      `ผลตรวจคืนล่าสุดไม่ครบ (จำนวน diff ไม่ตรงกับรายตัว) ตรวจสอบอัตโนมัติไม่ได้ครับ`;\n    return { json: { ...base, needsWork: true, comment, signature: 'v2|auditincomplete' }, pairedItem: 0 };\n  }\n\n  const cardSet = new Set(t.articleNos);\n  const still = t.articleNos.filter(a => diffs[a]).sort();\n  const others = Object.keys(diffs).filter(a => !cardSet.has(a)).length;\n  const total = t.articleNos.length;\n  const sameNight = st.date.getTime() === cardNight.getTime();\n\n  const lines = [\n    head,\n    '|| Field | Value ||',\n    `| ผลตรวจสต๊อกประจำคืน | ${bkkDay(st.date)}${sameNight ? ' (คืนเดียวกับการ์ด ยังไม่มีผลคืนถัดไป)' : ''} |`,\n    `| Synced | ${total - still.length}/${total} article |`,\n  ];\n  if (others) lines.push(`| diff article อื่นของร้านคืนนั้น (ไม่อยู่ในการ์ดนี้) | ${others} ตัว |`);\n  let truncated = false;\n  if (still.length) {\n    lines.push('|| articleNo | ยอด POS (expectedQty) | ยอด NEST (actualQty) ||');\n    for (const a of still) {\n      const line = `| ${a} | ${diffs[a].pos ?? '-'} | ${diffs[a].nest ?? '-'} |`;\n      if (lines.join('\\n').length + line.length > MAX_COMMENT_LEN) { truncated = true; break; }\n      lines.push(line);\n    }\n  }\n  if (truncated) lines.push('(ตารางถูกตัดเพราะยาวเกินไป -- diff มีมากกว่าที่แสดงได้ในที่นี้)');\n  const needsWork = still.length > 0;\n  lines.push(needsWork\n    ? (sameNight\n      ? 'ยังมี article ที่ stock ไม่ตรงกันครับ — รอผลตรวจสต๊อกคืนถัดไป (ราว 01:45) แล้วจะเช็กใหม่'\n      : 'ยังมี article ที่ stock ไม่ตรงกันครับ — ดูรายละเอียดในตารางด้านบน')\n    : 'stock ตรงกันครบทุก article ตามผลตรวจสต๊อกประจำคืนแล้วครับ ปิด ticket อัตโนมัติ');\n\n  // signature (เก็บใน Issue Property) -- ใส่แค่รายชื่อ article ที่ยังไม่ตรง ไม่ใส่วันที่/ยอด จะได้ไม่ comment ใหม่ทุกวัน\n  // ถ้าเหมือนเดิม workflow จะแก้ comment เดิมให้เป็นผลคืนล่าสุดแทน\n  const signature = 'v2|' + (needsWork ? 'diff:' + still.join(',') : 'allsynced');\n  return { json: { ...base, needsWork, comment: lines.join('\\n'), signature }, pairedItem: 0 };\n});\n"
+        "jsCode": "// ตัดสินทีละการ์ดจากผลตรวจสต๊อกประจำคืนล่าสุดของร้าน (คืนของการ์ดเองหรือคืนหลังจากนั้น)\n//  - article ในการ์ดไม่อยู่ใน diff ของคืนล่าสุดเลย = stock ตรงกันแล้ว -> ปิดการ์ด\n//  - ยังอยู่ = ยังไม่ตรง -> แสดงยอด POS (expectedQty) กับ NEST (actualQty) ของตัวที่ยังไม่ตรง\n//  - ไม่มีผลตรวจของร้านนี้เลยตั้งแต่คืนของการ์ด หรือ diff ใน status ไม่ตรงกับจำนวนแถวรายตัว = ตรวจไม่ได้ ไม่ปิดการ์ด\n// เป็นยอดตอนปิดวัน จึงไม่มีบิลที่กำลังขายตอนรันมาปน -- การ์ดปิดได้หลังผลตรวจคืนถัดไปออก (ราว 01:45)\n// ชื่อ node ยังเป็น \"Group By Ticket\" และ output field เดิม เพราะ node ด้านล่าง (comment/dedup/flag/close) อ้างชื่อนี้อยู่\nconst MAX_COMMENT_LEN = 30000; // Jira รับได้ 32,767 ตัวอักษร (เผื่อบรรทัดปิดท้าย + หมายเหตุ)\nconst bkkDay = d => new Date(new Date(d).getTime() + 7 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('/');\n\nconst statusByStore = {};\nfor (const it of $('Find Audit Status').all()) {\n  const d = it.json;\n  if (d && d._id && d.date) statusByStore[d._id] = { date: new Date(d.date), diff: Number(d.diff) || 0 };\n}\nconst diffsByStoreNight = {};\nfor (const it of $('Find Audit Diffs').all()) {\n  const d = it.json;\n  if (!d || !d.storeCode || !d.date || !d.articleNo) continue;\n  const k = d.storeCode + '|' + new Date(d.date).toISOString();\n  (diffsByStoreNight[k] || (diffsByStoreNight[k] = {}))[d.articleNo] = { pos: d.expectedQty, nest: d.actualQty };\n}\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n// comment แบบอ่านง่าย (2026-12-02) หน้าตาเดียวกับ RSP Sync / StockMovement:\n// บรรทัดสรุป + ตารางข้อมูล + ตาราง \"รายการที่ยังไม่ตรง\" + บรรทัดปิดท้าย + หมายเหตุ -- signature/needsWork เหมือนเดิม\nconst num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);\nconst qty = v => num(v) === null ? '-' : num(v).toLocaleString('en-US', { maximumFractionDigits: 3 });\nconst FOOTNOTE = '_ตัวเลข = stock คงเหลือตอนปิดวัน จากผลตรวจสต๊อกประจำคืน (ราว 01:45) · ต่างกัน = POS − NEST_';\n\nreturn $('Parse Ticket').all().map(item => {\n  const t = item.json;\n  const base = { key: t.key, currentStatus: t.currentStatus, currentAssignee: t.currentAssignee };\n  const cardNight = new Date(new Date(t.startDate).getTime() - 1);\n  const st = statusByStore[t.storeCode];\n  const head = `*Auto Stock POS/NEST Check* (${now})`;\n  const total = t.articleNos.length;\n\n  if (!st || st.date < cardNight) {\n    const comment = [\n      head, '*ผล: (?) ตรวจอัตโนมัติไม่ได้*', '',\n      '|| รายการ || ค่า ||', `| ร้าน | ${t.storeCode} |`, `| วันที่ในการ์ด | ${bkkDay(t.startDate)} |`, `| สินค้าในการ์ด | ${total} รายการ |`, '',\n      `ไม่พบผลตรวจสต๊อกประจำคืน (audit_diff_stock_status) ของร้านนี้ตั้งแต่คืน ${bkkDay(cardNight)} ต้องให้คนตรวจครับ`,\n    ].join('\\n');\n    return { json: { ...base, needsWork: true, comment, signature: 'v2|noaudit' }, pairedItem: 0 };\n  }\n\n  const diffs = st.diff > 0 ? (diffsByStoreNight[t.storeCode + '|' + st.date.toISOString()] || {}) : {};\n  if (st.diff > 0 && Object.keys(diffs).length !== st.diff) {\n    // ตัวเลขสรุปกับรายตัวไม่ตรงกัน -- ห้ามปิดการ์ดจากข้อมูลที่ไม่ครบ\n    const comment = [\n      head, '*ผล: (?) ตรวจอัตโนมัติไม่ได้*', '',\n      '|| รายการ || ค่า ||', `| ร้าน | ${t.storeCode} |`, `| ผลตรวจสต๊อกคืน | ${bkkDay(st.date)} |`,\n      `| จำนวนที่ไม่ตรงในสรุป / ในรายการรายตัว | ${st.diff} / ${Object.keys(diffs).length} |`, '',\n      'ผลตรวจคืนล่าสุดไม่ครบ (จำนวนในสรุปไม่ตรงกับรายการรายตัว) ต้องให้คนตรวจครับ',\n    ].join('\\n');\n    return { json: { ...base, needsWork: true, comment, signature: 'v2|auditincomplete' }, pairedItem: 0 };\n  }\n\n  const cardSet = new Set(t.articleNos);\n  const still = t.articleNos.filter(a => diffs[a]).sort();\n  const others = Object.keys(diffs).filter(a => !cardSet.has(a)).length;\n  const sameNight = st.date.getTime() === cardNight.getTime();\n\n  const lines = [\n    head,\n    `*ผล: stock POS กับ NEST ตรงกัน ${total - still.length}/${total} รายการ*` + (still.length ? ` · ไม่ตรง ${still.length} รายการ` : ''),\n    '',\n    '|| รายการ || ค่า ||',\n    `| ร้าน | ${t.storeCode} |`,\n    `| วันที่ในการ์ด | ${bkkDay(t.startDate)} |`,\n    `| ผลตรวจสต๊อกที่ใช้ | คืน ${bkkDay(st.date)}${sameNight ? ' (คืนเดียวกับที่เปิดการ์ด ยังไม่มีผลคืนถัดไป)' : ' (ล่าสุด)'} |`,\n    `| สินค้าในการ์ด | ${total} รายการ |`,\n  ];\n  if (others) lines.push(`| สินค้าอื่นของร้านที่ไม่ตรงคืนนั้น (ไม่อยู่ในการ์ดนี้) | ${others} รายการ |`);\n  let truncated = 0;\n  if (still.length) {\n    lines.push('', '*รายการที่ยังไม่ตรง*', '|| articleNo || stock POS || stock NEST || ต่างกัน ||');\n    for (let i = 0; i < still.length; i++) {\n      const a = still[i];\n      const p = num(diffs[a].pos), n = num(diffs[a].nest);\n      const gap = p !== null && n !== null ? (p - n > 0 ? '+' : '') + qty(p - n) : '-';\n      const line = `| ${a} | ${qty(p)} | ${qty(n)} | ${gap} |`;\n      if (lines.join('\\n').length + line.length > MAX_COMMENT_LEN) { truncated = still.length - i; break; }\n      lines.push(line);\n    }\n  }\n  if (truncated) lines.push(`(แสดงไม่หมด ยังมีอีก ${truncated} รายการ เพราะ comment ยาวเกินที่ Jira รับได้)`);\n  const needsWork = still.length > 0;\n  lines.push('', needsWork\n    ? (sameNight\n      ? 'ยังมีสินค้าที่ stock ไม่ตรงกัน รอผลตรวจสต๊อกคืนถัดไป (ราว 01:45) แล้วระบบจะเช็กใหม่รอบ 10:30 ครับ'\n      : 'ยังมีสินค้าที่ stock ไม่ตรงกัน ดูตาราง \"รายการที่ยังไม่ตรง\" ระบบจะเช็กซ้ำทุกวันทำการ 10:30 ครับ')\n    : '(/) stock ตรงกันครบทุกรายการตามผลตรวจสต๊อกประจำคืนแล้ว ปิด ticket อัตโนมัติครับ');\n  lines.push(FOOTNOTE);\n\n  // signature (เก็บใน Issue Property) -- ใส่แค่รายชื่อ article ที่ยังไม่ตรง ไม่ใส่วันที่/ยอด จะได้ไม่ comment ใหม่ทุกวัน\n  // ถ้าเหมือนเดิม workflow จะแก้ comment เดิมให้เป็นผลคืนล่าสุดแทน\n  const signature = 'v2|' + (needsWork ? 'diff:' + still.join(',') : 'allsynced');\n  return { json: { ...base, needsWork, comment: lines.join('\\n'), signature }, pairedItem: 0 };\n});\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1552,
-        880
+        -496,
+        688
       ],
-      "id": "e9fea284-8faa-43f9-b583-26502cdaad42",
+      "id": "c7c399c1-d820-4810-9123-9752df95ac11",
       "name": "Group By Ticket"
     },
     {
@@ -100,10 +100,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        -1328,
-        880
+        -272,
+        688
       ],
-      "id": "c7d9ebb3-70d9-4f66-adb5-9dda0ea47b23",
+      "id": "d80232d8-a7a4-4ca4-865b-407412521fc2",
       "name": "Assign to Me",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -129,10 +129,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -1104,
-        880
+        -48,
+        688
       ],
-      "id": "0e92114e-39d2-4f30-8169-8c33368ca071",
+      "id": "6044e0bf-f8e4-43a6-8a37-72bf94826b49",
       "name": "Get Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -178,10 +178,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -896,
-        880
+        160,
+        688
       ],
-      "id": "4fa3a327-6f8b-4c3b-ba2f-9f7d3e041815",
+      "id": "3c4f6ce1-6c3b-4508-8dfc-464872fd4ad9",
       "name": "Already Reported"
     },
     {
@@ -195,10 +195,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        -896,
-        1088
+        160,
+        896
       ],
-      "id": "8226aa22-aaf4-464f-9f56-455dc8da5899",
+      "id": "828c3d07-d62d-4be2-a9b2-da1a77c8cebb",
       "name": "Post Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -221,10 +221,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -672,
-        1088
+        384,
+        896
       ],
-      "id": "be349e9b-cae1-4fca-843e-5886a441524a",
+      "id": "0ee586b7-8d52-4e76-b199-5bb17f59882b",
       "name": "Set Signature Property",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -260,10 +260,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -448,
-        880
+        608,
+        688
       ],
-      "id": "54077558-58b3-44ce-8737-e79449742212",
+      "id": "c598f48b-dea2-48d9-b4f4-a3ed87de40cf",
       "name": "Is Open"
     },
     {
@@ -276,10 +276,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        -224,
-        800
+        832,
+        608
       ],
-      "id": "25a99e01-49cf-4ac0-b71d-cef9e4a2bcff",
+      "id": "3d4d136a-b355-4991-90f8-b752a7c2494f",
       "name": "Get Transitions",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -295,10 +295,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -16,
-        800
+        1040,
+        608
       ],
-      "id": "ab180594-6ee7-4d85-ab1f-c873cefa7c87",
+      "id": "c567d2ec-f9c7-4924-a69d-18557c554533",
       "name": "Filter In Progress ID"
     },
     {
@@ -317,10 +317,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        224,
-        800
+        1280,
+        608
       ],
-      "id": "6db92386-8175-4dda-9619-aa80548f0f7e",
+      "id": "e253a2dd-1d7a-4652-b254-9c02164ed20e",
       "name": "Do Transition to In Progress",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -367,10 +367,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        432,
-        880
+        1488,
+        688
       ],
-      "id": "6af5e995-33c6-4f71-b03c-6dca385f0170",
+      "id": "fdd64026-c372-49d2-a986-feba95ab9fc7",
       "name": "Is In Progress"
     },
     {
@@ -383,10 +383,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        432,
-        576
+        1488,
+        384
       ],
-      "id": "aa32f5e1-79a5-405e-96a9-254f156be208",
+      "id": "7542376c-05f4-46d4-bc69-077a962a4335",
       "name": "Sticky Note: Is In Progress"
     },
     {
@@ -417,10 +417,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        656,
-        800
+        1712,
+        608
       ],
-      "id": "95e62641-454e-4101-9e45-50a912a6ef03",
+      "id": "35c5ef24-74e9-4e5c-b231-ac7d7bd3c98a",
       "name": "Needs Work"
     },
     {
@@ -437,10 +437,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        880,
-        704
+        1936,
+        512
       ],
-      "id": "96d76dd0-3cb5-4b93-a11c-05ffa1f99910",
+      "id": "1d9c3b19-0261-46d6-89b0-1813a24c5047",
       "name": "Flag as Impediment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -463,10 +463,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        880,
-        880
+        1936,
+        688
       ],
-      "id": "c39f05e4-d98c-4859-b5f2-68ccfdc37ac1",
+      "id": "0ad581d8-7b4d-4158-a2b5-89aedaa95c5f",
       "name": "Remove Flag",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -489,10 +489,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1104,
-        880
+        2160,
+        688
       ],
-      "id": "b002cdcd-40e8-49f0-8025-705cd267f8ad",
+      "id": "b1eb7927-194b-4884-a883-e6aa5f4e8bf5",
       "name": "Transition to Close",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -515,10 +515,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -672,
-        656
+        384,
+        464
       ],
-      "id": "09d2fc22-8a6b-40cb-9eae-2190e2391226",
+      "id": "73510761-9b4e-42af-bacf-079f7cc673e9",
       "name": "Edit Comment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -534,10 +534,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1552,
-        1184
+        -496,
+        992
       ],
-      "id": "0d8f7d99-67eb-4c58-bd35-aa9f7a279fa1",
+      "id": "04d55fc5-0382-4905-a681-2cb8f8c7c4a0",
       "name": "Build Digest Entry"
     },
     {
@@ -550,10 +550,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -1328,
-        1184
+        -272,
+        992
       ],
-      "id": "40b76c80-34f4-4a4c-ae7f-1c1fb66f1df0",
+      "id": "e2b3c10e-5900-4d23-9bb3-d0c5dd46e1c8",
       "name": "Convert Digest to File"
     },
     {
@@ -565,10 +565,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        -1104,
-        1184
+        -48,
+        992
       ],
-      "id": "3e3c7108-c73d-4610-a42f-2ea7284021a1",
+      "id": "3cae047c-d970-4510-adff-d4786e9ab95e",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -586,10 +586,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -3824,
-        784
+        -2768,
+        592
       ],
-      "id": "00408fb2-6bca-48f2-8c11-17ffa14e42a2",
+      "id": "5da8b639-997a-4dac-bbc1-a99e6ce0b265",
       "name": "Schedule Trigger"
     },
     {
@@ -599,10 +599,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1744,
-        1344
+        -688,
+        1152
       ],
-      "id": "858a3a6d-8587-450a-8333-414a07f3e0a3",
+      "id": "f6d702d3-3c33-4f1c-ad22-3eaad6b9d5d8",
       "name": "Heartbeat"
     },
     {
@@ -610,23 +610,23 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        -1648,
-        1184
+        -592,
+        992
       ],
-      "id": "972542a9-f196-4a3b-9d1b-31ec16af4b23",
+      "id": "b5f7e333-1d08-439a-94bf-c11d91e2ada9",
       "name": "Merge Digest Input"
     },
     {
       "parameters": {
         "jsCode": "// Stock POS/NEST Check แบบใหม่ (2026-12-01): ตัดสินจาก \"ผลตรวจสต๊อกประจำคืน\" ของระบบเอง ซึ่งเป็นแหล่งเดียวกับที่สร้างการ์ดนี้\n//   store.audit_diff_stock_status = 1 แถว/ร้าน/คืน (date = 23:59:59.999 เวลาไทย, เขียนราว 01:40-01:48) field diff = จำนวน article ที่ไม่ตรง\n//   store.audit_diff_stocks       = รายตัว: articleNo, expectedQty (= ยอด POS), actualQty (= ยอด NEST)\n// ตรวจแล้ว: รายชื่อ article ในการ์ด SUP-15237 = audit_diff_stocks คืน 09/11 ทุกตัว (352=352), งานตรวจรันครบทุกคืน\n// ตั้งแต่ 01/10 (~2,170 ร้าน/คืน), diff ใน status ตรงกับจำนวนแถวรายตัว 67,295/67,297 (2 แถวที่ไม่ตรงคือคืนที่รายตัวหมดอายุ 30 วันไปแล้ว)\n// แทนวิธีเดิมที่จับคู่เอกสารทีละใบ (article ที่ไม่ขยับถูกนับเป็น diff ตลอดไป, ดึงฝั่งละแค่ 50 ใบทำให้ขอบไม่ตรงกัน, บิลที่กำลังขายตอนรัน)\n// node นี้สร้าง query หา \"คืนล่าสุด\" ของแต่ละร้าน ตั้งแต่คืนของการ์ดที่เก่าที่สุดเป็นต้นไป\nconst tickets = $('Parse Ticket').all().map(i => i.json);\nconst stores = [...new Set(tickets.map(t => t.storeCode).filter(s => /^[A-Z0-9]+$/.test(s || '')))];\n// คืนของการ์ด = doc_date_time (00:00 เวลาไทยของวันถัดไป) ลบ 1 ms = ค่า field date ของผลตรวจคืนนั้นพอดี\nconst nights = tickets.map(t => new Date(t.startDate).getTime() - 1).filter(Number.isFinite);\nconst minNight = new Date(nights.length ? Math.min(...nights) : Date.now()).toISOString();\n// Mongo node parse query ด้วย JSON ธรรมดา ใส่ ISODate ไม่ได้ เลยใช้ $expr + $toDate\nconst statusPipeline = JSON.stringify([\n  { $match: { storeCode: { $in: stores } } },\n  { $match: { $expr: { $gte: ['$date', { $toDate: minNight }] } } },\n  { $sort: { date: -1 } },\n  { $group: { _id: '$storeCode', date: { $first: '$date' }, diff: { $first: '$diff' } } },\n]);\nreturn [{ json: { statusPipeline, storeCount: stores.length, minNight } }];\n"
       },
-      "id": "68d0e7df-b92c-4c72-ad60-597f55c6194d",
+      "id": "6b770a73-d473-42f2-be10-0deb54c7ef7d",
       "name": "Build Audit Queries",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2944,
-        880
+        -1888,
+        688
       ]
     },
     {
@@ -635,13 +635,13 @@
         "collection": "audit_diff_stock_status",
         "query": "={{ $('Build Audit Queries').first().json.statusPipeline }}"
       },
-      "id": "05eeeba0-e5f5-45f5-8d8f-c1c6fad2d7d9",
+      "id": "9757c05b-34be-4dea-aba0-7b4e32a331f0",
       "name": "Find Audit Status",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        -2704,
-        880
+        -1648,
+        688
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -656,13 +656,13 @@
       "parameters": {
         "jsCode": "// ดึงรายตัวเฉพาะ \"คืนล่าสุด\" ของร้านที่คืนนั้นยังมี diff > 0 (ร้านที่ diff = 0 ไม่ต้องดึง)\nconst latest = $('Find Audit Status').all().map(i => i.json)\n  .filter(d => d && d._id && d.date && Number(d.diff) > 0);\nconst stores = [...new Set(latest.map(d => d._id))];\nconst dates = [...new Set(latest.map(d => new Date(d.date).toISOString()))];\nconst diffPipeline = JSON.stringify([\n  { $match: { storeCode: { $in: stores } } },\n  { $match: { $expr: { $in: ['$date', dates.map(x => ({ $toDate: x }))] } } },\n  { $project: { _id: 0, storeCode: 1, date: 1, articleNo: 1, expectedQty: 1, actualQty: 1 } },\n]);\nreturn [{ json: { diffPipeline, storesWithDiff: stores.length } }];\n"
       },
-      "id": "b3df12e6-b860-4006-a00c-34bc2135a49a",
+      "id": "c437b01e-d57b-491a-a52b-93c8bf487e3e",
       "name": "Build Diff Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2464,
-        880
+        -1408,
+        688
       ]
     },
     {
@@ -671,13 +671,13 @@
         "collection": "audit_diff_stocks",
         "query": "={{ $('Build Diff Query').first().json.diffPipeline }}"
       },
-      "id": "5b505904-43d7-4c45-88f2-d35dd072bb30",
+      "id": "d4b046d7-964b-47c1-95c5-f5bfbe8dfd2b",
       "name": "Find Audit Diffs",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        -2224,
-        880
+        -1168,
+        688
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -695,13 +695,13 @@
         "width": 560,
         "color": 5
       },
-      "id": "13d1e3fb-9d4a-4738-8076-5ee14dfe473a",
+      "id": "ae03edcc-4e10-4f9c-b2d3-293bd0de4c6a",
       "name": "Sticky Note: Stock v2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -2944,
-        480
+        -1888,
+        288
       ]
     }
   ],
