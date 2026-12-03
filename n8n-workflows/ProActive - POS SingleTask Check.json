@@ -7,7 +7,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -96
+        0
       ],
       "id": "190595f4-69d0-434b-b2a8-f13d471e73ba",
       "name": "When clicking ‘Execute workflow’"
@@ -27,7 +27,7 @@
       "typeVersion": 1.3,
       "position": [
         -80,
-        -288
+        -192
       ],
       "id": "f8162a47-21e1-40a6-af07-68694d16e9d1",
       "name": "Schedule Trigger"
@@ -43,7 +43,7 @@
       "typeVersion": 4.5,
       "position": [
         144,
-        -192
+        -96
       ],
       "id": "1eaab402-9164-462a-a7b4-23571e622c46",
       "name": "Get Current User",
@@ -70,8 +70,8 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        2160,
-        -192
+        3504,
+        -240
       ],
       "id": "c64cda8b-4fb3-4972-ad9d-54f7184fab27",
       "name": "Assign to Me",
@@ -99,8 +99,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2384,
-        -192
+        3728,
+        -240
       ],
       "id": "3318dcea-413d-41d6-9e36-91dd32607bc1",
       "name": "Get Signature Property",
@@ -148,8 +148,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2608,
-        -192
+        3952,
+        -240
       ],
       "id": "649fb949-e7b4-4cee-95b7-d43e27050b1c",
       "name": "Already Reported"
@@ -175,8 +175,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2944,
-        -412
+        4176,
+        -304
       ],
       "id": "4dfbfbb1-4a4f-4683-a26c-7723f2616d80",
       "name": "Edit Comment",
@@ -215,8 +215,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3168,
-        -412
+        4400,
+        -304
       ],
       "id": "cd0be65d-9805-4603-af60-c43f0946cb70",
       "name": "Edit Succeeded?"
@@ -232,8 +232,8 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        2832,
-        -112
+        4624,
+        -160
       ],
       "id": "cec7bf33-08e7-45e8-8db7-bcba1a149aee",
       "name": "Post Comment",
@@ -258,8 +258,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3056,
-        -112
+        4848,
+        -160
       ],
       "id": "7a349a50-9a33-45e3-ba35-9202ed962d66",
       "name": "Set Signature Property",
@@ -297,8 +297,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3280,
-        -192
+        5072,
+        -240
       ],
       "id": "8dbdb502-b603-4b49-a5e2-8dd87f9d9d5b",
       "name": "Is Open"
@@ -313,8 +313,8 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        3504,
-        -256
+        5296,
+        -304
       ],
       "id": "d49398bc-7cd2-4cc6-8d9a-8233c9939d96",
       "name": "Get Transitions",
@@ -332,8 +332,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3728,
-        -256
+        5520,
+        -304
       ],
       "id": "cbbaf610-5b43-4447-83e6-4dff88e25258",
       "name": "Filter In Progress ID"
@@ -354,8 +354,8 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        3952,
-        -256
+        5744,
+        -304
       ],
       "id": "1dada4ce-1b67-4c17-a78d-1d03358d9921",
       "name": "Do Transition to In Progress",
@@ -404,8 +404,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4176,
-        -192
+        5968,
+        -240
       ],
       "id": "b5797847-e8ea-4b79-b240-313bf31e824b",
       "name": "Is In Progress"
@@ -420,8 +420,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3648,
-        -400
+        5392,
+        -416
       ],
       "id": "b017151e-78ac-4f58-851f-cac4f7492da2",
       "name": "Sticky Note: Is In Progress"
@@ -454,8 +454,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4400,
-        -192
+        6192,
+        -240
       ],
       "id": "2a0b42bc-1fe6-4b8d-a8ed-24a9e44ae289",
       "name": "Needs Work"
@@ -474,8 +474,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4624,
-        -288
+        6416,
+        -336
       ],
       "id": "11d8a522-4a48-4e02-8183-2f77b57ad2e3",
       "name": "Flag as Impediment",
@@ -500,8 +500,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4624,
-        -96
+        6416,
+        -144
       ],
       "id": "58a29353-289b-424e-a884-cbcb9ca7dfba",
       "name": "Remove Flag",
@@ -526,8 +526,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4848,
-        -96
+        6640,
+        -144
       ],
       "id": "5e68c9b5-c07e-44a6-bc89-6c8f5ac22669",
       "name": "Transition to Close",
@@ -545,8 +545,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1736,
-        268
+        3280,
+        144
       ],
       "id": "da828a50-a94d-4157-8f51-4d6821138e71",
       "name": "Heartbeat"
@@ -559,8 +559,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1836,
-        108
+        3504,
+        96
       ],
       "id": "ddba0c03-3989-4e9e-a1bc-af37587c6366",
       "name": "Merge Digest Input"
@@ -572,8 +572,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1936,
-        108
+        3728,
+        96
       ],
       "id": "ed22582c-40bc-4475-a85e-e199cc2674ac",
       "name": "Build Digest Entry"
@@ -590,8 +590,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        2160,
-        108
+        3952,
+        96
       ],
       "id": "e1508e8f-0b1a-4b9d-8f5f-5e630f488350",
       "name": "Convert Digest to File"
@@ -606,8 +606,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        2384,
-        108
+        4176,
+        96
       ],
       "id": "ee24f71f-7ed4-4e09-805b-1e673f8d5f1e",
       "name": "Write Digest to Disk",
@@ -693,14 +693,127 @@
     },
     {
       "parameters": {
-        "jsCode": "// รวมผลรายคู่เป็นรายการ์ด + เตรียมแถวที่จะลง Recon-Exclusion (เฉพาะคู่ที่เข้า pattern และไม่มี timeSwing)\n// comment ออกแบบให้อ่านจบในไม่กี่บรรทัด: ตารางสรุป 1 แถวต่อ 1 คู่ > ลำดับ event สั้นๆ > หมายเหตุ\nconst OK_TEXT = 'มี event เปิด app แทรกระหว่าง 2 instance';\nconst RESULT_TEXT = {\n  MATCH: 'เปิด app แทรก',\n  NO_B: 'ไม่พบ log ของ pre_instance',\n  NO_A_BEFORE: 'ไม่พบ instance ก่อน pre_instance',\n  NO_A_AFTER: 'ไม่พบ instance หลัง pre_instance',\n  NO_OPEN_EVENT: 'ไม่มีการเปิด app แทรก',\n  QUERY_ERROR: 'ดึง log ไม่สำเร็จ',\n};\nconst NOTE_TEXT = {\n  NO_B: 'ค้นหา pre_instance ในช่วง doc_date_time -10 นาที ถึง +24 ชม. แล้วไม่เจอ',\n  NO_A_BEFORE: 'ไม่พบ event ของ instance ก่อนที่ pre_instance จะเกิด',\n  NO_A_AFTER: 'หลัง pre_instance เกิดแล้ว ไม่พบ event ของ instance อีก',\n  NO_OPEN_EVENT: 'pre_instance เกิดขึ้นระหว่างที่ instance ยังทำงานอยู่ โดยไม่มีการเปิด app คั่น -- อาจเป็น singleTask ซ้อนจริง',\n};\n// ชื่อ event ใน log > คำอธิบายภาษาคน\nconst ACTION = [\n  [/On Create Main Activity|Main Activity onCreate|provide main view model/i, 'ถูกสร้าง'],\n  [/On Resume/i, 'กลับมาทำงาน'],\n  [/On Start/i, 'เริ่มทำงาน'],\n  [/On Pause/i, 'ถูกพักไว้'],\n  [/On Stop/i, 'หยุดทำงาน'],\n  [/Save Instance State/i, 'บันทึกสถานะก่อนหยุด'],\n  [/On Destroy/i, 'ถูกปิด'],\n];\nconst action = name => (ACTION.find(([re]) => re.test(name)) || [null, name])[1];\n\nconst bkk = iso => new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString(); // ISO แต่เป็นเวลาไทย\nconst short = uuid => uuid.slice(0, 8);\nconst fmtCardTime = dt => `${dt.slice(8, 10)}/${dt.slice(5, 7)} ${dt.slice(11, 19)}`; // 2026-10-12T19:21:05 > 12/10 19:21:05\n\nfunction describe(r) {\n  if (r.who === 'APP') return 'เปิด app ใหม่';\n  if (r.who === 'MAIN') return `หน้าจอหลักตัวอื่นถูกสร้าง (${r.other})`;\n  return `*${r.who === 'A' ? 'instance' : 'pre_instance'}* ${action(r.name)}`;\n}\n\nfunction timeline(p) {\n  const cardDate = p.docDateTime.slice(0, 10);\n  return p.rows.map(r => {\n    const t = bkk(r.ts);\n    const time = t.slice(0, 10) === cardDate ? t.slice(11, 19) : `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 19)}`;\n    return `* ${time} -- ${describe(r)}${r.sw ? ' _(timeSwing: เวลาไม่น่าเชื่อถือ)_' : ''}`;\n  });\n}\n\nfunction resultText(p) {\n  if (p.status === 'MATCH' && p.timeSwingCount > 0) return 'รอตรวจ: พบ timeSwing';\n  return RESULT_TEXT[p.status] + (p.timeSwingCount > 0 ? ' + timeSwing' : '');\n}\n\nconst grouped = {};\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  if (!grouped[r.key]) grouped[r.key] = { key: r.key, pairs: [], firstIndex: i, currentStatus: r.currentStatus, currentAssignee: r.currentAssignee };\n  grouped[r.key].pairs.push(r);\n});\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn Object.values(grouped).map(ticket => {\n  const pairs = ticket.pairs.sort((a, b) => a.pairIndex - b.pairIndex);\n  const multi = pairs.length > 1;\n  const sheetRows = [];\n  const lines = [`*Auto POS SingleTask Check* (${now})`];\n\n  // 1) ตารางสรุป: 1 แถวต่อ 1 คู่\n  // ผลตรวจอยู่คอลัมน์แรก -- Daily Digest ตัดข้อความยาวเกิน 80 ตัวอักษร ถ้าไว้ท้ายจะโดนตัดหาย\n  lines.push(`||${multi ? 'คู่||' : ''}ผลตรวจ||ร้าน||instance||pre_instance||เวลาในการ์ด||`);\n  for (const p of pairs) {\n    if (p.status === 'MATCH' && p.timeSwingCount === 0) {\n      sheetRows.push({ store_code: p.storeCode, instance: p.instance, pre_instance: p.preInstance, comment: `${OK_TEXT} (${ticket.key})` });\n    }\n    lines.push(`|${multi ? `${p.pairIndex + 1}|` : ''}${resultText(p)}|${p.storeCode}|${short(p.instance)}|${short(p.preInstance)}|${fmtCardTime(p.docDateTime)}|`);\n  }\n\n  // 2) ลำดับ event + หมายเหตุ ของแต่ละคู่\n  for (const p of pairs) {\n    lines.push('', `*ลำดับ event${multi ? ` คู่ที่ ${p.pairIndex + 1}` : ''}* (เวลาไทย)`);\n    if (p.status === 'QUERY_ERROR') {\n      lines.push(`ดึง log จาก GCP ไม่สำเร็จ${p.queryError ? ': ' + p.queryError : ''}`);\n      continue;\n    }\n    if (p.rows.length) lines.push(...timeline(p));\n    else lines.push('ไม่พบ event ของ instance และ pre_instance');\n    if (NOTE_TEXT[p.status]) lines.push(NOTE_TEXT[p.status]);\n    if (p.timeSwingCount > 0) {\n      const devDates = p.timeSwingDevDates.join(', ') || '?';\n      const hint = p.insertIdHint === 'A_BEFORE_B_ONLY' ? 'ลำดับจริง (ตาม insertId): instance เกิดก่อน pre_instance ทั้งหมด ไม่ได้กลับมาหลัง pre_instance'\n        : p.insertIdHint === 'A_AFTER_B' ? 'ลำดับจริง (ตาม insertId): instance ยังมี event หลัง pre_instance เกิด' : '';\n      lines.push(`(!) นาฬิกาเครื่องเพี้ยนเป็น ${devDates} (${p.timeSwingCount} บรรทัด) เวลาของ log ชุดนี้คือเวลาที่ส่ง log ขึ้นมา ไม่ใช่เวลาที่เกิดจริง`);\n      if (hint) lines.push(hint);\n    }\n  }\n\n  const tsPairs = pairs.filter(p => p.timeSwingCount > 0);\n  const errPairs = pairs.filter(p => p.status === 'QUERY_ERROR');\n  const badPairs = pairs.filter(p => p.timeSwingCount === 0 && p.status !== 'MATCH' && p.status !== 'QUERY_ERROR');\n  const needsWork = tsPairs.length > 0 || badPairs.length > 0 || errPairs.length > 0;\n\n  const signature = pairs.map(p => `${short(p.instance)}:${p.status}:${p.timeSwingCount > 0 ? 'ts' : 'clean'}`).join(',');\n\n  return {\n    json: {\n      key: ticket.key,\n      storeCode: pairs[0].storeCode,\n      needsWork,\n      tsPairs: tsPairs.length,\n      badPairs: badPairs.length,\n      errPairs: errPairs.length,\n      pairCount: pairs.length,\n      commentBody: lines.join('\\n'),\n      sheetRows,\n      signature,\n      currentStatus: ticket.currentStatus,\n      currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: ticket.firstIndex,\n  };\n});\n"
+        "jsCode": "// SingleTask v3 (2026-12-03, นัทอนุมัติ): คู่ที่มี timeSwing ให้หาบิล RC23 ของร้านที่ sync เข้าระบบวันเดียวกับการ์ด\n// แล้วเอาเลขบิลไปเทียบชีต TD TimeSwing Loging (web app ตัวเดียวกับ StockMovement) -- เจอครบ = ปิดได้\n// ทดสอบกับการ์ด timeSwing เก่า 14 ใบ: มีบิล RC23 5 ใบ เจอในชีตครบทุกบิล / อีก 9 ใบไม่มีบิล RC23 วันนั้น (ไปต่อขั้นถัดไป)\n// node นี้สร้าง query ทีละร้าน (1 item ต่อร้าน) ให้ Find TimeSwing Receipts\n// เครื่องที่นาฬิกาย้อนเป็นปี 2023 ออกเลขบิลต่อจากบิลปี 2023 ใบสุดท้าย บิล timeSwing จึงเป็นเลข RC23 ที่สูงสุดของร้านเสมอ\n// เลยค้นแบบเรียงเลขบิลจากมากไปน้อย 200 ใบ (ใช้ index receiptNo ~0.1-0.6 วิ) แล้วกรองวันที่ sync ใน Collect TimeSwing RCs\n// (ค้นด้วย lastSyncedDate ตรงๆ ไม่มี index ที่ใช้ได้ ใช้เวลา ~23 วิต่อร้าน, createdDate/lastModifiedDate เป็นเวลาเครื่องที่เพี้ยน)\nconst pairs = $input.all().map(i => i.json);\nconst stores = [...new Set(pairs\n  .filter(p => p.status !== 'QUERY_ERROR' && p.timeSwingCount > 0 && /^[A-Z]{2}\\d+$/.test(p.storeCode || ''))\n  .map(p => p.storeCode))];\nconst items = stores.map(s => ({ json: { storeCode: s, rcQuery: JSON.stringify({ receiptNo: { $regex: `^RC23-${s}-` } }) } }));\n// ไม่มีคู่ timeSwing ก็ยังต้องส่ง 1 item ไม่งั้น node ถัดไปไม่ทำงาน -- query ที่ไม่มีทางเจอ (ใช้ index เหมือนกัน)\nif (!items.length) items.push({ json: { storeCode: null, rcQuery: JSON.stringify({ receiptNo: { $regex: '^RC23-NONE-' } }) } });\nreturn items;\n"
+      },
+      "id": "6f4b41ab-e061-445d-ae95-016f3d3e59b9",
+      "name": "Build TimeSwing Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "receipts",
+        "options": {
+          "limit": 200,
+          "sort": "={\"receiptNo\": -1}",
+          "projection": "={\"_id\": 0, \"receiptNo\": 1, \"storeCode\": 1, \"lastSyncedDate\": 1}"
+        },
+        "query": "={{ $json.rcQuery }}"
+      },
+      "id": "5584ee42-cee8-4e9e-9949-709499330e46",
+      "name": "Find TimeSwing Receipts",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1712,
+        -192
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "xUPBqtdGLPCZf9se",
+          "name": "MongoDB account (store db)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// จับบิล RC23 ที่ได้กับคู่ timeSwing แต่ละคู่: ร้านเดียวกัน + lastSyncedDate (เวลาไทย) วันเดียวกับ doc_date_time ของการ์ด\n// ส่งเลขบิลทั้งหมดไปถามชีตครั้งเดียว (Lookup TimeSwing Sheet)\n// v3.1: เก็บบิล RC23 ที่ sync วันถัดไปไว้ด้วย (rcNextByPair) -- กติกา \"ไม่มีบิล RC23\" ต้องไม่มีทั้งวันการ์ดและวันถัดไป\n// กันกรณีเครื่องเพี้ยนช่วงดึกแล้วบิลค่อย sync หลังเที่ยงคืน\nconst pairs = $('Analyze Pair').all().map(i => i.json)\n  .filter(p => p.status !== 'QUERY_ERROR' && p.timeSwingCount > 0);\nconst docs = $input.all().map(i => i.json).filter(Boolean);\nconst err = docs.find(d => d.error);\nconst bkk = d => new Date(new Date(d).getTime() + 7 * 3600e3).toISOString();\nconst nextDay = ymd => { const x = new Date(ymd + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };\nconst rcOn = (store, day) => docs\n  .filter(d => d.receiptNo && d.receiptNo.startsWith(`RC23-${store}-`) && d.lastSyncedDate && bkk(d.lastSyncedDate).slice(0, 10) === day)\n  .map(d => ({ rc: d.receiptNo, synced: bkk(d.lastSyncedDate).slice(0, 19).replace('T', ' ') }))\n  .sort((a, b) => a.rc.localeCompare(b.rc));\nconst rcByPair = {}, rcNextByPair = {};\nfor (const p of pairs) {\n  const day = String(p.docDateTime || '').slice(0, 10);\n  rcByPair[`${p.key}#${p.pairIndex}`] = rcOn(p.storeCode, day);\n  rcNextByPair[`${p.key}#${p.pairIndex}`] = /^\\d{4}-\\d{2}-\\d{2}$/.test(day) ? rcOn(p.storeCode, nextDay(day)) : [];\n}\nconst rcs = [...new Set(Object.values(rcByPair).flat().map(x => x.rc))];\nreturn [{ json: { rcs, rcByPair, rcNextByPair, rcError: err ? String(err.error.message || err.error).slice(0, 200) : null } }];\n"
+      },
+      "id": "db4c8332-d6d5-443b-8caa-8a240e67a5b9",
+      "name": "Collect TimeSwing RCs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbwu0uZEb_84a2fH1J72G4wXwVjzw5mENw5AOmlq079xu8bJ07Ob-APKgGCPWSLm04bk/exec",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ key: 'timeswing', action: 'timeswing', rcs: $json.rcs }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "2d9c0d94-7b3a-4c99-b09b-15bf5a4f992b",
+      "name": "Lookup TimeSwing Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        -192
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "51OEjNP4xQalVQYC",
+          "name": "Query Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ตัดสินคู่ timeSwing จากชีต แล้วสร้าง query BigQuery สำหรับคู่ที่ยังปิดไม่ได้ (Run Recon Recheck)\n// v3 (2026-12-03, นัทอนุมัติ): ทำซ้ำ logic ของ recon (view audits.recon_pos_single_task) จากตารางต้นทางเดียวกัน\n// แต่ดู log ตั้งแต่ 8 วันก่อน doc_date_time ถึง 2 วันหลัง แทน \"7 วันล่าสุด\" ของ recon -- ตอบ 2 คำถาม\n//   1) มี Logout success (Force = เด้งออกตอนเที่ยงคืน / Normal = กด logout เอง) ภายใน 60 วิ ก่อน instance ใหม่เริ่มไหม\n//      = ระบบ logout แล้ว login ใหม่ตามปกติ (instance เก่าปิดตามหลังไม่กี่วิ)\n//   2) ถ้าดู log เต็ม recon ยังจะออกการ์ดนี้ไหม (ซ้อนกันจริง > 5 วิ และไม่มี logout / เปิด app ระหว่างช่วง)\n//      ไม่ออก = การ์ดเกิดจาก recon ตัด log ที่ 7 วันพอดี (log ช่วงต้นของ instance เก่าหายไป ลำดับเลยสลับ/logout หลุดช่วง)\n// ทดสอบกับการ์ด 10/08-12/01 (59 คู่): logout 17 คู่, ตัด log 3 คู่ ปิดได้ -- ที่เหลือส่วนใหญ่เป็นคู่ที่กติกาเปิด app แทรกปิดอยู่แล้ว\n// ค่าใช้ BigQuery ~12-20 MB ต่อวันของช่วงที่ค้น (การ์ด 1 วัน ≈ 11 วัน ≈ 150-200 MB) และรันเฉพาะรอบที่มีคู่ต้องเช็ก\n// v3.1 (2026-12-03, นัทอนุมัติ): คู่ timeSwing ที่ไม่มีบิล RC23 -- เช็กเพิ่มใน query เดียวกันว่านาฬิกาเครื่องกลับมาปกติแล้วหรือยัง\n//   log ที่ timeswing=1 = นาฬิกาเครื่องเป็นปีเก่า (2017/2023) และ timestamp คือเวลาที่ส่ง log ขึ้นมา\n//   log ที่ timeswing=0 = timestamp ตรงกับนาฬิกาเครื่อง (ทั้ง 2.25 ล้านบรรทัดใน 30 วัน)\n//   ลำดับจริงในเครื่องดูจาก insertId (log_<ร้าน>_<เครื่อง>_<วันที่>_<ชม.>_<ชุด>_<ลำดับ>)\n//   กลับมาปกติ = มี log timeswing=0 ของเครื่องเดียวกันที่ insertId อยู่ต่อจาก log ที่เพี้ยนตัวสุดท้าย\n//   ภายใน 24 ชม. หลัง log ที่เพี้ยนชุดสุดท้ายถูกส่งขึ้นมา\n//   (ข้อมูล 1 ก.ย.-3 ธ.ค.: 188 ครั้ง 83 เครื่อง กลับมาปกติ 187 ครั้ง ช้าสุด 9.8 ชม. ส่วนใหญ่ปกติก่อนส่ง log ที่เพี้ยนขึ้นมาด้วยซ้ำ)\n//   ค่าใช้จ่าย: ส่วนนี้ต้องอ่านคอลัมน์ deviceid + insertId เพิ่ม (~+40% ของ query) -- ใส่เฉพาะรอบที่มีคู่ timeSwing ต้องเช็ก\n//   ส่วน \"24 ชม.\" เป็นแค่เงื่อนไขตอน join ไม่ได้ขยายช่วงที่อ่าน (ช่วงอ่านคือ doc-8 วัน ถึง +3 วันของเดิม) จึงไม่เพิ่มเงิน/เวลา\nconst pairs = $('Analyze Pair').all().map(i => i.json);\nconst col = $('Collect TimeSwing RCs').first().json;\nconst look = $input.first().json || {};\nconst body = look.body && typeof look.body === 'object' ? look.body : {};\nconst lookupOk = look.statusCode < 300 && body.ok === true && body.found && typeof body.found === 'object';\nconst lookupError = col.rcError ? `ค้นบิล RC23 ไม่สำเร็จ (${col.rcError})`\n  : col.rcs.length && !lookupOk ? `เช็กชีต TD TimeSwing Loging ไม่สำเร็จ (${body.error || 'HTTP ' + (look.statusCode ?? '?')})` : null;\n\n// ts[key#i] = { rcs: [{rc, synced, tabs}], next: [{rc, synced}], closable, noRc, note }\nconst ts = {};\nfor (const p of pairs) {\n  if (p.status === 'QUERY_ERROR' || !(p.timeSwingCount > 0)) continue;\n  const k = `${p.key}#${p.pairIndex}`;\n  const list = (col.rcByPair[k] || []).map(x => ({ ...x, tabs: lookupOk && body.found[x.rc] ? body.found[x.rc] : null }));\n  const next = (col.rcNextByPair || {})[k] || [];\n  const missing = list.filter(x => !x.tabs);\n  const closable = !lookupError && list.length > 0 && missing.length === 0;\n  // ไม่มีบิล RC23 ทั้งวันการ์ดและวันถัดไป (ใช้กับกติกา TIMESWING_NORC ใน Build Ticket Results ร่วมกับผลเช็กนาฬิกาใน BigQuery)\n  const noRc = !col.rcError && !!col.rcNextByPair && list.length === 0 && next.length === 0;\n  const day = String(p.docDateTime).slice(0, 10);\n  const note = col.rcError ? `ค้นบิล RC23 ไม่สำเร็จ (${col.rcError})`\n    : !list.length ? (next.length\n      ? `ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync วันที่ ${day} แต่มี ${next.length} ใบ sync วันถัดไป: ${next.map(x => x.rc).join(', ')}`\n      : `ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync เข้าระบบวันที่ ${day} และวันถัดไป`)\n    : lookupError ? lookupError\n    : missing.length ? `บิล RC23 วันที่ ${day} มี ${list.length} ใบ ไม่อยู่ในชีต ${missing.length} ใบ: ${missing.map(x => x.rc).join(', ')}`\n    : null;\n  ts[k] = { rcs: list, next, closable, noRc, note };\n}\n\nfunction buildCheckSql(pairs) {\n  const ok = p => /^[A-Z]{2}\\d+$/.test(p.s) && /^[0-9a-f-]{36}$/.test(p.a) && /^[0-9a-f-]{36}$/.test(p.b) &&\n    /^[A-Z][A-Z0-9]*-\\d+$/.test(p.k) && Number.isInteger(p.i) && /^\\d{4}-\\d{2}-\\d{2}/.test(p.d);\n  const v = pairs.filter(ok);\n  if (!v.length) return null;\n  const day = (ymd, n) => { const x = new Date(ymd + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\n  const dates = v.map(p => p.d.slice(0, 10)).sort();\n  const from = `${day(dates[0], -8)} 00:00:00+07`, to = `${day(dates[dates.length - 1], 3)} 00:00:00+07`;\n  const stores = [...new Set(v.map(p => p.s))].map(s => `'${s}'`).join(',');\n  const uuids = [...new Set(v.flatMap(p => [p.a, p.b]))].map(u => `'${u}'`).join(',');\n  // เวลาในการ์ด (เวลาไทย) ใช้หา log ที่นาฬิกาเพี้ยนของคู่นั้น (±12 ชม.)\n  const tsd = d => /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/.test(d) ? d.slice(0, 19).replace('T', ' ') : `${d.slice(0, 10)} 12:00:00`;\n  const pr = v.map(p => `STRUCT('${p.k}' AS k, ${p.i} AS i, '${p.s}' AS s, '${p.a}' AS a, '${p.b}' AS b, TIMESTAMP('${tsd(p.d)}+07') AS d)`).join(',\\n    ');\n  const APP = `tx LIKE '%[POS] on application create io.tdshop.android.pos.PosApp@%'`;\n  // insertId = log_<ร้าน>_<เครื่อง>_<YYYY-MM-DD>_<ชม.>_<ชุด>_<ลำดับ> > key ที่เรียงได้ เช่น 2026-11-30_07_000000_00000009\n  const IK = `FORMAT('%s_%02d_%06d_%08d', REGEXP_EXTRACT(iid, r'_(\\\\d{4}-\\\\d{2}-\\\\d{2})_\\\\d+_\\\\d+_\\\\d+$'),\n        CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)_\\\\d+_\\\\d+$') AS INT64), CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)_\\\\d+$') AS INT64),\n        CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)$') AS INT64))`;\n  // เช็กนาฬิกากลับมาปกติเฉพาะรอบที่มีคู่ timeSwing -- รอบอื่นไม่อ่าน deviceid/insertId (ค่าใช้จ่ายเท่า v3)\n  const withSwing = v.some(p => p.ts);\n  const SWING_CTES = withSwing ? `,\n  swx AS (\n    SELECT s, t, sw, dev, ${IK} AS ik\n    FROM base WHERE dev IS NOT NULL AND REGEXP_CONTAINS(iid, r'_\\\\d{4}-\\\\d{2}-\\\\d{2}_\\\\d+_\\\\d+_\\\\d+$')\n  ),\n  sws AS (\n    SELECT pr.k, pr.i, x.dev, MAX(x.ik) AS mxik, MAX(x.t) AS l1, COUNT(*) AS n1\n    FROM pr JOIN swx x ON x.s = pr.s AND x.sw = '1' AND x.t BETWEEN TIMESTAMP_SUB(pr.d, INTERVAL 12 HOUR) AND TIMESTAMP_ADD(pr.d, INTERVAL 12 HOUR)\n    GROUP BY 1, 2, 3\n  ),\n  rec AS (\n    SELECT sws.k, sws.i, sws.dev, ANY_VALUE(sws.l1) AS l1, ANY_VALUE(sws.n1) AS n1,\n      ARRAY_AGG(IF(x.ik IS NULL, NULL, STRUCT(x.ik AS ik, x.t AS t)) IGNORE NULLS ORDER BY x.ik LIMIT 1)[SAFE_OFFSET(0)] AS r\n    FROM sws LEFT JOIN swx x ON x.dev = sws.dev AND x.sw = '0' AND x.ik > sws.mxik AND x.t <= TIMESTAMP_ADD(sws.l1, INTERVAL 24 HOUR)\n    GROUP BY 1, 2, 3\n  ),\n  swr AS (SELECT k, i, COUNT(*) AS sw_dev, COUNTIF(r.t IS NOT NULL) AS rec_dev, SUM(n1) AS sw_n, MAX(l1) AS sw_l1, MAX(r.t) AS rec_t FROM rec GROUP BY 1, 2)` : '';\n  const SWING_COLS = withSwing\n    ? `IFNULL(swr.sw_dev, 0) AS sw_dev, IFNULL(swr.rec_dev, 0) AS rec_dev, IFNULL(swr.sw_n, 0) AS sw_n,\n    FORMAT_TIMESTAMP('%FT%T', swr.sw_l1, 'Asia/Bangkok') AS sw_l1, FORMAT_TIMESTAMP('%FT%T', swr.rec_t, 'Asia/Bangkok') AS rec_t`\n    : `0 AS sw_dev, 0 AS rec_dev, 0 AS sw_n, CAST(NULL AS STRING) AS sw_l1, CAST(NULL AS STRING) AS rec_t`;\n  return `WITH pr AS (SELECT * FROM UNNEST([\n    ${pr}\n  ])),\n  base AS (\n    SELECT labels.storecode AS s, timestamp AS t, labels.timeswing AS sw, labels.tag AS tag, textPayload AS tx${withSwing ? ', labels.deviceid AS dev, insertId AS iid' : ''}\n    FROM \\`tdshop-prod.audits_gcp_log_pos_main_activity.PosApp\\`\n    WHERE timestamp >= TIMESTAMP('${from}') AND timestamp < TIMESTAMP('${to}')\n      AND labels.storecode IN (${stores})\n  ),\n  raw AS (\n    SELECT s, t, sw, (tag LIKE '%PosApp%' AND ${APP}) AS is_app,\n      LOWER(TRIM(REGEXP_EXTRACT(tx, r'.*@.* \\\\| UUID : (.*)'))) AS uuid\n    FROM base\n    WHERE (tag LIKE '%MainActivity%' AND tx LIKE '%UUID%') OR (tag LIKE '%PosApp%' AND ${APP})\n  ),\n  tl AS (SELECT s, uuid, MIN(t) AS f, MAX(t) AS l, COUNTIF(sw = '1') AS nsw FROM raw WHERE NOT is_app AND uuid IN (${uuids}) GROUP BY 1, 2),\n  app AS (SELECT s, t FROM raw WHERE is_app),\n  lo AS (\n    SELECT labels.storecode AS s, timestamp AS t, IF(textPayload LIKE '%Force%', 'Force', 'Normal') AS typ\n    FROM \\`tdshop-prod.audits_gcp_log_pos_status.PosApp\\`\n    WHERE timestamp >= TIMESTAMP('${from}') AND timestamp < TIMESTAMP('${to}')\n      AND labels.storecode IN (${stores}) AND labels.event LIKE '%Logout%' AND textPayload LIKE '%success%'\n  ),\n  j AS (\n    SELECT pr.k, pr.i, pr.s, IF(ta.f <= tb.f, ta, tb) AS o, IF(ta.f <= tb.f, tb, ta) AS n\n    FROM pr LEFT JOIN tl ta ON ta.s = pr.s AND ta.uuid = pr.a LEFT JOIN tl tb ON tb.s = pr.s AND tb.uuid = pr.b\n  ),\n  lob AS (\n    SELECT j.k, j.i, MAX(lo.t) AS t, ARRAY_AGG(lo.typ ORDER BY lo.t DESC LIMIT 1)[SAFE_OFFSET(0)] AS typ\n    FROM j JOIN lo ON lo.s = j.s AND lo.t BETWEEN TIMESTAMP_SUB(j.n.f, INTERVAL 60 SECOND) AND j.n.f\n    GROUP BY 1, 2\n  ),\n  los AS (SELECT j.k, j.i, COUNT(*) AS c FROM j JOIN lo ON lo.s = j.s AND lo.t BETWEEN j.o.f AND j.n.l GROUP BY 1, 2),\n  aps AS (SELECT j.k, j.i, COUNT(*) AS c FROM j JOIN app ON app.s = j.s AND app.t BETWEEN j.o.f AND j.n.l GROUP BY 1, 2)${SWING_CTES}\n  SELECT j.k, j.i, j.o.uuid AS o_uuid, FORMAT_TIMESTAMP('%FT%T', j.o.f, 'Asia/Bangkok') AS o_f, FORMAT_TIMESTAMP('%FT%T', j.o.l, 'Asia/Bangkok') AS o_l,\n    j.n.uuid AS n_uuid, FORMAT_TIMESTAMP('%FT%T', j.n.f, 'Asia/Bangkok') AS n_f, FORMAT_TIMESTAMP('%FT%T', j.n.l, 'Asia/Bangkok') AS n_l,\n    TIMESTAMP_DIFF(j.o.l, j.n.f, MILLISECOND) / 1000 AS true_ov, IFNULL(j.o.nsw, 0) + IFNULL(j.n.nsw, 0) AS nsw,\n    FORMAT_TIMESTAMP('%FT%T', lob.t, 'Asia/Bangkok') AS lo_before_t, lob.typ AS lo_before_typ,\n    IFNULL(los.c, 0) AS lo_span, IFNULL(aps.c, 0) AS app_span,\n    ${SWING_COLS}\n  FROM j LEFT JOIN lob USING (k, i) LEFT JOIN los USING (k, i) LEFT JOIN aps USING (k, i)${withSwing ? ' LEFT JOIN swr USING (k, i)' : ''}\n  ORDER BY k, i`;\n}\n\nconst need = pairs.filter(p => p.status !== 'QUERY_ERROR' && !(p.status === 'MATCH' && !(p.timeSwingCount > 0))\n  && !(ts[`${p.key}#${p.pairIndex}`] || {}).closable);\nconst sql = buildCheckSql(need.map(p => ({ k: p.key, i: p.pairIndex, s: p.storeCode, a: p.instance, b: p.preInstance, d: p.docDateTime, ts: p.timeSwingCount > 0 })));\n\nlet command = `echo '{\"ok\": true, \"rows\": []}'`;\nif (sql) {\n  // python + curl เรียก BigQuery REST ด้วย token จาก gcloud (แบบเดียวกับ RSP Sync Check)\n  const py = [\n    'import subprocess, json, urllib.parse',\n    `SQL = ${JSON.stringify(sql)}`,\n    'BASE = \"https://bigquery.googleapis.com/bigquery/v2/projects/tdshop-prod/queries\"',\n    'def call(url, body=None):',\n    '    args = [\"curl\", \"-s\", \"--max-time\", \"150\", \"-H\", \"Authorization: Bearer \" + TOKEN, \"-H\", \"Content-Type: application/json\"]',\n    '    if body is not None:',\n    '        args += [\"-X\", \"POST\", \"--data-binary\", \"@-\"]',\n    '    r = subprocess.run(args + [url], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, timeout=170)',\n    '    data = json.loads(r.stdout)',\n    '    if \"error\" in data:',\n    '        raise RuntimeError(json.dumps(data[\"error\"])[:600])',\n    '    return data',\n    'try:',\n    '    TOKEN = subprocess.run([\"gcloud\", \"auth\", \"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    '    res = call(BASE, {\"query\": SQL, \"useLegacySql\": False, \"location\": \"asia-southeast1\", \"timeoutMs\": 120000, \"maxResults\": 20000})',\n    '    job = res[\"jobReference\"][\"jobId\"]',\n    '    rows = []',\n    '    for _ in range(60):',\n    '        if not res.get(\"jobComplete\"):',\n    '            res = call(f\"{BASE}/{job}?location=asia-southeast1&timeoutMs=60000&maxResults=20000\")',\n    '            continue',\n    '        rows += [[c.get(\"v\") for c in r[\"f\"]] for r in res.get(\"rows\", [])]',\n    '        tok = res.get(\"pageToken\")',\n    '        if not tok:',\n    '            break',\n    '        res = call(f\"{BASE}/{job}?location=asia-southeast1&maxResults=20000&pageToken={urllib.parse.quote(tok)}\")',\n    '    else:',\n    '        raise RuntimeError(\"BigQuery query did not finish\")',\n    '    print(json.dumps({\"ok\": True, \"rows\": rows}))',\n    'except Exception as e:',\n    '    print(json.dumps({\"ok\": False, \"error\": str(e)[:800]}))',\n  ].join('\\n');\n  command = `python3 -c '${py.replace(/'/g, `'\\\\''`)}'`;\n}\nreturn [{ json: { command, ts, recheckPairs: need.length } }];\n"
+      },
+      "id": "7c316018-4f33-4f71-a958-acffdf4c2b84",
+      "name": "Build Recon Recheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "id": "b2d66fa6-0eaf-4b01-be88-942aefc7b310",
+      "name": "Run Recon Recheck",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// รวมผลรายคู่เป็นรายการ์ด + เตรียมแถวที่จะลง Recon-Exclusion (เฉพาะคู่ที่ปิดได้)\n// comment ออกแบบให้อ่านจบในไม่กี่บรรทัด: ตารางสรุป 1 แถวต่อ 1 คู่ > ลำดับ event สั้นๆ > หมายเหตุ\n// v3 (2026-12-03, นัทอนุมัติ): คู่ที่ปิดได้ เรียงตามลำดับที่เช็ก\n//   APP       = เข้า pattern เปิด app แทรก และไม่มี timeSwing (กติกาเดิม 2026-10-14)\n//   TIMESWING = มี timeSwing และบิล RC23 ของร้านที่ sync วันนั้นอยู่ในชีต TD TimeSwing Loging ครบ (Build Recon Recheck)\n//   TIMESWING_NORC (v3.1) = มี timeSwing + ไม่มีบิล RC23 ที่ sync วันการ์ดและวันถัดไป (= ช่วงที่นาฬิกาเพี้ยนไม่ได้ขาย)\n//               + เครื่องที่เพี้ยนทุกเครื่องมี log ปกติต่อจาก log ที่เพี้ยน (ลำดับ insertId) ภายใน 24 ชม. (Run Recon Recheck)\n//   LOGOUT    = มี Logout success ภายใน 60 วิ ก่อน instance ใหม่เริ่ม (Run Recon Recheck, BigQuery)\n//   WINDOW    = ดู log เต็มแล้ว recon จะไม่ออกการ์ดนี้ (การ์ดเกิดจากการตัด log 7 วัน)\n//   นอกนั้นให้คนตรวจเหมือนเดิม\nconst OK_TEXT = 'มี event เปิด app แทรกระหว่าง 2 instance';\nconst VERDICT_TEXT = {\n  APP: 'เปิด app แทรก',\n  TIMESWING: 'timeSwing: บิลอยู่ในชีตครบ',\n  TIMESWING_NORC: 'timeSwing: ไม่มีบิล + เครื่องกลับมาปกติ',\n  LOGOUT: 'logout แล้ว login ใหม่',\n  WINDOW: 'การ์ดเกิดจากการตัด log 7 วัน',\n};\nconst SHEET_TEXT = {\n  APP: OK_TEXT,\n  TIMESWING: 'timeSwing: บิล RC23 ของวันนั้นอยู่ในชีต TD TimeSwing Loging ครบ',\n  TIMESWING_NORC: 'timeSwing: ไม่มีบิล RC23 ช่วงนั้น และนาฬิกาเครื่องกลับมาปกติแล้ว',\n  LOGOUT: 'logout แล้ว login ใหม่ (instance เก่าปิดตามหลังไม่กี่วินาที)',\n  WINDOW: 'การ์ดเกิดจาก recon ตัด log ที่ 7 วัน (ดู log เต็มแล้วไม่เข้าเงื่อนไข recon)',\n};\n\n// ผลเช็กเพิ่ม: ชีต TimeSwing (Build Recon Recheck) + BigQuery (Run Recon Recheck)\nconst recheck = $('Build Recon Recheck').first().json;\nconst tsInfo = recheck.ts || {};\nconst bq = (() => {\n  try { return JSON.parse($input.first().json.stdout || ''); } catch (e) { return { ok: false, error: 'stdout is not JSON' }; }\n})();\n// rows = [k, i, o_uuid, o_f, o_l, n_uuid, n_f, n_l, true_ov, nsw, lo_before_t, lo_before_typ, lo_span, app_span,\n//         sw_dev, rec_dev, sw_n, sw_l1, rec_t]  (5 ตัวท้าย = เช็กนาฬิกากลับมาปกติ v3.1)\nconst bqByPair = {};\nfor (const r of (bq.ok ? bq.rows || [] : [])) {\n  const [k, i, oU, oF, oL, nU, nF, nL, ov, nsw, loT, loTyp, loSpan, appSpan, swDev, recDev, swN, swL1, recT] = r;\n  bqByPair[`${k}#${i}`] = { oU, oF, oL, nU, nF, nL, ov: ov === null ? null : parseFloat(ov), loT, loTyp,\n    loSpan: Number(loSpan) || 0, appSpan: Number(appSpan) || 0,\n    swDev: Number(swDev) || 0, recDev: Number(recDev) || 0, swN: Number(swN) || 0, swL1, recT };\n}\nconst pairKey = p => `${p.key}#${p.pairIndex}`;\nfunction verdictOf(p) {\n  if (p.status === 'QUERY_ERROR') return null;\n  if (p.status === 'MATCH' && !(p.timeSwingCount > 0)) return 'APP';\n  const t = tsInfo[pairKey(p)] || {};\n  if (t.closable) return 'TIMESWING';\n  const b = bqByPair[pairKey(p)];\n  if (p.timeSwingCount > 0 && t.noRc && b && b.swDev > 0 && b.recDev === b.swDev) return 'TIMESWING_NORC';\n  if (!b || !b.oF || !b.nF) return null;\n  if (b.loT) return 'LOGOUT';\n  const reconWouldFlag = b.ov !== null && b.ov > 5 && b.loSpan === 0 && b.appSpan === 0;\n  return reconWouldFlag ? null : 'WINDOW';\n}\nconst hms = t => String(t || '').slice(11, 19);\nconst dmy = t => `${String(t).slice(8, 10)}/${String(t).slice(5, 7)}`;\nconst secs = (a, b) => Math.round((new Date(b + 'Z') - new Date(a + 'Z')) / 1000);\nconst RESULT_TEXT = {\n  MATCH: 'เปิด app แทรก',\n  NO_B: 'ไม่พบ log ของ pre_instance',\n  NO_A_BEFORE: 'ไม่พบ instance ก่อน pre_instance',\n  NO_A_AFTER: 'ไม่พบ instance หลัง pre_instance',\n  NO_OPEN_EVENT: 'ไม่มีการเปิด app แทรก',\n  QUERY_ERROR: 'ดึง log ไม่สำเร็จ',\n};\nconst NOTE_TEXT = {\n  NO_B: 'ค้นหา pre_instance ในช่วง doc_date_time -10 นาที ถึง +24 ชม. แล้วไม่เจอ',\n  NO_A_BEFORE: 'ไม่พบ event ของ instance ก่อนที่ pre_instance จะเกิด',\n  NO_A_AFTER: 'หลัง pre_instance เกิดแล้ว ไม่พบ event ของ instance อีก',\n  NO_OPEN_EVENT: 'pre_instance เกิดขึ้นระหว่างที่ instance ยังทำงานอยู่ โดยไม่มีการเปิด app คั่น -- อาจเป็น singleTask ซ้อนจริง',\n};\n// ชื่อ event ใน log > คำอธิบายภาษาคน\nconst ACTION = [\n  [/On Create Main Activity|Main Activity onCreate|provide main view model/i, 'ถูกสร้าง'],\n  [/On Resume/i, 'กลับมาทำงาน'],\n  [/On Start/i, 'เริ่มทำงาน'],\n  [/On Pause/i, 'ถูกพักไว้'],\n  [/On Stop/i, 'หยุดทำงาน'],\n  [/Save Instance State/i, 'บันทึกสถานะก่อนหยุด'],\n  [/On Destroy/i, 'ถูกปิด'],\n];\nconst action = name => (ACTION.find(([re]) => re.test(name)) || [null, name])[1];\n\nconst bkk = iso => new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString(); // ISO แต่เป็นเวลาไทย\nconst short = uuid => uuid.slice(0, 8);\nconst fmtCardTime = dt => `${dt.slice(8, 10)}/${dt.slice(5, 7)} ${dt.slice(11, 19)}`; // 2026-10-12T19:21:05 > 12/10 19:21:05\n\nfunction describe(r) {\n  if (r.who === 'APP') return 'เปิด app ใหม่';\n  if (r.who === 'MAIN') return `หน้าจอหลักตัวอื่นถูกสร้าง (${r.other})`;\n  return `*${r.who === 'A' ? 'instance' : 'pre_instance'}* ${action(r.name)}`;\n}\n\nfunction timeline(p) {\n  const cardDate = p.docDateTime.slice(0, 10);\n  return p.rows.map(r => {\n    const t = bkk(r.ts);\n    const time = t.slice(0, 10) === cardDate ? t.slice(11, 19) : `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 19)}`;\n    return `* ${time} -- ${describe(r)}${r.sw ? ' _(timeSwing: เวลาไม่น่าเชื่อถือ)_' : ''}`;\n  });\n}\n\n// ผลเช็กนาฬิกากลับมาปกติ (v3.1) -- null = ไม่มีข้อมูล BigQuery ของคู่นี้\nfunction clockLine(b) {\n  if (!b) return null;\n  if (!b.swDev) return '(!) ไม่พบ log ที่นาฬิกาเพี้ยนของร้านใน BigQuery ช่วง ±12 ชม. จากเวลาในการ์ด เลยเช็กไม่ได้ว่าเครื่องกลับมาปกติหรือยัง';\n  const up = `log ที่เพี้ยน ${b.swN} บรรทัด ส่งขึ้นมาถึง ${dmy(b.swL1)} ${hms(b.swL1)}`;\n  if (b.recDev === b.swDev) {\n    const when = b.recT <= b.swL1 ? `ก่อนส่ง log ที่เพี้ยน ${b.swN} บรรทัดขึ้นมา (ถึง ${hms(b.swL1)})`\n      : `หลังส่ง log ที่เพี้ยน ${b.swN} บรรทัดขึ้นมา (ถึง ${dmy(b.swL1)} ${hms(b.swL1)})`;\n    return `(/) นาฬิกาเครื่องกลับมาปกติแล้ว ${dmy(b.recT)} ${hms(b.recT)} ${when} -- log ปกติบรรทัดแรกที่ต่อจาก log ที่เพี้ยนในลำดับของเครื่อง (insertId)`;\n  }\n  return `(!) ยังไม่พบ log ปกติของเครื่องต่อจาก log ที่เพี้ยน (ดูถึง 24 ชม. หลังส่ง log ที่เพี้ยนชุดสุดท้าย) -- เครื่องอาจยังเพี้ยนอยู่ หรือยังไม่ได้ส่ง log · ${up}`;\n}\n\nfunction resultText(p) {\n  if (p.verdict) return VERDICT_TEXT[p.verdict] + (!p.verdict.startsWith('TIMESWING') && p.timeSwingCount > 0 ? ' + timeSwing' : '');\n  if (p.status === 'MATCH' && p.timeSwingCount > 0) return 'รอตรวจ: พบ timeSwing';\n  return RESULT_TEXT[p.status] + (p.timeSwingCount > 0 ? ' + timeSwing' : '');\n}\n\nconst grouped = {};\n$('Analyze Pair').all().forEach((item, i) => {\n  const r = { ...item.json };\n  r.verdict = verdictOf(r);\n  if (!grouped[r.key]) grouped[r.key] = { key: r.key, pairs: [], firstIndex: i, currentStatus: r.currentStatus, currentAssignee: r.currentAssignee };\n  grouped[r.key].pairs.push(r);\n});\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn Object.values(grouped).map(ticket => {\n  const pairs = ticket.pairs.sort((a, b) => a.pairIndex - b.pairIndex);\n  const multi = pairs.length > 1;\n  const sheetRows = [];\n  const lines = [`*Auto POS SingleTask Check* (${now})`];\n\n  // 1) ตารางสรุป: 1 แถวต่อ 1 คู่\n  // ผลตรวจอยู่คอลัมน์แรก -- Daily Digest ตัดข้อความยาวเกิน 80 ตัวอักษร ถ้าไว้ท้ายจะโดนตัดหาย\n  lines.push(`||${multi ? 'คู่||' : ''}ผลตรวจ||ร้าน||instance||pre_instance||เวลาในการ์ด||`);\n  for (const p of pairs) {\n    if (p.verdict) {\n      sheetRows.push({ store_code: p.storeCode, instance: p.instance, pre_instance: p.preInstance, comment: `${SHEET_TEXT[p.verdict]} (${ticket.key})` });\n    }\n    lines.push(`|${multi ? `${p.pairIndex + 1}|` : ''}${resultText(p)}|${p.storeCode}|${short(p.instance)}|${short(p.preInstance)}|${fmtCardTime(p.docDateTime)}|`);\n  }\n\n  // 2) ลำดับ event + หมายเหตุ ของแต่ละคู่\n  for (const p of pairs) {\n    lines.push('', `*ลำดับ event${multi ? ` คู่ที่ ${p.pairIndex + 1}` : ''}* (เวลาไทย)`);\n    if (p.status === 'QUERY_ERROR') {\n      lines.push(`ดึง log จาก GCP ไม่สำเร็จ${p.queryError ? ': ' + p.queryError : ''}`);\n      continue;\n    }\n    if (p.rows.length) lines.push(...timeline(p));\n    else lines.push('ไม่พบ event ของ instance และ pre_instance');\n    // คู่ที่ปิดด้วย logout / ตัด log ยังโชว์หมายเหตุของ log ช่วงการ์ดไว้ แต่บอกว่าเป็นแค่ log ช่วงการ์ด (ผลตัดสินอยู่บรรทัด (/) ถัดไป)\n    if (NOTE_TEXT[p.status]) lines.push((p.verdict === 'LOGOUT' || p.verdict === 'WINDOW' ? 'log ช่วงการ์ด (GCP): ' : '') + NOTE_TEXT[p.status]);\n    if (p.timeSwingCount > 0) {\n      const devDates = p.timeSwingDevDates.join(', ') || '?';\n      const hint = p.insertIdHint === 'A_BEFORE_B_ONLY' ? 'ลำดับจริง (ตาม insertId): instance เกิดก่อน pre_instance ทั้งหมด ไม่ได้กลับมาหลัง pre_instance'\n        : p.insertIdHint === 'A_AFTER_B' ? 'ลำดับจริง (ตาม insertId): instance ยังมี event หลัง pre_instance เกิด' : '';\n      lines.push(`(!) นาฬิกาเครื่องเพี้ยนเป็น ${devDates} (${p.timeSwingCount} บรรทัด) เวลาของ log ชุดนี้คือเวลาที่ส่ง log ขึ้นมา ไม่ใช่เวลาที่เกิดจริง`);\n      if (hint) lines.push(hint);\n      const t = tsInfo[pairKey(p)];\n      if (t && t.closable) {\n        lines.push(`(/) บิล RC23 ที่ sync เข้าระบบวันที่ ${p.docDateTime.slice(0, 10)} อยู่ในชีต TD TimeSwing Loging ครบ ${t.rcs.length} ใบ = เป็นเหตุการณ์ timeSwing ที่บันทึกไว้แล้ว`);\n        lines.push('||เลขที่ใบเสร็จ||sync เข้าระบบ||เจอในแท็บ||', ...t.rcs.map(x => `|${x.rc}|${x.synced}|${x.tabs.join(', ')}|`));\n      } else {\n        if (t && t.noRc) lines.push(`(/) ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync เข้าระบบวันที่ ${p.docDateTime.slice(0, 10)} และวันถัดไป = ช่วงที่นาฬิกาเพี้ยนไม่ได้ขายบิล`);\n        else if (t && t.note) lines.push(`ชีต TimeSwing: ${t.note}`);\n        const cl = bq.ok ? clockLine(bqByPair[pairKey(p)]) : null;\n        if (cl) lines.push(cl);\n      }\n    }\n    // ผลดู log เต็มใน BigQuery (เฉพาะคู่ที่กติกาเดิมปิดไม่ได้)\n    if (p.verdict === 'APP' || p.verdict === 'TIMESWING' || p.verdict === 'TIMESWING_NORC' || p.status === 'QUERY_ERROR') continue;\n    const b = bqByPair[pairKey(p)];\n    if (!bq.ok) {\n      lines.push(`(!) เช็ก log ย้อนหลังใน BigQuery ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ (${String(bq.error || '').slice(0, 150)})`);\n      continue;\n    }\n    if (!b || !b.oF || !b.nF) {\n      lines.push('ดู log ย้อนหลังใน BigQuery แล้ว ไม่พบ instance ครบทั้ง 2 ตัว');\n      continue;\n    }\n    const span = `instance เก่า (${short(b.oU)}) ทำงาน ${dmy(b.oF)} ${hms(b.oF)} - ${dmy(b.oL)} ${hms(b.oL)} · instance ใหม่ (${short(b.nU)}) เริ่ม ${dmy(b.nF)} ${hms(b.nF)}`;\n    if (p.verdict === 'LOGOUT') {\n      const who = b.loTyp === 'Force' ? 'Force logout' : 'Logout';\n      const mid = /^(23:5|00:0)/.test(hms(b.loT)) ? ' (ช่วงเที่ยงคืน)' : '';\n      lines.push(`(/) ${who} success ${dmy(b.loT)} ${hms(b.loT)}${mid} แล้ว instance ใหม่เริ่ม ${hms(b.nF)} (ห่าง ${secs(b.loT, b.nF)} วิ) = ระบบ logout แล้ว login ใหม่ตามปกติ instance เก่าปิดตามหลัง`);\n      lines.push(`_${span}_`);\n    } else if (p.verdict === 'WINDOW') {\n      const why = b.ov === null || b.ov <= 5 ? `ซ้อนกันจริงแค่ ${b.ov === null ? '?' : b.ov} วิ (เกณฑ์ recon ต้องเกิน 5 วิ)`\n        : b.loSpan ? `ซ้อนกัน ${b.ov} วิ แต่มี logout ระหว่างช่วง (recon ยกเว้นให้)` : `ซ้อนกัน ${b.ov} วิ แต่มีการเปิด app ระหว่างช่วง (recon ยกเว้นให้)`;\n      lines.push(`(/) ดู log เต็ม (ไม่ตัด 7 วันแบบ recon): ${why} = recon จะไม่ออกการ์ดนี้ การ์ดเกิดเพราะ log ช่วงต้นของ instance เก่าถูกตัดที่ 7 วัน`);\n      lines.push(`_${span}_`);\n    } else {\n      lines.push(`ดู log เต็มใน BigQuery แล้ว: ซ้อนกันจริง ${b.ov} วิ ไม่มี logout และไม่มีการเปิด app ระหว่างช่วง`);\n      lines.push(`_${span}_`);\n    }\n  }\n\n  const open = pairs.filter(p => !p.verdict);\n  const tsPairs = open.filter(p => p.timeSwingCount > 0 && p.status !== 'QUERY_ERROR');\n  const errPairs = open.filter(p => p.status === 'QUERY_ERROR');\n  const badPairs = open.filter(p => !(p.timeSwingCount > 0) && p.status !== 'QUERY_ERROR');\n  const needsWork = open.length > 0;\n  const verdicts = [...new Set(pairs.map(p => p.verdict).filter(Boolean))];\n\n  const signature = pairs.map(p => `${short(p.instance)}:${p.status}:${p.timeSwingCount > 0 ? 'ts' : 'clean'}:${p.verdict || 'open'}`).join(',');\n\n  return {\n    json: {\n      key: ticket.key,\n      storeCode: pairs[0].storeCode,\n      needsWork,\n      tsPairs: tsPairs.length,\n      badPairs: badPairs.length,\n      errPairs: errPairs.length,\n      pairCount: pairs.length,\n      closedPairs: pairs.length - open.length,\n      verdicts,\n      verdictText: verdicts.map(v => SHEET_TEXT[v]).join(' / '),\n      commentBody: lines.join('\\n'),\n      sheetRows,\n      signature,\n      currentStatus: ticket.currentStatus,\n      currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: ticket.firstIndex,\n  };\n});\n"
       },
       "id": "08c8b7cb-1649-4244-b70b-703630bebe64",
       "name": "Build Ticket Results",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
+        2832,
         -192
       ]
     },
@@ -727,27 +840,27 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1712,
+        3056,
         -192
       ],
-      "onError": "continueRegularOutput",
       "credentials": {
         "httpQueryAuth": {
           "id": "51OEjNP4xQalVQYC",
           "name": "Query Auth account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "// รับผลจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const sheetOk = t.sheetRows.length === 0 || (resp.statusCode < 300 && body.ok === true);\n  const needsWork = t.needsWork || !sheetOk;\n\n  // สรุปท้าย comment: 1 บรรทัดต่อ 1 เรื่อง (/) = ผ่าน, (!) = รอคนตรวจ, (x) = ผิดปกติ\n  const closing = [];\n  if (!needsWork) {\n    closing.push('(/) มี event เปิด app แทรกระหว่าง 2 instance -- บันทึกลง Recon-Exclusion แล้ว ปิด ticket อัตโนมัติครับ');\n  } else {\n    if (t.sheetRows.length && sheetOk) closing.push(`(/) คู่ที่ผ่านบันทึกลง Recon-Exclusion แล้ว ${t.sheetRows.length} คู่`);\n    if (t.sheetRows.length && !sheetOk) closing.push(`(x) บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || 'HTTP ' + (resp.statusCode ?? '?')}) -- รบกวนกรอกเองครับ`);\n    if (t.tsPairs) closing.push('(!) พบ timeSwing -- รบกวนตรวจสอบลำดับ event เองก่อนครับ (ยังไม่บันทึกลง Recon-Exclusion)');\n    if (t.errPairs) closing.push('(!) ดึง log จาก GCP ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ');\n    if (t.badPairs) closing.push('(x) ไม่พบการเปิด app แทรกระหว่าง 2 instance -- รบกวนตรวจสอบเพิ่มเติมครับ');\n  }\n\n  return {\n    json: {\n      key: t.key,\n      storeCode: t.storeCode,\n      needsWork,\n      comment: `${t.commentBody}\\n\\n${closing.join('\\n')}`,\n      signature: `${t.signature}|sheet:${t.sheetRows.length ? (sheetOk ? 'ok' : 'fail') : 'none'}`,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
+        "jsCode": "// รับผลจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\n// ประโยคของนัท (ใช้แบบเดียวกับ StockMovement) -- ต่อท้ายเมื่อปิดด้วยเหตุผล timeSwing ที่มีบิลในชีต (TIMESWING เท่านั้น\n// TIMESWING_NORC ไม่มีบิลเลยไม่มีอะไรลงชีต TimeSwing)\nconst TD_LINE = 'มีข้อมูลใน Sheet แล้ว และจะมี Workflow ไป Post ที่ Channel TD IT X Oper';\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const sheetOk = t.sheetRows.length === 0 || (resp.statusCode < 300 && body.ok === true);\n  const needsWork = t.needsWork || !sheetOk;\n\n  // สรุปท้าย comment: 1 บรรทัดต่อ 1 เรื่อง (/) = ผ่าน, (!) = รอคนตรวจ, (x) = ผิดปกติ\n  const closing = [];\n  if (!needsWork) {\n    closing.push(`(/) ${t.verdictText} -- บันทึกลง Recon-Exclusion แล้ว ปิด ticket อัตโนมัติครับ`);\n    if ((t.verdicts || []).includes('TIMESWING')) closing.push(TD_LINE);\n  } else {\n    if (t.sheetRows.length && sheetOk) closing.push(`(/) คู่ที่ผ่านบันทึกลง Recon-Exclusion แล้ว ${t.sheetRows.length} คู่`);\n    if (t.sheetRows.length && !sheetOk) closing.push(`(x) บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || 'HTTP ' + (resp.statusCode ?? '?')}) -- รบกวนกรอกเองครับ`);\n    if (t.tsPairs) closing.push('(!) พบ timeSwing แต่ไม่เข้าเงื่อนไขปิดอัตโนมัติ (บิลในชีตครบ / ไม่มีบิล+เครื่องกลับมาปกติ / logout / ตัด log 7 วัน) -- รบกวนตรวจสอบลำดับ event เองครับ');\n    if (t.errPairs) closing.push('(!) ดึง log จาก GCP ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ');\n    if (t.badPairs) closing.push('(x) ไม่เข้าเงื่อนไขปิดอัตโนมัติ (เปิด app แทรก / logout / ตัด log 7 วัน) -- รบกวนตรวจสอบเพิ่มเติมครับ');\n  }\n\n  return {\n    json: {\n      key: t.key,\n      storeCode: t.storeCode,\n      needsWork,\n      comment: `${t.commentBody}\\n\\n${closing.join('\\n')}`,\n      signature: `${t.signature}|sheet:${t.sheetRows.length ? (sheetOk ? 'ok' : 'fail') : 'none'}`,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
       },
       "id": "4ed83404-ddd1-4bfc-9daa-fb1652d7ac9e",
       "name": "Group By Ticket",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1936,
+        3280,
         -192
       ]
     },
@@ -763,8 +876,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1600,
-        -560
+        2944,
+        -496
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SingleTask v3.1 (2026-12-03, นัทอนุมัติ)\nคู่ที่กติกาเดิม (เปิด app แทรก + ไม่มี timeSwing) ปิดไม่ได้ เช็กต่อตามลำดับ ผ่านข้อไหนปิดได้ (เขียน Recon-Exclusion + ปิด + ถอดธง)\n1. **timeSwing มีบิล** บิล RC23 ของร้านที่ sync วันเดียวกับการ์ด (Mongo `store.receipts`) อยู่ในชีต TD TimeSwing Loging ครบ (web app `action: timeswing` ตัวเดียวกับ StockMovement)\n2. **timeSwing ไม่มีบิล** (v3.1) ไม่มีบิล RC23 ที่ sync วันการ์ดและวันถัดไป + BigQuery: ทุกเครื่องที่เพี้ยนมี log `timeswing=0` ต่อจาก log ที่เพี้ยนตามลำดับ insertId ภายใน 24 ชม. (= นาฬิกากลับมาปกติ)\n3. **logout** BigQuery: Logout success (Force/Normal) ภายใน 60 วิ ก่อน instance ใหม่เริ่ม\n4. **ตัด log 7 วัน** BigQuery: ทำ logic เดียวกับ recon แต่ดู log 8 วันก่อน-2 วันหลัง ถ้า recon จะไม่ออกการ์ดนี้ (ซ้อน ≤ 5 วิ / มี logout / เปิด app ระหว่างช่วง) = การ์ดเกิดจากการตัด log\nไม่ผ่านทั้งหมด / เช็กไม่สำเร็จ = ให้คนตรวจเหมือนเดิม\nBigQuery ~150-200 MB ต่อรอบ เฉพาะรอบที่มีคู่ต้องเช็ก (รอบที่มีคู่ timeSwing อ่าน deviceid/insertId เพิ่ม ~+40%)",
+        "height": 380,
+        "width": 640,
+        "color": 5
+      },
+      "id": "9a6680b2-8275-4cd8-9bc6-c8380acf4813",
+      "name": "Sticky Note: SingleTask v3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        -592
       ]
     }
   ],
@@ -1097,7 +1226,7 @@
       "main": [
         [
           {
-            "node": "Build Ticket Results",
+            "node": "Build TimeSwing Queries",
             "type": "main",
             "index": 0
           }
@@ -1120,6 +1249,72 @@
         [
           {
             "node": "Group By Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build TimeSwing Queries": {
+      "main": [
+        [
+          {
+            "node": "Find TimeSwing Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find TimeSwing Receipts": {
+      "main": [
+        [
+          {
+            "node": "Collect TimeSwing RCs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect TimeSwing RCs": {
+      "main": [
+        [
+          {
+            "node": "Lookup TimeSwing Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup TimeSwing Sheet": {
+      "main": [
+        [
+          {
+            "node": "Build Recon Recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Recon Recheck": {
+      "main": [
+        [
+          {
+            "node": "Run Recon Recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Recon Recheck": {
+      "main": [
+        [
+          {
+            "node": "Build Ticket Results",
             "type": "main",
             "index": 0
           }
