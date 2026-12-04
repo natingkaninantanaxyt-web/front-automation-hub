@@ -1,0 +1,879 @@
+{
+  "id": "JiraCardUpdate01",
+  "name": "ProActive - Jira Card Update (sub)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "9474977e-dd1f-45ca-865c-7806036d8564",
+      "name": "Responsibility",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -460
+      ],
+      "parameters": {
+        "content": "## [PS] Jira — อัปเดตการ์ด ProActive (sub-workflow)\n\n**Card** -  (เปิดตอนขึ้น n8n กลาง)\n**เจ้าภาพ** Nat\n**ตัวสำรอง** -\n**ทำอะไร** รับผลตรวจจาก ProActive check แล้วอัปเดตการ์ด Jira: assign · comment (ผลเดิม = แก้คอมเมนต์เดิม) · Open→In Progress · ยังต้องมีคนดู = flag / เรียบร้อย = ปลด flag + ปิดการ์ด\n**ทำตอนไหน** ไม่มี schedule เอง ถูกเรียกจาก 9 check (จ–ศ 10:30 Asia/Bangkok) ด้วย node `Update Jira Cards`\n**แตะระบบอะไร** Jira jira.tdshop.io (เขียน: assignee, comment, issue property `com.tdshop.automation.signature`, status, flag)\n**ชั้นข้อมูล** PROD/internal · comment มีรหัสร้าน/เลขเอกสาร/ยอดเงิน/เลขสมาชิกตามแต่ละ check\n**ถ้าพัง** check ที่เรียกจะ error ที่ `Update Jira Cards` · การ์ดรอบนั้นไม่ถูกอัปเดต ข้อมูลไม่หาย รอบหน้าทำต่อได้เอง (dedup ด้วย issue property)\n**ติดต่อ** Nat\n**ซอร์ส** `~/Automation/n8n-workflows/ProActive - Jira Card Update (sub).json` · แก้ในหน้า n8n แล้วต้อง export กลับ repo\n**รีวิวล่าสุด** 2026-12-04\n**หยุดฉุกเฉิน** Unpublish workflow นี้ → ทุก check จะ error ที่ `Update Jira Cards` และไม่แตะ Jira\n\n⚠️ แก้แล้วต้อง **Publish** ทุกครั้ง: รอบ schedule เรียกเวอร์ชันที่ publish · รันมือจากหน้า editor เรียก draft",
+        "height": 560,
+        "width": 620,
+        "color": 7
+      }
+    },
+    {
+      "id": "43c82891-7c01-4d66-9340-840d9d56aa55",
+      "name": "Input Contract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        140
+      ],
+      "parameters": {
+        "content": "### Input contract (ทุก check ต้องส่งครบ)\n\n| field | type | ความหมาย |\n|---|---|---|\n| key | string | SUP-xxxxx |\n| comment | string | wiki table ที่จะโพสต์ (≤ 32,767 ตัว) |\n| signature | string | สรุปผลสั้น ๆ ไว้ dedup (ไม่แสดงในคอมเมนต์) |\n| needsWork | boolean | true = flag · false = ปิดการ์ด |\n| currentStatus | string | สถานะตอนค้น JQL |\n| currentAssignee | string/null | คนรับเดิม ถ้าไม่มีจะ assign ให้เจ้าของ PAT |\n\nส่งผิดรูป → `Validate Cards` throw ทั้งรอบ ไม่แตะ Jira",
+        "height": 360,
+        "width": 620,
+        "color": 4
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Why \"Is In Progress?\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (by the calling check, from its JQL search) and never re-fetched after `[OUT] Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
+        "height": 260,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        -440
+      ],
+      "id": "7dc0fc63-36f0-4921-9322-5be579d6451b",
+      "name": "Why Is In Progress? checks Open too"
+    },
+    {
+      "id": "78480920-587f-4df7-92b8-5ee3563532dc",
+      "name": "Called by ProActive Check",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "key",
+              "type": "string"
+            },
+            {
+              "name": "comment",
+              "type": "string"
+            },
+            {
+              "name": "signature",
+              "type": "string"
+            },
+            {
+              "name": "needsWork",
+              "type": "boolean"
+            },
+            {
+              "name": "currentStatus",
+              "type": "string"
+            },
+            {
+              "name": "currentAssignee",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "เรียกจาก node Update Jira Cards ของแต่ละ check (Run once with all items) · รับเฉพาะ field ในสัญญา field อื่นถูกตัดทิ้งที่นี่"
+    },
+    {
+      "parameters": {
+        "url": "https://jira.tdshop.io/rest/api/2/myself",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "id": "855e5c60-1547-429b-be01-ed69eee031cf",
+      "name": "Get Current User",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "executeOnce": true,
+      "notes": "หา user เจ้าของ PAT ไว้ assign การ์ดที่ยังไม่มีคนรับ · executeOnce เพราะเรียกครั้งเดียวต่อรอบ · credential ใช้ไม่ได้จะพังตรงนี้ก่อนแตะการ์ดใบไหน",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "1ae572a5-20bd-40d8-b7f1-a4b29e9f81d1",
+      "name": "Validate Cards",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Contract check. Every card must arrive complete before anything is sent to Jira.\n// The data comes from our own check workflows, so a bad card is a bug there: stop the whole call loudly.\nconst me = $('Get Current User').first().json.name;\nif (!me) throw new Error('Get Current User returned no name: check the Jira credential');\n\nconst JIRA_COMMENT_MAX = 32767;\nconst cards = $('Called by ProActive Check').all().map(i => i.json);\nconst problems = [];\nconst seen = new Set();\n\nconst out = cards.map((c, idx) => {\n  const where = `card #${idx + 1} (${c.key ?? 'no key'})`;\n  if (typeof c.key !== 'string' || !/^[A-Z][A-Z0-9]+-\\d+$/.test(c.key)) problems.push(`${where}: key is not a Jira key`);\n  else if (seen.has(c.key)) problems.push(`${where}: same key sent twice`);\n  else seen.add(c.key);\n  if (typeof c.comment !== 'string' || !c.comment.trim()) problems.push(`${where}: comment is empty`);\n  else if (c.comment.length > JIRA_COMMENT_MAX) problems.push(`${where}: comment is ${c.comment.length} chars, Jira allows ${JIRA_COMMENT_MAX}`);\n  if (typeof c.signature !== 'string' || !c.signature) problems.push(`${where}: signature is empty`);\n  if (typeof c.needsWork !== 'boolean') problems.push(`${where}: needsWork is not true/false`);\n  if (typeof c.currentStatus !== 'string' || !c.currentStatus) problems.push(`${where}: currentStatus is empty`);\n  if (c.currentAssignee != null && typeof c.currentAssignee !== 'string') problems.push(`${where}: currentAssignee is not text`);\n  return {\n    json: {\n      key: c.key,\n      comment: c.comment,\n      signature: c.signature,\n      needsWork: c.needsWork,\n      currentStatus: c.currentStatus,\n      currentAssignee: c.currentAssignee || null,\n    },\n    pairedItem: { item: 0 },\n  };\n});\n\nif (problems.length) {\n  throw new Error(`Card data from the calling check is invalid, nothing was sent to Jira: ${problems.join('; ')}`);\n}\nreturn out;\n"
+      },
+      "notes": "ตรวจสัญญาข้อมูลจาก check ทุกใบก่อนแตะ Jira · ข้อมูลผิดรูป = bug ของ check ตัวที่เรียก → throw ทั้งรอบ ไม่ส่งอะไรออก (ดีกว่าโพสต์ของผิด)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $json.key }}",
+        "updateFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
+            "mode": ""
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "id": "bcaab827-63bc-4974-ad0f-771e6b68f44d",
+      "name": "[OUT] Assign to Me",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "คง assignee เดิมไว้ ถ้ายังไม่มีคนรับค่อย assign ให้เจ้าของ PAT · ยิงซ้ำได้ผลเท่าเดิม จึงเปิด retry",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Validate Cards').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        0
+      ],
+      "id": "1cf67029-53f0-4e20-9615-5eee26611492",
+      "name": "Get Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "อ่าน signature + commentId ของรอบก่อนจาก issue property com.tdshop.automation.signature · 404 = ยังไม่เคยรายงาน (ปกติ) จึงตั้ง neverError",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-1",
+              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
+              "rightValue": "={{ $('Validate Cards').all()[$itemIndex].json.signature }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-comment-id",
+              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "c71874c3-0fe2-4825-84a2-8ed4458c7f96",
+      "name": "Already Reported?",
+      "notes": "ผลเหมือนรอบก่อนและมี commentId → แก้คอมเมนต์เดิม (Jira ไม่เด้งแจ้งเตือนซ้ำ) · property รุ่นเก่าที่ไม่มี commentId จะตกไปโพสต์ใหม่ 1 ครั้งแล้วหายเอง"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Validate Cards').item.json.key }}/comment/{{ $json.body.value.commentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Validate Cards').item.json.comment }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -140
+      ],
+      "id": "6674570f-8d9e-40e0-9da1-dc9a95b9b26b",
+      "name": "[OUT] Edit Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "แก้คอมเมนต์เดิมให้มีเวลาของรอบนี้ = หลักฐานว่าวันนี้รันแล้ว · neverError + continue on error เพื่อให้ Edit Succeeded? เป็นคนตัดสิน",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "edit-ok",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1540,
+        -140
+      ],
+      "id": "672fe01d-472c-4478-9b4a-a89f48189e41",
+      "name": "Edit Succeeded?",
+      "notes": "แก้ไม่ได้ (เช่นมีคนลบคอมเมนต์) → โพสต์ใหม่แทน · ก่อนแยก sub มีแค่ 3 check ที่มีด่านนี้ อีก 6 check จะหยุดทั้งรอบ",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "resource": "issueComment",
+        "issueKey": "={{ $('Validate Cards').item.json.key }}",
+        "comment": "={{ $('Validate Cards').item.json.comment }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        140
+      ],
+      "id": "e3bbe716-ade9-44c2-9066-f44e5694c2ea",
+      "name": "[OUT] Post Comment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "ห้ามเปิด retry: ยิงซ้ำ = คอมเมนต์ซ้ำ · ถ้าล้มหลังโพสต์สำเร็จ รอบหน้าจะโพสต์ใหม่ 1 ครั้ง (ยอมซ้ำ ดีกว่าไม่แจ้ง)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Validate Cards').item.json.key }}/properties/com.tdshop.automation.signature",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ signature: $('Validate Cards').item.json.signature, commentId: $('[OUT] Post Comment').item.json.id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        140
+      ],
+      "id": "ffa165d1-a175-49fd-9c04-d355f5ff0e86",
+      "name": "[OUT] Set Signature Property",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "เก็บ signature + commentId ของคอมเมนต์ใหม่ไว้ให้รอบหน้า dedup · ไม่พิมพ์ signature ในคอมเมนต์ (Nat ขอ 2026-08-20) · PUT ซ้ำได้",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-2",
+              "leftValue": "={{ $('Validate Cards').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1980,
+        0
+      ],
+      "id": "aa138700-7b24-4eae-8dad-b21d6d8680be",
+      "name": "Is Open?",
+      "notes": "การ์ด Open ต้องย้ายเป็น In Progress ก่อน ตาม process ticket"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "transitions",
+        "issueKey": "={{ $('Validate Cards').item.json.key }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        -140
+      ],
+      "id": "1da85938-7d3c-4a6e-b26f-5497d29b9273",
+      "name": "Get Transitions",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "อ่าน transition ที่การ์ดนี้ทำได้ ไม่ hardcode id ของ In Progress",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -140
+      ],
+      "id": "b76049bc-8eb6-45ec-9054-dd89a29a4531",
+      "name": "Filter In Progress ID",
+      "notes": "เลือก transition ชื่อ In Progress"
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "update",
+        "issueKey": "={{ $('Validate Cards').item.json.key }}",
+        "updateFields": {
+          "statusId": {
+            "__rl": true,
+            "value": "={{ $json.transitionId }}",
+            "mode": "id"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        -140
+      ],
+      "id": "36259490-083d-4491-b297-672bd59537a2",
+      "name": "[OUT] Do Transition to In Progress",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "ห้ามเปิด retry: ย้ายสำเร็จแล้วยิงซ้ำจะ error · รอบหน้าอ่านสถานะใหม่เอง",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-3a",
+              "leftValue": "={{ $('Validate Cards').item.json.currentStatus }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "psm-cond-3b",
+              "leftValue": "={{ $('Validate Cards').item.json.currentStatus }}",
+              "rightValue": "In Progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        0
+      ],
+      "id": "db011600-b0ac-45e7-99aa-fd11776d7a31",
+      "name": "Is In Progress?",
+      "notes": "ดู sticky ข้างบน: ต้องเช็กทั้ง Open และ In Progress เพราะ currentStatus เป็นค่าตอนค้น · สถานะอื่น (Blocked ฯลฯ) = มีคนดูอยู่ ไม่ flag ไม่ปิดให้"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "psm-cond-4",
+              "leftValue": "={{ $('Validate Cards').item.json.needsWork }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3080,
+        0
+      ],
+      "id": "bc85474a-9318-4690-9487-2b94954ccede",
+      "name": "Needs Work?",
+      "notes": "needsWork มาจาก check: true = ยังต้องมีคนดู → flag · false = เรียบร้อย → ปลด flag แล้วปิด"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Validate Cards').item.json.key }}\"],\n  \"flag\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3300,
+        -140
+      ],
+      "id": "ffb91a44-903d-4fa1-b2c0-184bd2bf3d04",
+      "name": "[OUT] Flag as Impediment",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "ติด flag = ต้องมีคนดู · ตั้งค่า flag=true ซ้ำได้ผลเท่าเดิม",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Validate Cards').item.json.key }}\"],\n  \"flag\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3300,
+        140
+      ],
+      "id": "444e0ea5-28ec-4a36-bcd9-95cf61cf871b",
+      "name": "[OUT] Remove Flag",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "การ์ดที่ปิดต้องไม่มี flag ค้าง (Nat 2026-12-01) จึงปลดก่อนปิด · ซ้ำได้",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Validate Cards').item.json.key }}/transitions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3520,
+        140
+      ],
+      "id": "7e82222f-dc6f-461a-a8b3-146dd8ca08d9",
+      "name": "[OUT] Close Card",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      },
+      "notes": "transition 411 · resolution Won't Do + fixVersion Won't Fix Release ตามที่ทีมใช้ · ห้ามเปิด retry",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Called by ProActive Check": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current User": {
+      "main": [
+        [
+          {
+            "node": "Validate Cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Cards": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Assign to Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Assign to Me": {
+      "main": [
+        [
+          {
+            "node": "Get Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Already Reported?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Reported?": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Edit Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[OUT] Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Edit Comment": {
+      "main": [
+        [
+          {
+            "node": "Edit Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Is Open?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[OUT] Post Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Post Comment": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Set Signature Property",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Set Signature Property": {
+      "main": [
+        [
+          {
+            "node": "Is Open?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Open?": {
+      "main": [
+        [
+          {
+            "node": "Get Transitions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is In Progress?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transitions": {
+      "main": [
+        [
+          {
+            "node": "Filter In Progress ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter In Progress ID": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Do Transition to In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Do Transition to In Progress": {
+      "main": [
+        [
+          {
+            "node": "Is In Progress?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is In Progress?": {
+      "main": [
+        [
+          {
+            "node": "Needs Work?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Work?": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Flag as Impediment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[OUT] Remove Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[OUT] Remove Flag": {
+      "main": [
+        [
+          {
+            "node": "[OUT] Close Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "versionId": "4c150d0b-6647-46cf-acdf-1c7f109f0677"
+}

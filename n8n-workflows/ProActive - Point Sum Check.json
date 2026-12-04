@@ -1,0 +1,454 @@
+{
+  "name": "ProActive - Point Sum Check",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        400
+      ],
+      "id": "ps-node-1016",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://jira.tdshop.io/rest/api/2/myself",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareServerPatApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        112
+      ],
+      "id": "ps-node-1001",
+      "name": "Get Current User",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "jql": "project = SUP AND labels = PS_Front AND summary ~ \"\\\"Point Sum\\\"\" AND statusCategory != Done ORDER BY created ASC"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        144,
+        304
+      ],
+      "id": "ps-node-1017",
+      "name": "Get Open Point Sum Tickets",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "sVeB2JDprzYLiRIm",
+          "name": "Jira SW Server (PAT) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\nfor (let i = 0; i < items.length; i++) {\n  const issue = items[i].json;\n  const desc = issue.fields.description || '';\n  const docNoMatch = desc.match(/\\|\\|\\s*doc_no\\s*\\|\\s*([^\\|]+?)\\s*\\|/);\n  if (!docNoMatch) continue;\n  const docTypeMatch = desc.match(/\\|\\|\\s*doc_type\\s*\\|\\s*([^\\|]+?)\\s*\\|/);\n  const docSubtypeMatch = desc.match(/\\|\\|\\s*doc_subtype\\s*\\|\\s*([^\\|]+?)\\s*\\|/);\n  results.push({\n    json: {\n      key: issue.key,\n      summary: issue.fields.summary,\n      member_id: docNoMatch[1],\n      doc_type: docTypeMatch ? docTypeMatch[1] : null,\n      doc_subtype: docSubtypeMatch ? docSubtypeMatch[1] : null,\n      currentStatus: (issue.fields.status || {}).name,\n      currentAssignee: (issue.fields.assignee && (issue.fields.assignee.name || issue.fields.assignee.accountId)) || null,\n    },\n    pairedItem: i,\n  });\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        304
+      ],
+      "id": "ps-node-1018",
+      "name": "Parse Ticket"
+    },
+    {
+      "parameters": {
+        "operation": "aggregate",
+        "collection": "points",
+        "query": "=[\n  { \"$match\": { \"memberId\": \"{{ $json.member_id }}\" } },\n  { \"$facet\": {\n      \"latestDocs\": [\n        { \"$match\": { \"status\": { \"$ne\": \"EXPIRED\" } } },\n        { \"$sort\": { \"_id\": -1 } },\n        { \"$limit\": 10 }\n      ],\n      \"totalPoints\": [\n        { \"$match\": { \"status\": \"ACTIVE\" } },\n        { \"$group\": { \"_id\": \"$memberId\", \"totalPoint\": { \"$sum\": \"$point\" } } }\n      ]\n  } },\n  { \"$unwind\": \"$totalPoints\" },\n  { \"$project\": {\n      \"memberId\": \"$totalPoints._id\",\n      \"point\": { \"$sum\": \"$latestDocs.point\" },\n      \"totalPoint\": \"$totalPoints.totalPoint\",\n      \"reserve\": { \"$arrayElemAt\": [ \"$latestDocs.reserve\", 0 ] },\n      \"status\": { \"$arrayElemAt\": [ \"$latestDocs.status\", 0 ] },\n      \"isEqual\": { \"$eq\": [ { \"$sum\": \"$latestDocs.point\" }, \"$totalPoints.totalPoint\" ] }\n  } }\n]"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        304
+      ],
+      "id": "ps-node-mongo-1",
+      "name": "Query Member Point",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "0WBl4ShAfsfdqy0W",
+          "name": "MongoDB account (membership db)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "RESOLVED: 'MongoDB account (membership db)' credential now exists and is wired into the 'Query Member Point' node.",
+        "width": 300,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        480
+      ],
+      "id": "ps-sticky-mongo-todo",
+      "name": "Sticky Note: Mongo Credential Resolved"
+    },
+    {
+      "parameters": {
+        "jsCode": "function resolvePairedItemIndex(pairedItem) {\n  // n8n's pairedItem can be a bare number, a single {item:N} object, or an\n  // array of {item:N} objects -- which shape a given node emits is not\n  // reliable from reading source alone (confirmed live: MongoDB's aggregate\n  // operation does NOT actually hand the Code node's sandbox an array here,\n  // despite the recorded execution log showing pairedItem as [{item:N}]).\n  if (typeof pairedItem === 'number') return pairedItem;\n  if (Array.isArray(pairedItem)) return pairedItem[0].item;\n  return pairedItem.item;\n}\n\nconst items = $input.all();\nconst results = [];\nfor (const item of items) {\n  // Query Member Point (aggregate) only emits an output item for tickets where\n  // a matching ACTIVE point record was found -- tickets with none are silently\n  // dropped by the node itself (same as the source script's \"agg is None: skip\"\n  // behavior). Because of that drop, positional array indexing is NOT safe here;\n  // we must resolve back to the originating Parse Ticket item via n8n's own\n  // pairedItem tracking (the MongoDB node tags each output with the true index\n  // of its input item), not by assuming array positions still line up.\n  const originalIndex = resolvePairedItemIndex(item.pairedItem);\n  const ticket = $('Parse Ticket').all()[originalIndex].json;\n  const agg = item.json;\n\n  const isEqual = agg.isEqual === true;\n  const needsWork = !isEqual;\n\n  const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n  const rows = [\n    ['memberId', ticket.member_id],\n    ['point (sum of latest 10 non-EXPIRED)', agg.point],\n    ['totalPoint (sum of ACTIVE)', agg.totalPoint],\n    ['Match', isEqual ? 'Yes' : 'No'],\n  ];\n  const table = ['|| Field | Value ||', ...rows.map(([k, v]) => `| ${k} | ${v} |`)].join('\\n');\n  const closingLine = isEqual\n    ? 'ข้อมูล synced แล้วครับ ปิด ticket อัตโนมัติ'\n    : 'ข้อมูลยังไม่ตรงกันครับ ระบบจะตรวจสอบใหม่ในรอบถัดไป (ปกติจะตรงกันเองภายในวันถัดไปหลัง BigQuery sync)';\n  const comment = `*Auto Point Sum Check* (${now})\\n${table}\\n${closingLine}`;\n\n  // Internal-only change-detection signature -- never printed in the visible\n  // comment above. Stored via Jira Issue Property downstream instead.\n  const signature = `point:${agg.point}|totalPoint:${agg.totalPoint}|isEqual:${isEqual}`;\n\n  results.push({\n    json: {\n      key: ticket.key,\n      memberId: ticket.member_id,\n      needsWork,\n      comment,\n      signature,\n      currentStatus: ticket.currentStatus,\n      currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: originalIndex,\n  });\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        304
+      ],
+      "id": "ps-node-compute-result",
+      "name": "Compute Point Sum Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\nconst tickets = $input.all()\n  .map(item => item.json)\n  .filter(j => !j.__heartbeat)\n  .map(j => ({\n    key: j.key,\n    needsWork: j.needsWork,\n    comment: j.comment,\n    context: j.barcode || j.memberId || null,\n  }));\nreturn {\n  json: {\n    checkName: 'Point Sum Check',\n    runAt: now,\n    tickets,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        608
+      ],
+      "id": "digest-pointsum-build",
+      "name": "Build Digest Entry"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "fileName": "point-sum-check.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        608
+      ],
+      "id": "digest-pointsum-convert",
+      "name": "Convert Digest to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/point-sum-check.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        608
+      ],
+      "id": "digest-pointsum-write",
+      "name": "Write Digest to Disk",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        208
+      ],
+      "id": "schedule-trigger-1015",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { __heartbeat: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        768
+      ],
+      "id": "digest-heartbeat",
+      "name": "Heartbeat"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        608
+      ],
+      "id": "digest-merge-input",
+      "name": "Merge Digest Input"
+    },
+    {
+      "id": "cd7e2e2d-e3c7-4a36-9fcf-6c3a8cf3404c",
+      "name": "Update Jira Cards",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        304
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JiraCardUpdate01",
+          "mode": "list",
+          "cachedResultName": "ProActive - Jira Card Update (sub)",
+          "cachedResultUrl": "/workflow/JiraCardUpdate01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "comment": "={{ $json.comment }}",
+            "signature": "={{ $json.signature }}",
+            "needsWork": "={{ $json.needsWork }}",
+            "currentStatus": "={{ $json.currentStatus }}",
+            "currentAssignee": "={{ $json.currentAssignee }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "signature",
+              "displayName": "signature",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "needsWork",
+              "displayName": "needsWork",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "currentStatus",
+              "displayName": "currentStatus",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "currentAssignee",
+              "displayName": "currentAssignee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "ส่งผลตรวจทุกใบให้ \"ProActive - Jira Card Update (sub)\" ทำ assign / comment / flag / ปิดการ์ด · sub ต้อง Publish ไว้ ไม่งั้นรอบ schedule จะ error ที่ node นี้",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current User": {
+      "main": [
+        [
+          {
+            "node": "Get Open Point Sum Tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Heartbeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Open Point Sum Tickets": {
+      "main": [
+        [
+          {
+            "node": "Parse Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Ticket": {
+      "main": [
+        [
+          {
+            "node": "Query Member Point",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Member Point": {
+      "main": [
+        [
+          {
+            "node": "Compute Point Sum Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Point Sum Result": {
+      "main": [
+        [
+          {
+            "node": "Update Jira Cards",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Entry": {
+      "main": [
+        [
+          {
+            "node": "Convert Digest to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Digest to File": {
+      "main": [
+        [
+          {
+            "node": "Write Digest to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Current User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heartbeat": {
+      "main": [
+        [
+          {
+            "node": "Merge Digest Input",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Digest Input": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}

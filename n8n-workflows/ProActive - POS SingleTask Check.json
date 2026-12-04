@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -80,
-        0
+        2064,
+        2048
       ],
-      "id": "190595f4-69d0-434b-b2a8-f13d471e73ba",
+      "id": "1233e686-1bdb-45ef-ab29-e461beb8d96a",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -26,10 +26,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -80,
-        -192
+        2064,
+        1856
       ],
-      "id": "f8162a47-21e1-40a6-af07-68694d16e9d1",
+      "id": "f0e83b10-a214-4fe6-a334-1e822952a649",
       "name": "Schedule Trigger"
     },
     {
@@ -42,495 +42,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        144,
-        -96
+        2288,
+        1952
       ],
-      "id": "1eaab402-9164-462a-a7b4-23571e622c46",
+      "id": "f4700989-7bf1-4b69-94c1-f1425437072f",
       "name": "Get Current User",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $json.key }}",
-        "updateFields": {
-          "assignee": {
-            "__rl": true,
-            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
-            "mode": ""
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        3504,
-        -240
-      ],
-      "id": "c64cda8b-4fb3-4972-ad9d-54f7184fab27",
-      "name": "Assign to Me",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        3728,
-        -240
-      ],
-      "id": "3318dcea-413d-41d6-9e36-91dd32607bc1",
-      "name": "Get Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-1",
-              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
-              "rightValue": "={{ $('Group By Ticket').all()[$itemIndex].json.signature }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "has-comment-id",
-              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3952,
-        -240
-      ],
-      "id": "649fb949-e7b4-4cee-95b7-d43e27050b1c",
-      "name": "Already Reported"
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/comment/{{ $json.body.value.commentId }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ body: $('Group By Ticket').item.json.comment }) }}",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        4176,
-        -304
-      ],
-      "id": "4dfbfbb1-4a4f-4683-a26c-7723f2616d80",
-      "name": "Edit Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "edit-ok",
-              "leftValue": "={{ $json.statusCode }}",
-              "rightValue": 300,
-              "operator": {
-                "type": "number",
-                "operation": "lt"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        4400,
-        -304
-      ],
-      "id": "cd0be65d-9805-4603-af60-c43f0946cb70",
-      "name": "Edit Succeeded?"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "resource": "issueComment",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "comment": "={{ $('Group By Ticket').item.json.comment }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        4624,
-        -160
-      ],
-      "id": "cec7bf33-08e7-45e8-8db7-bcba1a149aee",
-      "name": "Post Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ signature: $('Group By Ticket').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        4848,
-        -160
-      ],
-      "id": "7a349a50-9a33-45e3-ba35-9202ed962d66",
-      "name": "Set Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-2",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5072,
-        -240
-      ],
-      "id": "8dbdb502-b603-4b49-a5e2-8dd87f9d9d5b",
-      "name": "Is Open"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "transitions",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        5296,
-        -304
-      ],
-      "id": "d49398bc-7cd2-4cc6-8d9a-8233c9939d96",
-      "name": "Get Transitions",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        5520,
-        -304
-      ],
-      "id": "cbbaf610-5b43-4447-83e6-4dff88e25258",
-      "name": "Filter In Progress ID"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "updateFields": {
-          "statusId": {
-            "__rl": true,
-            "value": "={{ $json.transitionId }}",
-            "mode": "id"
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        5744,
-        -304
-      ],
-      "id": "1dada4ce-1b67-4c17-a78d-1d03358d9921",
-      "name": "Do Transition to In Progress",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-3a",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            },
-            {
-              "id": "psm-cond-3b",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "In Progress",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            }
-          ],
-          "combinator": "or"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5968,
-        -240
-      ],
-      "id": "b5797847-e8ea-4b79-b240-313bf31e824b",
-      "name": "Is In Progress"
-    },
-    {
-      "parameters": {
-        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
-        "height": 260,
-        "width": 340,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        5392,
-        -416
-      ],
-      "id": "b017151e-78ac-4f58-851f-cac4f7492da2",
-      "name": "Sticky Note: Is In Progress"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-4",
-              "leftValue": "={{ $('Group By Ticket').item.json.needsWork }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        6192,
-        -240
-      ],
-      "id": "2a0b42bc-1fe6-4b8d-a8ed-24a9e44ae289",
-      "name": "Needs Work"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": true\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6416,
-        -336
-      ],
-      "id": "11d8a522-4a48-4e02-8183-2f77b57ad2e3",
-      "name": "Flag as Impediment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": false\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6416,
-        -144
-      ],
-      "id": "58a29353-289b-424e-a884-cbcb9ca7dfba",
-      "name": "Remove Flag",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/transitions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6640,
-        -144
-      ],
-      "id": "5e68c9b5-c07e-44a6-bc89-6c8f5ac22669",
-      "name": "Transition to Close",
       "credentials": {
         "jiraSoftwareServerPatApi": {
           "id": "sVeB2JDprzYLiRIm",
@@ -545,24 +61,21 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3280,
-        144
+        5424,
+        2192
       ],
-      "id": "da828a50-a94d-4157-8f51-4d6821138e71",
+      "id": "5699626f-0df1-41f7-9fa1-154fa8569333",
       "name": "Heartbeat"
     },
     {
-      "parameters": {
-        "mode": "append",
-        "numberInputs": 2
-      },
+      "parameters": {},
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        3504,
-        96
+        5648,
+        2144
       ],
-      "id": "ddba0c03-3989-4e9e-a1bc-af37587c6366",
+      "id": "fef5e31f-8e65-422b-ba8d-411fb7b4197a",
       "name": "Merge Digest Input"
     },
     {
@@ -572,17 +85,15 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3728,
-        96
+        5872,
+        2144
       ],
-      "id": "ed22582c-40bc-4475-a85e-e199cc2674ac",
+      "id": "5c70a58e-8664-481b-989f-ec711b08d0c9",
       "name": "Build Digest Entry"
     },
     {
       "parameters": {
         "operation": "toJson",
-        "mode": "once",
-        "binaryPropertyName": "data",
         "options": {
           "fileName": "pos-singletask-check.json"
         }
@@ -590,26 +101,25 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        3952,
-        96
+        6096,
+        2144
       ],
-      "id": "e1508e8f-0b1a-4b9d-8f5f-5e630f488350",
+      "id": "b150076c-6621-4794-a05e-9490af577bb6",
       "name": "Convert Digest to File"
     },
     {
       "parameters": {
         "operation": "write",
         "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/pos-singletask-check.json",
-        "dataPropertyName": "data",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        4176,
-        96
+        6320,
+        2144
       ],
-      "id": "ee24f71f-7ed4-4e09-805b-1e673f8d5f1e",
+      "id": "6e4e155b-673b-44f7-a121-b978125c6f55",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -625,10 +135,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        368,
-        -192
+        2512,
+        1856
       ],
-      "id": "5049d59c-3236-4d18-a7f5-c56f3f9d8aad",
+      "id": "4ee361ea-feed-4469-881c-b3e62e3e407b",
       "name": "Get Open POS SingleTask Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -641,26 +151,26 @@
       "parameters": {
         "jsCode": "// แต่ละการ์ดอาจมีหลายคู่ (คั่นด้วย ,) เช่น SUP-14681 -- doc_no/doc_sub_no/doc_date_time/diff_type\n// เรียงลำดับตรงกันทุก field ⇒ แตกเป็น 1 item ต่อ 1 คู่ (instance, pre_instance)\nconst results = [];\nfor (const item of $input.all()) {\n  const issue = item.json;\n  // กัน JQL แบบ fuzzy ดึงการ์ดประเภทอื่นที่มีคำว่า SingleTask ติดมา (เช่น Hand SingleTask)\n  if (!/^POS SingleTask\\s*:/i.test(issue.fields.summary || '')) continue;\n  const desc = issue.fields.description || '';\n  const field = name => {\n    const m = desc.match(new RegExp(`\\\\|\\\\|\\\\s*${name}\\\\s*\\\\|\\\\s*([^\\\\|\\\\n]+?)\\\\s*\\\\|`, 'i'));\n    return m ? m[1].split(',').map(s => s.trim()) : null;\n  };\n\n  const docNos = field('doc_no');            // <storeCode>-<instance uuid>\n  const subNos = field('doc_sub_no');        // <pre_instance uuid>\n  const docDateTimes = field('doc_date_time');\n  const diffTypes = field('diff_type') || [];\n  if (!docNos || !subNos || !docDateTimes) continue; // ticket ที่แกะข้อมูลไม่ได้ ข้ามไปก่อน\n  if (docNos.length !== subNos.length || docNos.length !== docDateTimes.length) continue;\n\n  const pairs = [];\n  for (let p = 0; p < docNos.length; p++) {\n    const m = docNos[p].match(/^([A-Z]{2}\\d+)-([0-9a-f-]{36})$/i);\n    if (!m || !/^[0-9a-f-]{36}$/i.test(subNos[p])) { pairs.length = 0; break; }\n    pairs.push({\n      storeCode: m[1],\n      instance: m[2].toLowerCase(),\n      preInstance: subNos[p].toLowerCase(),\n      // doc_date_time ไม่มี timezone suffix -- ตีความเป็นเวลา Bangkok local\n      docDateTime: docDateTimes[p],\n      docDateTimeUtc: new Date(docDateTimes[p] + '+07:00').toISOString(),\n      diffType: diffTypes[p] || '',\n    });\n  }\n  if (!pairs.length) continue;\n\n  pairs.forEach((pair, p) => results.push({\n    json: {\n      key: issue.key,\n      pairIndex: p,\n      pairCount: pairs.length,\n      ...pair,\n      currentStatus: issue.fields.status?.name,\n      currentAssignee: issue.fields.assignee?.name || issue.fields.assignee?.accountId || null,\n    },\n  }));\n}\nreturn results;\n"
       },
-      "id": "84e1b10a-b0f4-481f-9867-2f54f6d71a7e",
+      "id": "fa5f5ad8-0e45-4a29-a7eb-fcf05dd0073e",
       "name": "Parse Ticket",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        592,
-        -192
+        2736,
+        1856
       ]
     },
     {
       "parameters": {
         "jsCode": "return $input.all().map((item, i) => {\n  const t = item.json;\n\n  // ช่วงค้นหา: doc_date_time - 10 นาที ถึง + 24 ชม. -- doc_date_time คือเวลา event แรกของ instance\n  // แต่ pre_instance อาจถูกสร้างห่างออกไปเป็นชั่วโมง (เช่น SUP-14638: instance 20:54, pre_instance\n  // ถูกสร้าง 22:16) ถ้าใช้แค่ ±10 นาทีจะหา pre_instance ไม่เจอ\n  const base = new Date(t.docDateTimeUtc);\n  const start = new Date(base.getTime() - 10 * 60 * 1000).toISOString().replace(/\\.\\d+Z$/, 'Z');\n  const end = new Date(base.getTime() + 24 * 60 * 60 * 1000).toISOString().replace(/\\.\\d+Z$/, 'Z');\n  const filter = [\n    'resource.type=\"global\"',\n    'logName=\"projects/tdshop-prod/logs/PosApp\"',\n    `labels.storeCode=\"${t.storeCode}\"`,\n    'labels.event=\"LifeCycleActivity\"',\n    `(\"${t.instance}\" OR \"${t.preInstance}\" OR \"[POS] on application create io.tdshop.android.pos.PosApp@\" OR \"[POS] --- On Create Main Activity\")`,\n    `timestamp>=\"${start}\"`,\n    `timestamp<=\"${end}\"`,\n  ].join('\\n');\n\n  // บรรทัดแรกของ stdout เป็น CTX (ข้อมูลการ์ด) เพื่อให้ node ถัดไปจับคู่ผลกับการ์ดจากข้อมูลจริง\n  // ไม่ต้องพึ่ง pairedItem / index -- ที่เหลือเป็น 1 บรรทัด JSON ต่อ 1 log entry\n  // ไล่ดึงทุกหน้าจน nextPageToken หมด (บทเรียนจาก RSP Sync: หน้าแรกอาจว่างทั้งที่หน้าถัดไปมีข้อมูล)\n  const ctx = { key: t.key, pairIndex: t.pairIndex };\n  const pyScript = [\n    'import subprocess, json, sys',\n    'TOKEN = subprocess.run([\"gcloud\",\"auth\",\"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    `FILTER = ${JSON.stringify(filter)}`,\n    `print(\"CTX \" + ${JSON.stringify(JSON.stringify(ctx))})`,\n    'page_token = None',\n    'ok = False',\n    'for _ in range(20):',\n    '    body = {\"resourceNames\": [\"projects/tdshop-prod\"], \"filter\": FILTER, \"pageSize\": 1000, \"orderBy\": \"timestamp asc\"}',\n    '    if page_token:',\n    '        body[\"pageToken\"] = page_token',\n    '    r = subprocess.run([\"curl\",\"-s\",\"-X\",\"POST\",\"-H\",f\"Authorization: Bearer {TOKEN}\",\"-H\",\"Content-Type: application/json\",\"https://logging.googleapis.com/v2/entries:list\",\"-d\", json.dumps(body)], capture_output=True, text=True, timeout=60)',\n    '    try:',\n    '        data = json.loads(r.stdout)',\n    '    except Exception:',\n    '        break',\n    '    if \"error\" in data:',\n    '        print(\"ERR \" + json.dumps(data[\"error\"].get(\"message\", \"\")))',\n    '        break',\n    '    ok = True',\n    '    for e in data.get(\"entries\", []):',\n    '        l = e.get(\"labels\") or {}',\n    '        print(json.dumps({\"ts\": e.get(\"timestamp\"), \"sw\": l.get(\"timeSwing\"), \"dev\": l.get(\"deviceTime\"), \"id\": e.get(\"insertId\"), \"text\": e.get(\"textPayload\") or \"\"}, ensure_ascii=False))',\n    '    page_token = data.get(\"nextPageToken\")',\n    '    if not page_token:',\n    '        break',\n    'if ok:',\n    '    print(\"DONE\")',\n  ].join('\\n');\n  const escapedPy = pyScript.replace(/'/g, `'\\\\''`);\n\n  return {\n    json: { ...t, command: `python3 -c '${escapedPy}'` },\n    pairedItem: i,\n  };\n});\n"
       },
-      "id": "900b5ecb-6306-45ec-8cd5-d6b328729e67",
+      "id": "26d1c494-bb35-4cbd-a680-f37940616d76",
       "name": "Build GCloud Command",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        816,
-        -192
+        2960,
+        1856
       ]
     },
     {
@@ -668,13 +178,13 @@
         "executeOnce": false,
         "command": "={{ $json.command }}"
       },
-      "id": "ede66781-37ae-4a53-af48-667ee3c0c1cb",
+      "id": "abf279cc-d42a-4413-a612-9bf80ebab679",
       "name": "Run GCloud Log Query",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1040,
-        -192
+        3184,
+        1856
       ],
       "onError": "continueRegularOutput"
     },
@@ -682,26 +192,26 @@
       "parameters": {
         "jsCode": "// วิเคราะห์ 1 คู่ (instance = A, pre_instance = B) ต่อ 1 item\n// pattern ปกติ (ตามที่ทีมตกลง): เรียงตาม timestamp แล้ว\n//   1) มี event ของ A ก่อน B   2) B แทรกกลางโดยมี \"on application create\" หรือ \"On Create Main Activity\"\n//   คั่นระหว่าง A ตัวสุดท้ายก่อน B กับ B ตัวแรก (นับ On Create Main Activity ของ B เองด้วย)\n//   3) จบด้วย A (มี event ของ A หลัง B)\n// ถ้ามีบรรทัด timeSwing=1 ในช่วงที่ใช้ตัดสิน => ห้ามสรุปอัตโนมัติ ต้องให้คนตรวจ (flag) เสมอ เพราะ\n// timestamp ของบรรทัดพวกนี้คือเวลาอัปโหลด ไม่ใช่เวลาเกิดจริง ลำดับที่เห็นจึงอาจผิด\nconst parsed = $('Parse Ticket').all().map(it => it.json);\n\nfunction insertIdKey(id) {\n  // log_<store>_<device>_<YYYY-MM-DD>_<HH>_<batch>_<seq> -- รูปแบบนี้อนุมานจาก log จริง ยังไม่ได้ยืนยันกับ dev\n  const m = (id || '').match(/^log_[^_]+_([^_]+)_(\\d{4}-\\d{2}-\\d{2})_(\\d+)_(\\d+)_(\\d+)$/);\n  return m ? { device: m[1], key: [m[2], +m[3], +m[4], +m[5]] } : null;\n}\nfunction cmpKey(a, b) {\n  for (let i = 0; i < 4; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; }\n  return 0;\n}\nfunction eventName(text) {\n  const app = text.match(/on application create io\\.tdshop\\.android\\.pos\\.(PosApp@\\w+)/);\n  if (app) return `on application create (${app[1]})`;\n  return text.replace(/^\\[POS\\]\\s*/, '').replace(/^-+\\s*/, '').split(/\\s*(?::|\\||io\\.tdshop)/)[0].trim();\n}\n\nreturn $input.all().map((item, i) => {\n  const lines = (item.json.stdout || '').split('\\n').map(s => s.trim()).filter(Boolean);\n  const ctxLine = lines.find(l => l.startsWith('CTX '));\n  const ctx = ctxLine ? JSON.parse(ctxLine.slice(4)) : null;\n  const t = ctx ? parsed.find(p => p.key === ctx.key && p.pairIndex === ctx.pairIndex) : parsed[i];\n  const A = t.instance, B = t.preInstance;\n\n  const errLine = lines.find(l => l.startsWith('ERR '));\n  const done = lines.includes('DONE');\n\n  // dedup ด้วย insertId -- log ที่อัปโหลดซ้ำจะมี insertId เดิมแต่ timestamp ต่างกัน (เจอใน SUP-14681)\n  const seen = new Set();\n  const events = [];\n  for (const l of lines) {\n    if (!l.startsWith('{')) continue;\n    const e = JSON.parse(l);\n    if (e.id && seen.has(e.id)) continue;\n    seen.add(e.id);\n    const who = e.text.includes(A) ? 'A' : e.text.includes(B) ? 'B'\n      : e.text.includes('on application create') ? 'APP' : 'MAIN';\n    const other = who === 'MAIN' ? ((e.text.match(/UUID : ([0-9a-f]{8})/) || [])[1] || '?') : null;\n    events.push({ ...e, who, other, isCreate: e.text.includes('On Create Main Activity'), name: eventName(e.text), ik: insertIdKey(e.id) });\n  }\n  events.sort((x, y) => (x.ts < y.ts ? -1 : x.ts > y.ts ? 1 : 0));\n\n  let status;\n  const bIdx = events.findIndex(e => e.who === 'B');\n  let aBefore = -1, aAfterFirst = -1, aLast = -1;\n  events.forEach((e, k) => { if (e.who === 'A') { if (k < bIdx) aBefore = k; if (k > bIdx && aAfterFirst === -1) aAfterFirst = k; aLast = k; } });\n  if (!done) status = 'QUERY_ERROR';\n  else if (bIdx === -1) status = 'NO_B';\n  else if (aBefore === -1) status = 'NO_A_BEFORE';\n  else if (aAfterFirst === -1) status = 'NO_A_AFTER';\n  else {\n    const between = events.slice(aBefore + 1, bIdx + 1);\n    const hasOpen = between.some(e => e.who === 'APP' || e.who === 'MAIN' || (e.who === 'B' && e.isCreate));\n    status = hasOpen ? 'MATCH' : 'NO_OPEN_EVENT';\n  }\n\n  // ช่วงที่ใช้ตัดสิน: ตั้งแต่ event แรกของ A ถึง event สุดท้ายของ A (รวม B / app create ที่อยู่ระหว่างนั้น)\n  const aFirst = events.findIndex(e => e.who === 'A');\n  const segStart = aFirst === -1 ? 0 : Math.min(aFirst, bIdx === -1 ? aFirst : bIdx);\n  const segEnd = aLast === -1 ? events.length - 1 : Math.max(aLast, bIdx);\n  const segment = events.slice(segStart, segEnd + 1);\n  const swRows = segment.filter(e => e.sw === '1');\n  const swDevDates = [...new Set(swRows.map(e => (e.dev || '').slice(0, 10)).filter(Boolean))].sort();\n\n  // ตัวช่วยสำหรับคนตรวจ: ลำดับจริงตาม insertId -- A ยังมี event หลัง B ตัวแรกจริงไหม\n  let insertIdHint = null;\n  if (swRows.length && bIdx !== -1) {\n    const bFirst = events.filter(e => e.who === 'B' && e.ik).sort((x, y) => cmpKey(x.ik.key, y.ik.key))[0];\n    const aEv = events.filter(e => e.who === 'A' && e.ik && bFirst && e.ik.device === bFirst.ik.device);\n    if (bFirst && aEv.length) insertIdHint = aEv.some(e => cmpKey(e.ik.key, bFirst.ik.key) > 0) ? 'A_AFTER_B' : 'A_BEFORE_B_ONLY';\n  }\n\n  // จุดสำคัญที่โชว์ใน comment (ไม่เกิน 4 จุด):\n  //   A ตัวสุดท้ายก่อน B > event เปิด app ตัวล่าสุดก่อน B > B ตัวแรก > A ตัวแรกหลัง B\n  // ส่งข้อมูลดิบไปให้ Build Ticket Results จัดข้อความเอง\n  const keyIdx = [];\n  if (bIdx === -1) {\n    if (aFirst !== -1) keyIdx.push(aFirst);\n  } else {\n    if (aBefore !== -1) keyIdx.push(aBefore);\n    let marker = -1;\n    for (let k = Math.max(aBefore, 0); k < bIdx; k++) if (events[k].who === 'APP' || events[k].who === 'MAIN') marker = k;\n    if (marker !== -1) keyIdx.push(marker);\n    keyIdx.push(bIdx);\n    if (aAfterFirst !== -1) keyIdx.push(aAfterFirst);\n  }\n  const rows = keyIdx.map(k => events[k]).map(e => ({ ts: e.ts, who: e.who, name: e.name, other: e.other, sw: e.sw === '1' }));\n\n  return {\n    json: {\n      key: t.key, pairIndex: t.pairIndex, pairCount: t.pairCount,\n      storeCode: t.storeCode, instance: A, preInstance: B, docDateTime: t.docDateTime, diffType: t.diffType,\n      status,\n      queryError: errLine ? JSON.parse(errLine.slice(4)) : (done ? null : (item.json.stderr || 'no output').slice(0, 200)),\n      timeSwingCount: swRows.length,\n      timeSwingDevDates: swDevDates,\n      insertIdHint,\n      rows,\n      currentStatus: t.currentStatus, currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
       },
-      "id": "a33b5cf6-f508-4ddb-8cb7-66b4260d1daf",
+      "id": "dcbe6cc3-bc67-45e6-bcdb-d5eb7f6d0d88",
       "name": "Analyze Pair",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1264,
-        -192
+        3408,
+        1856
       ]
     },
     {
       "parameters": {
         "jsCode": "// SingleTask v3 (2026-12-03, นัทอนุมัติ): คู่ที่มี timeSwing ให้หาบิล RC23 ของร้านที่ sync เข้าระบบวันเดียวกับการ์ด\n// แล้วเอาเลขบิลไปเทียบชีต TD TimeSwing Loging (web app ตัวเดียวกับ StockMovement) -- เจอครบ = ปิดได้\n// ทดสอบกับการ์ด timeSwing เก่า 14 ใบ: มีบิล RC23 5 ใบ เจอในชีตครบทุกบิล / อีก 9 ใบไม่มีบิล RC23 วันนั้น (ไปต่อขั้นถัดไป)\n// node นี้สร้าง query ทีละร้าน (1 item ต่อร้าน) ให้ Find TimeSwing Receipts\n// เครื่องที่นาฬิกาย้อนเป็นปี 2023 ออกเลขบิลต่อจากบิลปี 2023 ใบสุดท้าย บิล timeSwing จึงเป็นเลข RC23 ที่สูงสุดของร้านเสมอ\n// เลยค้นแบบเรียงเลขบิลจากมากไปน้อย 200 ใบ (ใช้ index receiptNo ~0.1-0.6 วิ) แล้วกรองวันที่ sync ใน Collect TimeSwing RCs\n// (ค้นด้วย lastSyncedDate ตรงๆ ไม่มี index ที่ใช้ได้ ใช้เวลา ~23 วิต่อร้าน, createdDate/lastModifiedDate เป็นเวลาเครื่องที่เพี้ยน)\nconst pairs = $input.all().map(i => i.json);\nconst stores = [...new Set(pairs\n  .filter(p => p.status !== 'QUERY_ERROR' && p.timeSwingCount > 0 && /^[A-Z]{2}\\d+$/.test(p.storeCode || ''))\n  .map(p => p.storeCode))];\nconst items = stores.map(s => ({ json: { storeCode: s, rcQuery: JSON.stringify({ receiptNo: { $regex: `^RC23-${s}-` } }) } }));\n// ไม่มีคู่ timeSwing ก็ยังต้องส่ง 1 item ไม่งั้น node ถัดไปไม่ทำงาน -- query ที่ไม่มีทางเจอ (ใช้ index เหมือนกัน)\nif (!items.length) items.push({ json: { storeCode: null, rcQuery: JSON.stringify({ receiptNo: { $regex: '^RC23-NONE-' } }) } });\nreturn items;\n"
       },
-      "id": "6f4b41ab-e061-445d-ae95-016f3d3e59b9",
+      "id": "a2bd3aa3-e539-4d9f-8aa0-3accf2ffe72e",
       "name": "Build TimeSwing Queries",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        -192
+        3632,
+        1856
       ]
     },
     {
@@ -714,13 +224,13 @@
         },
         "query": "={{ $json.rcQuery }}"
       },
-      "id": "5584ee42-cee8-4e9e-9949-709499330e46",
+      "id": "757c5c53-c459-4033-81e6-570e0159d9ab",
       "name": "Find TimeSwing Receipts",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1712,
-        -192
+        3856,
+        1856
       ],
       "alwaysOutputData": true,
       "credentials": {
@@ -735,13 +245,13 @@
       "parameters": {
         "jsCode": "// จับบิล RC23 ที่ได้กับคู่ timeSwing แต่ละคู่: ร้านเดียวกัน + lastSyncedDate (เวลาไทย) วันเดียวกับ doc_date_time ของการ์ด\n// ส่งเลขบิลทั้งหมดไปถามชีตครั้งเดียว (Lookup TimeSwing Sheet)\n// v3.1: เก็บบิล RC23 ที่ sync วันถัดไปไว้ด้วย (rcNextByPair) -- กติกา \"ไม่มีบิล RC23\" ต้องไม่มีทั้งวันการ์ดและวันถัดไป\n// กันกรณีเครื่องเพี้ยนช่วงดึกแล้วบิลค่อย sync หลังเที่ยงคืน\nconst pairs = $('Analyze Pair').all().map(i => i.json)\n  .filter(p => p.status !== 'QUERY_ERROR' && p.timeSwingCount > 0);\nconst docs = $input.all().map(i => i.json).filter(Boolean);\nconst err = docs.find(d => d.error);\nconst bkk = d => new Date(new Date(d).getTime() + 7 * 3600e3).toISOString();\nconst nextDay = ymd => { const x = new Date(ymd + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };\nconst rcOn = (store, day) => docs\n  .filter(d => d.receiptNo && d.receiptNo.startsWith(`RC23-${store}-`) && d.lastSyncedDate && bkk(d.lastSyncedDate).slice(0, 10) === day)\n  .map(d => ({ rc: d.receiptNo, synced: bkk(d.lastSyncedDate).slice(0, 19).replace('T', ' ') }))\n  .sort((a, b) => a.rc.localeCompare(b.rc));\nconst rcByPair = {}, rcNextByPair = {};\nfor (const p of pairs) {\n  const day = String(p.docDateTime || '').slice(0, 10);\n  rcByPair[`${p.key}#${p.pairIndex}`] = rcOn(p.storeCode, day);\n  rcNextByPair[`${p.key}#${p.pairIndex}`] = /^\\d{4}-\\d{2}-\\d{2}$/.test(day) ? rcOn(p.storeCode, nextDay(day)) : [];\n}\nconst rcs = [...new Set(Object.values(rcByPair).flat().map(x => x.rc))];\nreturn [{ json: { rcs, rcByPair, rcNextByPair, rcError: err ? String(err.error.message || err.error).slice(0, 200) : null } }];\n"
       },
-      "id": "db4c8332-d6d5-443b-8caa-8a240e67a5b9",
+      "id": "55c74d38-dfb9-45d7-8806-01d6bdc1d24b",
       "name": "Collect TimeSwing RCs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1936,
-        -192
+        4080,
+        1856
       ]
     },
     {
@@ -762,13 +272,13 @@
           }
         }
       },
-      "id": "2d9c0d94-7b3a-4c99-b09b-15bf5a4f992b",
+      "id": "80f20bb8-b1ab-4dd7-aed1-5c9974e9efcf",
       "name": "Lookup TimeSwing Sheet",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2160,
-        -192
+        4304,
+        1856
       ],
       "credentials": {
         "httpQueryAuth": {
@@ -782,39 +292,39 @@
       "parameters": {
         "jsCode": "// ตัดสินคู่ timeSwing จากชีต แล้วสร้าง query BigQuery สำหรับคู่ที่ยังปิดไม่ได้ (Run Recon Recheck)\n// v3 (2026-12-03, นัทอนุมัติ): ทำซ้ำ logic ของ recon (view audits.recon_pos_single_task) จากตารางต้นทางเดียวกัน\n// แต่ดู log ตั้งแต่ 8 วันก่อน doc_date_time ถึง 2 วันหลัง แทน \"7 วันล่าสุด\" ของ recon -- ตอบ 2 คำถาม\n//   1) มี Logout success (Force = เด้งออกตอนเที่ยงคืน / Normal = กด logout เอง) ภายใน 60 วิ ก่อน instance ใหม่เริ่มไหม\n//      = ระบบ logout แล้ว login ใหม่ตามปกติ (instance เก่าปิดตามหลังไม่กี่วิ)\n//   2) ถ้าดู log เต็ม recon ยังจะออกการ์ดนี้ไหม (ซ้อนกันจริง > 5 วิ และไม่มี logout / เปิด app ระหว่างช่วง)\n//      ไม่ออก = การ์ดเกิดจาก recon ตัด log ที่ 7 วันพอดี (log ช่วงต้นของ instance เก่าหายไป ลำดับเลยสลับ/logout หลุดช่วง)\n// ทดสอบกับการ์ด 10/08-12/01 (59 คู่): logout 17 คู่, ตัด log 3 คู่ ปิดได้ -- ที่เหลือส่วนใหญ่เป็นคู่ที่กติกาเปิด app แทรกปิดอยู่แล้ว\n// ค่าใช้ BigQuery ~12-20 MB ต่อวันของช่วงที่ค้น (การ์ด 1 วัน ≈ 11 วัน ≈ 150-200 MB) และรันเฉพาะรอบที่มีคู่ต้องเช็ก\n// v3.1 (2026-12-03, นัทอนุมัติ): คู่ timeSwing ที่ไม่มีบิล RC23 -- เช็กเพิ่มใน query เดียวกันว่านาฬิกาเครื่องกลับมาปกติแล้วหรือยัง\n//   log ที่ timeswing=1 = นาฬิกาเครื่องเป็นปีเก่า (2017/2023) และ timestamp คือเวลาที่ส่ง log ขึ้นมา\n//   log ที่ timeswing=0 = timestamp ตรงกับนาฬิกาเครื่อง (ทั้ง 2.25 ล้านบรรทัดใน 30 วัน)\n//   ลำดับจริงในเครื่องดูจาก insertId (log_<ร้าน>_<เครื่อง>_<วันที่>_<ชม.>_<ชุด>_<ลำดับ>)\n//   กลับมาปกติ = มี log timeswing=0 ของเครื่องเดียวกันที่ insertId อยู่ต่อจาก log ที่เพี้ยนตัวสุดท้าย\n//   ภายใน 24 ชม. หลัง log ที่เพี้ยนชุดสุดท้ายถูกส่งขึ้นมา\n//   (ข้อมูล 1 ก.ย.-3 ธ.ค.: 188 ครั้ง 83 เครื่อง กลับมาปกติ 187 ครั้ง ช้าสุด 9.8 ชม. ส่วนใหญ่ปกติก่อนส่ง log ที่เพี้ยนขึ้นมาด้วยซ้ำ)\n//   ค่าใช้จ่าย: ส่วนนี้ต้องอ่านคอลัมน์ deviceid + insertId เพิ่ม (~+40% ของ query) -- ใส่เฉพาะรอบที่มีคู่ timeSwing ต้องเช็ก\n//   ส่วน \"24 ชม.\" เป็นแค่เงื่อนไขตอน join ไม่ได้ขยายช่วงที่อ่าน (ช่วงอ่านคือ doc-8 วัน ถึง +3 วันของเดิม) จึงไม่เพิ่มเงิน/เวลา\nconst pairs = $('Analyze Pair').all().map(i => i.json);\nconst col = $('Collect TimeSwing RCs').first().json;\nconst look = $input.first().json || {};\nconst body = look.body && typeof look.body === 'object' ? look.body : {};\nconst lookupOk = look.statusCode < 300 && body.ok === true && body.found && typeof body.found === 'object';\nconst lookupError = col.rcError ? `ค้นบิล RC23 ไม่สำเร็จ (${col.rcError})`\n  : col.rcs.length && !lookupOk ? `เช็กชีต TD TimeSwing Loging ไม่สำเร็จ (${body.error || 'HTTP ' + (look.statusCode ?? '?')})` : null;\n\n// ts[key#i] = { rcs: [{rc, synced, tabs}], next: [{rc, synced}], closable, noRc, note }\nconst ts = {};\nfor (const p of pairs) {\n  if (p.status === 'QUERY_ERROR' || !(p.timeSwingCount > 0)) continue;\n  const k = `${p.key}#${p.pairIndex}`;\n  const list = (col.rcByPair[k] || []).map(x => ({ ...x, tabs: lookupOk && body.found[x.rc] ? body.found[x.rc] : null }));\n  const next = (col.rcNextByPair || {})[k] || [];\n  const missing = list.filter(x => !x.tabs);\n  const closable = !lookupError && list.length > 0 && missing.length === 0;\n  // ไม่มีบิล RC23 ทั้งวันการ์ดและวันถัดไป (ใช้กับกติกา TIMESWING_NORC ใน Build Ticket Results ร่วมกับผลเช็กนาฬิกาใน BigQuery)\n  const noRc = !col.rcError && !!col.rcNextByPair && list.length === 0 && next.length === 0;\n  const day = String(p.docDateTime).slice(0, 10);\n  const note = col.rcError ? `ค้นบิล RC23 ไม่สำเร็จ (${col.rcError})`\n    : !list.length ? (next.length\n      ? `ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync วันที่ ${day} แต่มี ${next.length} ใบ sync วันถัดไป: ${next.map(x => x.rc).join(', ')}`\n      : `ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync เข้าระบบวันที่ ${day} และวันถัดไป`)\n    : lookupError ? lookupError\n    : missing.length ? `บิล RC23 วันที่ ${day} มี ${list.length} ใบ ไม่อยู่ในชีต ${missing.length} ใบ: ${missing.map(x => x.rc).join(', ')}`\n    : null;\n  ts[k] = { rcs: list, next, closable, noRc, note };\n}\n\nfunction buildCheckSql(pairs) {\n  const ok = p => /^[A-Z]{2}\\d+$/.test(p.s) && /^[0-9a-f-]{36}$/.test(p.a) && /^[0-9a-f-]{36}$/.test(p.b) &&\n    /^[A-Z][A-Z0-9]*-\\d+$/.test(p.k) && Number.isInteger(p.i) && /^\\d{4}-\\d{2}-\\d{2}/.test(p.d);\n  const v = pairs.filter(ok);\n  if (!v.length) return null;\n  const day = (ymd, n) => { const x = new Date(ymd + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\n  const dates = v.map(p => p.d.slice(0, 10)).sort();\n  const from = `${day(dates[0], -8)} 00:00:00+07`, to = `${day(dates[dates.length - 1], 3)} 00:00:00+07`;\n  const stores = [...new Set(v.map(p => p.s))].map(s => `'${s}'`).join(',');\n  const uuids = [...new Set(v.flatMap(p => [p.a, p.b]))].map(u => `'${u}'`).join(',');\n  // เวลาในการ์ด (เวลาไทย) ใช้หา log ที่นาฬิกาเพี้ยนของคู่นั้น (±12 ชม.)\n  const tsd = d => /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/.test(d) ? d.slice(0, 19).replace('T', ' ') : `${d.slice(0, 10)} 12:00:00`;\n  const pr = v.map(p => `STRUCT('${p.k}' AS k, ${p.i} AS i, '${p.s}' AS s, '${p.a}' AS a, '${p.b}' AS b, TIMESTAMP('${tsd(p.d)}+07') AS d)`).join(',\\n    ');\n  const APP = `tx LIKE '%[POS] on application create io.tdshop.android.pos.PosApp@%'`;\n  // insertId = log_<ร้าน>_<เครื่อง>_<YYYY-MM-DD>_<ชม.>_<ชุด>_<ลำดับ> > key ที่เรียงได้ เช่น 2026-11-30_07_000000_00000009\n  const IK = `FORMAT('%s_%02d_%06d_%08d', REGEXP_EXTRACT(iid, r'_(\\\\d{4}-\\\\d{2}-\\\\d{2})_\\\\d+_\\\\d+_\\\\d+$'),\n        CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)_\\\\d+_\\\\d+$') AS INT64), CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)_\\\\d+$') AS INT64),\n        CAST(REGEXP_EXTRACT(iid, r'_(\\\\d+)$') AS INT64))`;\n  // เช็กนาฬิกากลับมาปกติเฉพาะรอบที่มีคู่ timeSwing -- รอบอื่นไม่อ่าน deviceid/insertId (ค่าใช้จ่ายเท่า v3)\n  const withSwing = v.some(p => p.ts);\n  const SWING_CTES = withSwing ? `,\n  swx AS (\n    SELECT s, t, sw, dev, ${IK} AS ik\n    FROM base WHERE dev IS NOT NULL AND REGEXP_CONTAINS(iid, r'_\\\\d{4}-\\\\d{2}-\\\\d{2}_\\\\d+_\\\\d+_\\\\d+$')\n  ),\n  sws AS (\n    SELECT pr.k, pr.i, x.dev, MAX(x.ik) AS mxik, MAX(x.t) AS l1, COUNT(*) AS n1\n    FROM pr JOIN swx x ON x.s = pr.s AND x.sw = '1' AND x.t BETWEEN TIMESTAMP_SUB(pr.d, INTERVAL 12 HOUR) AND TIMESTAMP_ADD(pr.d, INTERVAL 12 HOUR)\n    GROUP BY 1, 2, 3\n  ),\n  rec AS (\n    SELECT sws.k, sws.i, sws.dev, ANY_VALUE(sws.l1) AS l1, ANY_VALUE(sws.n1) AS n1,\n      ARRAY_AGG(IF(x.ik IS NULL, NULL, STRUCT(x.ik AS ik, x.t AS t)) IGNORE NULLS ORDER BY x.ik LIMIT 1)[SAFE_OFFSET(0)] AS r\n    FROM sws LEFT JOIN swx x ON x.dev = sws.dev AND x.sw = '0' AND x.ik > sws.mxik AND x.t <= TIMESTAMP_ADD(sws.l1, INTERVAL 24 HOUR)\n    GROUP BY 1, 2, 3\n  ),\n  swr AS (SELECT k, i, COUNT(*) AS sw_dev, COUNTIF(r.t IS NOT NULL) AS rec_dev, SUM(n1) AS sw_n, MAX(l1) AS sw_l1, MAX(r.t) AS rec_t FROM rec GROUP BY 1, 2)` : '';\n  const SWING_COLS = withSwing\n    ? `IFNULL(swr.sw_dev, 0) AS sw_dev, IFNULL(swr.rec_dev, 0) AS rec_dev, IFNULL(swr.sw_n, 0) AS sw_n,\n    FORMAT_TIMESTAMP('%FT%T', swr.sw_l1, 'Asia/Bangkok') AS sw_l1, FORMAT_TIMESTAMP('%FT%T', swr.rec_t, 'Asia/Bangkok') AS rec_t`\n    : `0 AS sw_dev, 0 AS rec_dev, 0 AS sw_n, CAST(NULL AS STRING) AS sw_l1, CAST(NULL AS STRING) AS rec_t`;\n  return `WITH pr AS (SELECT * FROM UNNEST([\n    ${pr}\n  ])),\n  base AS (\n    SELECT labels.storecode AS s, timestamp AS t, labels.timeswing AS sw, labels.tag AS tag, textPayload AS tx${withSwing ? ', labels.deviceid AS dev, insertId AS iid' : ''}\n    FROM \\`tdshop-prod.audits_gcp_log_pos_main_activity.PosApp\\`\n    WHERE timestamp >= TIMESTAMP('${from}') AND timestamp < TIMESTAMP('${to}')\n      AND labels.storecode IN (${stores})\n  ),\n  raw AS (\n    SELECT s, t, sw, (tag LIKE '%PosApp%' AND ${APP}) AS is_app,\n      LOWER(TRIM(REGEXP_EXTRACT(tx, r'.*@.* \\\\| UUID : (.*)'))) AS uuid\n    FROM base\n    WHERE (tag LIKE '%MainActivity%' AND tx LIKE '%UUID%') OR (tag LIKE '%PosApp%' AND ${APP})\n  ),\n  tl AS (SELECT s, uuid, MIN(t) AS f, MAX(t) AS l, COUNTIF(sw = '1') AS nsw FROM raw WHERE NOT is_app AND uuid IN (${uuids}) GROUP BY 1, 2),\n  app AS (SELECT s, t FROM raw WHERE is_app),\n  lo AS (\n    SELECT labels.storecode AS s, timestamp AS t, IF(textPayload LIKE '%Force%', 'Force', 'Normal') AS typ\n    FROM \\`tdshop-prod.audits_gcp_log_pos_status.PosApp\\`\n    WHERE timestamp >= TIMESTAMP('${from}') AND timestamp < TIMESTAMP('${to}')\n      AND labels.storecode IN (${stores}) AND labels.event LIKE '%Logout%' AND textPayload LIKE '%success%'\n  ),\n  j AS (\n    SELECT pr.k, pr.i, pr.s, IF(ta.f <= tb.f, ta, tb) AS o, IF(ta.f <= tb.f, tb, ta) AS n\n    FROM pr LEFT JOIN tl ta ON ta.s = pr.s AND ta.uuid = pr.a LEFT JOIN tl tb ON tb.s = pr.s AND tb.uuid = pr.b\n  ),\n  lob AS (\n    SELECT j.k, j.i, MAX(lo.t) AS t, ARRAY_AGG(lo.typ ORDER BY lo.t DESC LIMIT 1)[SAFE_OFFSET(0)] AS typ\n    FROM j JOIN lo ON lo.s = j.s AND lo.t BETWEEN TIMESTAMP_SUB(j.n.f, INTERVAL 60 SECOND) AND j.n.f\n    GROUP BY 1, 2\n  ),\n  los AS (SELECT j.k, j.i, COUNT(*) AS c FROM j JOIN lo ON lo.s = j.s AND lo.t BETWEEN j.o.f AND j.n.l GROUP BY 1, 2),\n  aps AS (SELECT j.k, j.i, COUNT(*) AS c FROM j JOIN app ON app.s = j.s AND app.t BETWEEN j.o.f AND j.n.l GROUP BY 1, 2)${SWING_CTES}\n  SELECT j.k, j.i, j.o.uuid AS o_uuid, FORMAT_TIMESTAMP('%FT%T', j.o.f, 'Asia/Bangkok') AS o_f, FORMAT_TIMESTAMP('%FT%T', j.o.l, 'Asia/Bangkok') AS o_l,\n    j.n.uuid AS n_uuid, FORMAT_TIMESTAMP('%FT%T', j.n.f, 'Asia/Bangkok') AS n_f, FORMAT_TIMESTAMP('%FT%T', j.n.l, 'Asia/Bangkok') AS n_l,\n    TIMESTAMP_DIFF(j.o.l, j.n.f, MILLISECOND) / 1000 AS true_ov, IFNULL(j.o.nsw, 0) + IFNULL(j.n.nsw, 0) AS nsw,\n    FORMAT_TIMESTAMP('%FT%T', lob.t, 'Asia/Bangkok') AS lo_before_t, lob.typ AS lo_before_typ,\n    IFNULL(los.c, 0) AS lo_span, IFNULL(aps.c, 0) AS app_span,\n    ${SWING_COLS}\n  FROM j LEFT JOIN lob USING (k, i) LEFT JOIN los USING (k, i) LEFT JOIN aps USING (k, i)${withSwing ? ' LEFT JOIN swr USING (k, i)' : ''}\n  ORDER BY k, i`;\n}\n\nconst need = pairs.filter(p => p.status !== 'QUERY_ERROR' && !(p.status === 'MATCH' && !(p.timeSwingCount > 0))\n  && !(ts[`${p.key}#${p.pairIndex}`] || {}).closable);\nconst sql = buildCheckSql(need.map(p => ({ k: p.key, i: p.pairIndex, s: p.storeCode, a: p.instance, b: p.preInstance, d: p.docDateTime, ts: p.timeSwingCount > 0 })));\n\nlet command = `echo '{\"ok\": true, \"rows\": []}'`;\nif (sql) {\n  // python + curl เรียก BigQuery REST ด้วย token จาก gcloud (แบบเดียวกับ RSP Sync Check)\n  const py = [\n    'import subprocess, json, urllib.parse',\n    `SQL = ${JSON.stringify(sql)}`,\n    'BASE = \"https://bigquery.googleapis.com/bigquery/v2/projects/tdshop-prod/queries\"',\n    'def call(url, body=None):',\n    '    args = [\"curl\", \"-s\", \"--max-time\", \"150\", \"-H\", \"Authorization: Bearer \" + TOKEN, \"-H\", \"Content-Type: application/json\"]',\n    '    if body is not None:',\n    '        args += [\"-X\", \"POST\", \"--data-binary\", \"@-\"]',\n    '    r = subprocess.run(args + [url], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, timeout=170)',\n    '    data = json.loads(r.stdout)',\n    '    if \"error\" in data:',\n    '        raise RuntimeError(json.dumps(data[\"error\"])[:600])',\n    '    return data',\n    'try:',\n    '    TOKEN = subprocess.run([\"gcloud\", \"auth\", \"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    '    res = call(BASE, {\"query\": SQL, \"useLegacySql\": False, \"location\": \"asia-southeast1\", \"timeoutMs\": 120000, \"maxResults\": 20000})',\n    '    job = res[\"jobReference\"][\"jobId\"]',\n    '    rows = []',\n    '    for _ in range(60):',\n    '        if not res.get(\"jobComplete\"):',\n    '            res = call(f\"{BASE}/{job}?location=asia-southeast1&timeoutMs=60000&maxResults=20000\")',\n    '            continue',\n    '        rows += [[c.get(\"v\") for c in r[\"f\"]] for r in res.get(\"rows\", [])]',\n    '        tok = res.get(\"pageToken\")',\n    '        if not tok:',\n    '            break',\n    '        res = call(f\"{BASE}/{job}?location=asia-southeast1&maxResults=20000&pageToken={urllib.parse.quote(tok)}\")',\n    '    else:',\n    '        raise RuntimeError(\"BigQuery query did not finish\")',\n    '    print(json.dumps({\"ok\": True, \"rows\": rows}))',\n    'except Exception as e:',\n    '    print(json.dumps({\"ok\": False, \"error\": str(e)[:800]}))',\n  ].join('\\n');\n  command = `python3 -c '${py.replace(/'/g, `'\\\\''`)}'`;\n}\nreturn [{ json: { command, ts, recheckPairs: need.length } }];\n"
       },
-      "id": "7c316018-4f33-4f71-a958-acffdf4c2b84",
+      "id": "1862a775-7415-4c0d-8d38-db339723058a",
       "name": "Build Recon Recheck",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2384,
-        -192
+        4528,
+        1856
       ]
     },
     {
       "parameters": {
         "command": "={{ $json.command }}"
       },
-      "id": "b2d66fa6-0eaf-4b01-be88-942aefc7b310",
+      "id": "e6ff554d-7564-4a85-8289-77bc84d4de2c",
       "name": "Run Recon Recheck",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        2608,
-        -192
+        4752,
+        1856
       ]
     },
     {
       "parameters": {
         "jsCode": "// รวมผลรายคู่เป็นรายการ์ด + เตรียมแถวที่จะลง Recon-Exclusion (เฉพาะคู่ที่ปิดได้)\n// comment ออกแบบให้อ่านจบในไม่กี่บรรทัด: ตารางสรุป 1 แถวต่อ 1 คู่ > ลำดับ event สั้นๆ > หมายเหตุ\n// v3 (2026-12-03, นัทอนุมัติ): คู่ที่ปิดได้ เรียงตามลำดับที่เช็ก\n//   APP       = เข้า pattern เปิด app แทรก และไม่มี timeSwing (กติกาเดิม 2026-10-14)\n//   TIMESWING = มี timeSwing และบิล RC23 ของร้านที่ sync วันนั้นอยู่ในชีต TD TimeSwing Loging ครบ (Build Recon Recheck)\n//   TIMESWING_NORC (v3.1) = มี timeSwing + ไม่มีบิล RC23 ที่ sync วันการ์ดและวันถัดไป (= ช่วงที่นาฬิกาเพี้ยนไม่ได้ขาย)\n//               + เครื่องที่เพี้ยนทุกเครื่องมี log ปกติต่อจาก log ที่เพี้ยน (ลำดับ insertId) ภายใน 24 ชม. (Run Recon Recheck)\n//   LOGOUT    = มี Logout success ภายใน 60 วิ ก่อน instance ใหม่เริ่ม (Run Recon Recheck, BigQuery)\n//   WINDOW    = ดู log เต็มแล้ว recon จะไม่ออกการ์ดนี้ (การ์ดเกิดจากการตัด log 7 วัน)\n//   นอกนั้นให้คนตรวจเหมือนเดิม\nconst OK_TEXT = 'มี event เปิด app แทรกระหว่าง 2 instance';\nconst VERDICT_TEXT = {\n  APP: 'เปิด app แทรก',\n  TIMESWING: 'timeSwing: บิลอยู่ในชีตครบ',\n  TIMESWING_NORC: 'timeSwing: ไม่มีบิล + เครื่องกลับมาปกติ',\n  LOGOUT: 'logout แล้ว login ใหม่',\n  WINDOW: 'การ์ดเกิดจากการตัด log 7 วัน',\n};\nconst SHEET_TEXT = {\n  APP: OK_TEXT,\n  TIMESWING: 'timeSwing: บิล RC23 ของวันนั้นอยู่ในชีต TD TimeSwing Loging ครบ',\n  TIMESWING_NORC: 'timeSwing: ไม่มีบิล RC23 ช่วงนั้น และนาฬิกาเครื่องกลับมาปกติแล้ว',\n  LOGOUT: 'logout แล้ว login ใหม่ (instance เก่าปิดตามหลังไม่กี่วินาที)',\n  WINDOW: 'การ์ดเกิดจาก recon ตัด log ที่ 7 วัน (ดู log เต็มแล้วไม่เข้าเงื่อนไข recon)',\n};\n\n// ผลเช็กเพิ่ม: ชีต TimeSwing (Build Recon Recheck) + BigQuery (Run Recon Recheck)\nconst recheck = $('Build Recon Recheck').first().json;\nconst tsInfo = recheck.ts || {};\nconst bq = (() => {\n  try { return JSON.parse($input.first().json.stdout || ''); } catch (e) { return { ok: false, error: 'stdout is not JSON' }; }\n})();\n// rows = [k, i, o_uuid, o_f, o_l, n_uuid, n_f, n_l, true_ov, nsw, lo_before_t, lo_before_typ, lo_span, app_span,\n//         sw_dev, rec_dev, sw_n, sw_l1, rec_t]  (5 ตัวท้าย = เช็กนาฬิกากลับมาปกติ v3.1)\nconst bqByPair = {};\nfor (const r of (bq.ok ? bq.rows || [] : [])) {\n  const [k, i, oU, oF, oL, nU, nF, nL, ov, nsw, loT, loTyp, loSpan, appSpan, swDev, recDev, swN, swL1, recT] = r;\n  bqByPair[`${k}#${i}`] = { oU, oF, oL, nU, nF, nL, ov: ov === null ? null : parseFloat(ov), loT, loTyp,\n    loSpan: Number(loSpan) || 0, appSpan: Number(appSpan) || 0,\n    swDev: Number(swDev) || 0, recDev: Number(recDev) || 0, swN: Number(swN) || 0, swL1, recT };\n}\nconst pairKey = p => `${p.key}#${p.pairIndex}`;\nfunction verdictOf(p) {\n  if (p.status === 'QUERY_ERROR') return null;\n  if (p.status === 'MATCH' && !(p.timeSwingCount > 0)) return 'APP';\n  const t = tsInfo[pairKey(p)] || {};\n  if (t.closable) return 'TIMESWING';\n  const b = bqByPair[pairKey(p)];\n  if (p.timeSwingCount > 0 && t.noRc && b && b.swDev > 0 && b.recDev === b.swDev) return 'TIMESWING_NORC';\n  if (!b || !b.oF || !b.nF) return null;\n  if (b.loT) return 'LOGOUT';\n  const reconWouldFlag = b.ov !== null && b.ov > 5 && b.loSpan === 0 && b.appSpan === 0;\n  return reconWouldFlag ? null : 'WINDOW';\n}\nconst hms = t => String(t || '').slice(11, 19);\nconst dmy = t => `${String(t).slice(8, 10)}/${String(t).slice(5, 7)}`;\nconst secs = (a, b) => Math.round((new Date(b + 'Z') - new Date(a + 'Z')) / 1000);\nconst RESULT_TEXT = {\n  MATCH: 'เปิด app แทรก',\n  NO_B: 'ไม่พบ log ของ pre_instance',\n  NO_A_BEFORE: 'ไม่พบ instance ก่อน pre_instance',\n  NO_A_AFTER: 'ไม่พบ instance หลัง pre_instance',\n  NO_OPEN_EVENT: 'ไม่มีการเปิด app แทรก',\n  QUERY_ERROR: 'ดึง log ไม่สำเร็จ',\n};\nconst NOTE_TEXT = {\n  NO_B: 'ค้นหา pre_instance ในช่วง doc_date_time -10 นาที ถึง +24 ชม. แล้วไม่เจอ',\n  NO_A_BEFORE: 'ไม่พบ event ของ instance ก่อนที่ pre_instance จะเกิด',\n  NO_A_AFTER: 'หลัง pre_instance เกิดแล้ว ไม่พบ event ของ instance อีก',\n  NO_OPEN_EVENT: 'pre_instance เกิดขึ้นระหว่างที่ instance ยังทำงานอยู่ โดยไม่มีการเปิด app คั่น -- อาจเป็น singleTask ซ้อนจริง',\n};\n// ชื่อ event ใน log > คำอธิบายภาษาคน\nconst ACTION = [\n  [/On Create Main Activity|Main Activity onCreate|provide main view model/i, 'ถูกสร้าง'],\n  [/On Resume/i, 'กลับมาทำงาน'],\n  [/On Start/i, 'เริ่มทำงาน'],\n  [/On Pause/i, 'ถูกพักไว้'],\n  [/On Stop/i, 'หยุดทำงาน'],\n  [/Save Instance State/i, 'บันทึกสถานะก่อนหยุด'],\n  [/On Destroy/i, 'ถูกปิด'],\n];\nconst action = name => (ACTION.find(([re]) => re.test(name)) || [null, name])[1];\n\nconst bkk = iso => new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString(); // ISO แต่เป็นเวลาไทย\nconst short = uuid => uuid.slice(0, 8);\nconst fmtCardTime = dt => `${dt.slice(8, 10)}/${dt.slice(5, 7)} ${dt.slice(11, 19)}`; // 2026-10-12T19:21:05 > 12/10 19:21:05\n\nfunction describe(r) {\n  if (r.who === 'APP') return 'เปิด app ใหม่';\n  if (r.who === 'MAIN') return `หน้าจอหลักตัวอื่นถูกสร้าง (${r.other})`;\n  return `*${r.who === 'A' ? 'instance' : 'pre_instance'}* ${action(r.name)}`;\n}\n\nfunction timeline(p) {\n  const cardDate = p.docDateTime.slice(0, 10);\n  return p.rows.map(r => {\n    const t = bkk(r.ts);\n    const time = t.slice(0, 10) === cardDate ? t.slice(11, 19) : `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 19)}`;\n    return `* ${time} -- ${describe(r)}${r.sw ? ' _(timeSwing: เวลาไม่น่าเชื่อถือ)_' : ''}`;\n  });\n}\n\n// ผลเช็กนาฬิกากลับมาปกติ (v3.1) -- null = ไม่มีข้อมูล BigQuery ของคู่นี้\nfunction clockLine(b) {\n  if (!b) return null;\n  if (!b.swDev) return '(!) ไม่พบ log ที่นาฬิกาเพี้ยนของร้านใน BigQuery ช่วง ±12 ชม. จากเวลาในการ์ด เลยเช็กไม่ได้ว่าเครื่องกลับมาปกติหรือยัง';\n  const up = `log ที่เพี้ยน ${b.swN} บรรทัด ส่งขึ้นมาถึง ${dmy(b.swL1)} ${hms(b.swL1)}`;\n  if (b.recDev === b.swDev) {\n    const when = b.recT <= b.swL1 ? `ก่อนส่ง log ที่เพี้ยน ${b.swN} บรรทัดขึ้นมา (ถึง ${hms(b.swL1)})`\n      : `หลังส่ง log ที่เพี้ยน ${b.swN} บรรทัดขึ้นมา (ถึง ${dmy(b.swL1)} ${hms(b.swL1)})`;\n    return `(/) นาฬิกาเครื่องกลับมาปกติแล้ว ${dmy(b.recT)} ${hms(b.recT)} ${when} -- log ปกติบรรทัดแรกที่ต่อจาก log ที่เพี้ยนในลำดับของเครื่อง (insertId)`;\n  }\n  return `(!) ยังไม่พบ log ปกติของเครื่องต่อจาก log ที่เพี้ยน (ดูถึง 24 ชม. หลังส่ง log ที่เพี้ยนชุดสุดท้าย) -- เครื่องอาจยังเพี้ยนอยู่ หรือยังไม่ได้ส่ง log · ${up}`;\n}\n\nfunction resultText(p) {\n  if (p.verdict) return VERDICT_TEXT[p.verdict] + (!p.verdict.startsWith('TIMESWING') && p.timeSwingCount > 0 ? ' + timeSwing' : '');\n  if (p.status === 'MATCH' && p.timeSwingCount > 0) return 'รอตรวจ: พบ timeSwing';\n  return RESULT_TEXT[p.status] + (p.timeSwingCount > 0 ? ' + timeSwing' : '');\n}\n\nconst grouped = {};\n$('Analyze Pair').all().forEach((item, i) => {\n  const r = { ...item.json };\n  r.verdict = verdictOf(r);\n  if (!grouped[r.key]) grouped[r.key] = { key: r.key, pairs: [], firstIndex: i, currentStatus: r.currentStatus, currentAssignee: r.currentAssignee };\n  grouped[r.key].pairs.push(r);\n});\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) + ' +0700';\n\nreturn Object.values(grouped).map(ticket => {\n  const pairs = ticket.pairs.sort((a, b) => a.pairIndex - b.pairIndex);\n  const multi = pairs.length > 1;\n  const sheetRows = [];\n  const lines = [`*Auto POS SingleTask Check* (${now})`];\n\n  // 1) ตารางสรุป: 1 แถวต่อ 1 คู่\n  // ผลตรวจอยู่คอลัมน์แรก -- Daily Digest ตัดข้อความยาวเกิน 80 ตัวอักษร ถ้าไว้ท้ายจะโดนตัดหาย\n  lines.push(`||${multi ? 'คู่||' : ''}ผลตรวจ||ร้าน||instance||pre_instance||เวลาในการ์ด||`);\n  for (const p of pairs) {\n    if (p.verdict) {\n      sheetRows.push({ store_code: p.storeCode, instance: p.instance, pre_instance: p.preInstance, comment: `${SHEET_TEXT[p.verdict]} (${ticket.key})` });\n    }\n    lines.push(`|${multi ? `${p.pairIndex + 1}|` : ''}${resultText(p)}|${p.storeCode}|${short(p.instance)}|${short(p.preInstance)}|${fmtCardTime(p.docDateTime)}|`);\n  }\n\n  // 2) ลำดับ event + หมายเหตุ ของแต่ละคู่\n  for (const p of pairs) {\n    lines.push('', `*ลำดับ event${multi ? ` คู่ที่ ${p.pairIndex + 1}` : ''}* (เวลาไทย)`);\n    if (p.status === 'QUERY_ERROR') {\n      lines.push(`ดึง log จาก GCP ไม่สำเร็จ${p.queryError ? ': ' + p.queryError : ''}`);\n      continue;\n    }\n    if (p.rows.length) lines.push(...timeline(p));\n    else lines.push('ไม่พบ event ของ instance และ pre_instance');\n    // คู่ที่ปิดด้วย logout / ตัด log ยังโชว์หมายเหตุของ log ช่วงการ์ดไว้ แต่บอกว่าเป็นแค่ log ช่วงการ์ด (ผลตัดสินอยู่บรรทัด (/) ถัดไป)\n    if (NOTE_TEXT[p.status]) lines.push((p.verdict === 'LOGOUT' || p.verdict === 'WINDOW' ? 'log ช่วงการ์ด (GCP): ' : '') + NOTE_TEXT[p.status]);\n    if (p.timeSwingCount > 0) {\n      const devDates = p.timeSwingDevDates.join(', ') || '?';\n      const hint = p.insertIdHint === 'A_BEFORE_B_ONLY' ? 'ลำดับจริง (ตาม insertId): instance เกิดก่อน pre_instance ทั้งหมด ไม่ได้กลับมาหลัง pre_instance'\n        : p.insertIdHint === 'A_AFTER_B' ? 'ลำดับจริง (ตาม insertId): instance ยังมี event หลัง pre_instance เกิด' : '';\n      lines.push(`(!) นาฬิกาเครื่องเพี้ยนเป็น ${devDates} (${p.timeSwingCount} บรรทัด) เวลาของ log ชุดนี้คือเวลาที่ส่ง log ขึ้นมา ไม่ใช่เวลาที่เกิดจริง`);\n      if (hint) lines.push(hint);\n      const t = tsInfo[pairKey(p)];\n      if (t && t.closable) {\n        lines.push(`(/) บิล RC23 ที่ sync เข้าระบบวันที่ ${p.docDateTime.slice(0, 10)} อยู่ในชีต TD TimeSwing Loging ครบ ${t.rcs.length} ใบ = เป็นเหตุการณ์ timeSwing ที่บันทึกไว้แล้ว`);\n        lines.push('||เลขที่ใบเสร็จ||sync เข้าระบบ||เจอในแท็บ||', ...t.rcs.map(x => `|${x.rc}|${x.synced}|${x.tabs.join(', ')}|`));\n      } else {\n        if (t && t.noRc) lines.push(`(/) ไม่มีบิล RC23 ของ ${p.storeCode} ที่ sync เข้าระบบวันที่ ${p.docDateTime.slice(0, 10)} และวันถัดไป = ช่วงที่นาฬิกาเพี้ยนไม่ได้ขายบิล`);\n        else if (t && t.note) lines.push(`ชีต TimeSwing: ${t.note}`);\n        const cl = bq.ok ? clockLine(bqByPair[pairKey(p)]) : null;\n        if (cl) lines.push(cl);\n      }\n    }\n    // ผลดู log เต็มใน BigQuery (เฉพาะคู่ที่กติกาเดิมปิดไม่ได้)\n    if (p.verdict === 'APP' || p.verdict === 'TIMESWING' || p.verdict === 'TIMESWING_NORC' || p.status === 'QUERY_ERROR') continue;\n    const b = bqByPair[pairKey(p)];\n    if (!bq.ok) {\n      lines.push(`(!) เช็ก log ย้อนหลังใน BigQuery ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ (${String(bq.error || '').slice(0, 150)})`);\n      continue;\n    }\n    if (!b || !b.oF || !b.nF) {\n      lines.push('ดู log ย้อนหลังใน BigQuery แล้ว ไม่พบ instance ครบทั้ง 2 ตัว');\n      continue;\n    }\n    const span = `instance เก่า (${short(b.oU)}) ทำงาน ${dmy(b.oF)} ${hms(b.oF)} - ${dmy(b.oL)} ${hms(b.oL)} · instance ใหม่ (${short(b.nU)}) เริ่ม ${dmy(b.nF)} ${hms(b.nF)}`;\n    if (p.verdict === 'LOGOUT') {\n      const who = b.loTyp === 'Force' ? 'Force logout' : 'Logout';\n      const mid = /^(23:5|00:0)/.test(hms(b.loT)) ? ' (ช่วงเที่ยงคืน)' : '';\n      lines.push(`(/) ${who} success ${dmy(b.loT)} ${hms(b.loT)}${mid} แล้ว instance ใหม่เริ่ม ${hms(b.nF)} (ห่าง ${secs(b.loT, b.nF)} วิ) = ระบบ logout แล้ว login ใหม่ตามปกติ instance เก่าปิดตามหลัง`);\n      lines.push(`_${span}_`);\n    } else if (p.verdict === 'WINDOW') {\n      const why = b.ov === null || b.ov <= 5 ? `ซ้อนกันจริงแค่ ${b.ov === null ? '?' : b.ov} วิ (เกณฑ์ recon ต้องเกิน 5 วิ)`\n        : b.loSpan ? `ซ้อนกัน ${b.ov} วิ แต่มี logout ระหว่างช่วง (recon ยกเว้นให้)` : `ซ้อนกัน ${b.ov} วิ แต่มีการเปิด app ระหว่างช่วง (recon ยกเว้นให้)`;\n      lines.push(`(/) ดู log เต็ม (ไม่ตัด 7 วันแบบ recon): ${why} = recon จะไม่ออกการ์ดนี้ การ์ดเกิดเพราะ log ช่วงต้นของ instance เก่าถูกตัดที่ 7 วัน`);\n      lines.push(`_${span}_`);\n    } else {\n      lines.push(`ดู log เต็มใน BigQuery แล้ว: ซ้อนกันจริง ${b.ov} วิ ไม่มี logout และไม่มีการเปิด app ระหว่างช่วง`);\n      lines.push(`_${span}_`);\n    }\n  }\n\n  const open = pairs.filter(p => !p.verdict);\n  const tsPairs = open.filter(p => p.timeSwingCount > 0 && p.status !== 'QUERY_ERROR');\n  const errPairs = open.filter(p => p.status === 'QUERY_ERROR');\n  const badPairs = open.filter(p => !(p.timeSwingCount > 0) && p.status !== 'QUERY_ERROR');\n  const needsWork = open.length > 0;\n  const verdicts = [...new Set(pairs.map(p => p.verdict).filter(Boolean))];\n\n  const signature = pairs.map(p => `${short(p.instance)}:${p.status}:${p.timeSwingCount > 0 ? 'ts' : 'clean'}:${p.verdict || 'open'}`).join(',');\n\n  return {\n    json: {\n      key: ticket.key,\n      storeCode: pairs[0].storeCode,\n      needsWork,\n      tsPairs: tsPairs.length,\n      badPairs: badPairs.length,\n      errPairs: errPairs.length,\n      pairCount: pairs.length,\n      closedPairs: pairs.length - open.length,\n      verdicts,\n      verdictText: verdicts.map(v => SHEET_TEXT[v]).join(' / '),\n      commentBody: lines.join('\\n'),\n      sheetRows,\n      signature,\n      currentStatus: ticket.currentStatus,\n      currentAssignee: ticket.currentAssignee,\n    },\n    pairedItem: ticket.firstIndex,\n  };\n});\n"
       },
-      "id": "08c8b7cb-1649-4244-b70b-703630bebe64",
+      "id": "909a6dc7-616a-4c4d-990e-7270ed760a68",
       "name": "Build Ticket Results",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2832,
-        -192
+        4976,
+        1856
       ]
     },
     {
@@ -835,13 +345,13 @@
           }
         }
       },
-      "id": "1340c990-fae6-4eaa-bf6e-06a3c3a07be5",
+      "id": "cd73e65c-de6a-4796-a649-8676fe8cb6ea",
       "name": "Write Exclusion Rows",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3056,
-        -192
+        5200,
+        1856
       ],
       "credentials": {
         "httpQueryAuth": {
@@ -855,13 +365,13 @@
       "parameters": {
         "jsCode": "// รับผลจาก Write Exclusion Rows (Apps Script ตอบ key กลับมาด้วย) แล้วปิดท้าย comment + ตัดสิน needsWork\n// จับคู่ด้วย key จากคำตอบก่อน ถ้าคำตอบพัง (ไม่มี key) ค่อย fallback ใช้ลำดับ item\nconst tickets = $('Build Ticket Results').all().map(it => it.json);\nconst responses = $input.all().map(it => it.json);\n// ประโยคของนัท (ใช้แบบเดียวกับ StockMovement) -- ต่อท้ายเมื่อปิดด้วยเหตุผล timeSwing ที่มีบิลในชีต (TIMESWING เท่านั้น\n// TIMESWING_NORC ไม่มีบิลเลยไม่มีอะไรลงชีต TimeSwing)\nconst TD_LINE = 'มีข้อมูลใน Sheet แล้ว และจะมี Workflow ไป Post ที่ Channel TD IT X Oper';\n\nreturn tickets.map((t, i) => {\n  const resp = responses.find(r => r && r.body && r.body.key === t.key) || responses[i] || {};\n  const body = resp.body && typeof resp.body === 'object' ? resp.body : {};\n  const sheetOk = t.sheetRows.length === 0 || (resp.statusCode < 300 && body.ok === true);\n  const needsWork = t.needsWork || !sheetOk;\n\n  // สรุปท้าย comment: 1 บรรทัดต่อ 1 เรื่อง (/) = ผ่าน, (!) = รอคนตรวจ, (x) = ผิดปกติ\n  const closing = [];\n  if (!needsWork) {\n    closing.push(`(/) ${t.verdictText} -- บันทึกลง Recon-Exclusion แล้ว ปิด ticket อัตโนมัติครับ`);\n    if ((t.verdicts || []).includes('TIMESWING')) closing.push(TD_LINE);\n  } else {\n    if (t.sheetRows.length && sheetOk) closing.push(`(/) คู่ที่ผ่านบันทึกลง Recon-Exclusion แล้ว ${t.sheetRows.length} คู่`);\n    if (t.sheetRows.length && !sheetOk) closing.push(`(x) บันทึกลง Recon-Exclusion ไม่สำเร็จ (${body.error || 'HTTP ' + (resp.statusCode ?? '?')}) -- รบกวนกรอกเองครับ`);\n    if (t.tsPairs) closing.push('(!) พบ timeSwing แต่ไม่เข้าเงื่อนไขปิดอัตโนมัติ (บิลในชีตครบ / ไม่มีบิล+เครื่องกลับมาปกติ / logout / ตัด log 7 วัน) -- รบกวนตรวจสอบลำดับ event เองครับ');\n    if (t.errPairs) closing.push('(!) ดึง log จาก GCP ไม่สำเร็จ -- จะลองใหม่ในรอบถัดไปครับ');\n    if (t.badPairs) closing.push('(x) ไม่เข้าเงื่อนไขปิดอัตโนมัติ (เปิด app แทรก / logout / ตัด log 7 วัน) -- รบกวนตรวจสอบเพิ่มเติมครับ');\n  }\n\n  return {\n    json: {\n      key: t.key,\n      storeCode: t.storeCode,\n      needsWork,\n      comment: `${t.commentBody}\\n\\n${closing.join('\\n')}`,\n      signature: `${t.signature}|sheet:${t.sheetRows.length ? (sheetOk ? 'ok' : 'fail') : 'none'}`,\n      currentStatus: t.currentStatus,\n      currentAssignee: t.currentAssignee,\n    },\n    pairedItem: i,\n  };\n});\n"
       },
-      "id": "4ed83404-ddd1-4bfc-9daa-fb1652d7ac9e",
+      "id": "32ae0451-f866-4799-8fda-5829aec46150",
       "name": "Group By Ticket",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3280,
-        -192
+        5424,
+        1856
       ]
     },
     {
@@ -871,13 +381,13 @@
         "width": 380,
         "color": 4
       },
-      "id": "cb4fda69-7e11-41c6-be7d-85117613a226",
+      "id": "218e66a2-47ad-41a1-bfc1-5a92e3c60d15",
       "name": "Sticky Note: Write Exclusion Rows",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2944,
-        -496
+        5088,
+        1552
       ]
     },
     {
@@ -887,14 +397,115 @@
         "width": 640,
         "color": 5
       },
-      "id": "9a6680b2-8275-4cd8-9bc6-c8380acf4813",
+      "id": "ddb94a30-eb74-4cf3-af2f-bec95f567e3e",
       "name": "Sticky Note: SingleTask v3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1488,
-        -592
+        3632,
+        1456
       ]
+    },
+    {
+      "id": "c5752975-9ac2-4cf3-9b69-e3ad70078896",
+      "name": "Update Jira Cards",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5648,
+        1808
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JiraCardUpdate01",
+          "mode": "list",
+          "cachedResultName": "ProActive - Jira Card Update (sub)",
+          "cachedResultUrl": "/workflow/JiraCardUpdate01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "comment": "={{ $json.comment }}",
+            "signature": "={{ $json.signature }}",
+            "needsWork": "={{ $json.needsWork }}",
+            "currentStatus": "={{ $json.currentStatus }}",
+            "currentAssignee": "={{ $json.currentAssignee }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "signature",
+              "displayName": "signature",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "needsWork",
+              "displayName": "needsWork",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "currentStatus",
+              "displayName": "currentStatus",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "currentAssignee",
+              "displayName": "currentAssignee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "ส่งผลตรวจทุกใบให้ \"ProActive - Jira Card Update (sub)\" ทำ assign / comment / flag / ปิดการ์ด · sub ต้อง Publish ไว้ ไม่งั้นรอบ schedule จะ error ที่ node นี้",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -929,176 +540,12 @@
       "main": [
         [
           {
-            "node": "Assign to Me",
+            "node": "Update Jira Cards",
             "type": "main",
             "index": 0
           },
           {
             "node": "Merge Digest Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Assign to Me": {
-      "main": [
-        [
-          {
-            "node": "Get Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Already Reported",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Already Reported": {
-      "main": [
-        [
-          {
-            "node": "Edit Comment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Post Comment": {
-      "main": [
-        [
-          {
-            "node": "Set Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is Open": {
-      "main": [
-        [
-          {
-            "node": "Get Transitions",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Transitions": {
-      "main": [
-        [
-          {
-            "node": "Filter In Progress ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter In Progress ID": {
-      "main": [
-        [
-          {
-            "node": "Do Transition to In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Do Transition to In Progress": {
-      "main": [
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is In Progress": {
-      "main": [
-        [
-          {
-            "node": "Needs Work",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Needs Work": {
-      "main": [
-        [
-          {
-            "node": "Flag as Impediment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Remove Flag",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Remove Flag": {
-      "main": [
-        [
-          {
-            "node": "Transition to Close",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Comment": {
-      "main": [
-        [
-          {
-            "node": "Edit Succeeded?",
             "type": "main",
             "index": 0
           }
@@ -1154,24 +601,6 @@
         [
           {
             "node": "Build Digest Entry",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Succeeded?": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
             "type": "main",
             "index": 0
           }
@@ -1327,6 +756,5 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "active": false,
   "pinData": {}
 }

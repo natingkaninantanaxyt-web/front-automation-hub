@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        160,
-        -48
+        1360,
+        928
       ],
-      "id": "82de0e6c-5d1a-4fad-9691-6e6bb550b8c6",
+      "id": "d753e55e-020f-4a36-88c3-ea93bcdca24a",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -24,10 +24,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        384,
-        -144
+        1808,
+        736
       ],
-      "id": "e38c2c3c-b807-4b7e-b75d-86f2c8586335",
+      "id": "fe4acf06-1519-4ff5-9007-f915533527e6",
       "name": "Get Open RSP Sync Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -43,10 +43,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        608,
-        -144
+        2032,
+        736
       ],
-      "id": "204ed99a-b176-4a5c-bc1f-0ee558f9013d",
+      "id": "e1609e0b-0477-41a0-aa89-f71cb0e62536",
       "name": "Parse Ticket"
     },
     {
@@ -56,10 +56,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1264,
-        -144
+        3824,
+        736
       ],
-      "id": "949d5176-c7b8-4aa1-9379-85efb1bedfe1",
+      "id": "8d2ab2e6-1327-424e-933e-977b92e27bc0",
       "name": "Compute Missing Stores"
     },
     {
@@ -72,359 +72,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        384,
-        -336
+        1584,
+        832
       ],
-      "id": "b1cdd032-756b-4f62-84b4-0409e7a6e2bf",
+      "id": "01841062-ece2-4888-8ca4-1d78606c6819",
       "name": "Get Current User",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $json.key }}",
-        "updateFields": {
-          "assignee": {
-            "__rl": true,
-            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
-            "mode": ""
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        1488,
-        -144
-      ],
-      "id": "3a09d91a-6d81-4769-bce7-df582cd912a1",
-      "name": "Assign to Me",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "sig-match-1",
-              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
-              "rightValue": "={{ $('Compute Missing Stores').all()[$itemIndex].json.signature }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "has-comment-id",
-              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        1920,
-        -144
-      ],
-      "id": "d0478ca8-74d3-43f2-b6e1-9e0b6d898369",
-      "name": "Already Reported"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "resource": "issueComment",
-        "issueKey": "={{ $('Compute Missing Stores').item.json.key }}",
-        "comment": "={{ $('Compute Missing Stores').item.json.comment }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        1920,
-        48
-      ],
-      "id": "9beba501-d1de-4372-9790-bfd0bbe3fd68",
-      "name": "Post Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "8a8beee4-1012-4187-bee7-b3cfc11365d0",
-              "leftValue": "={{ $('Compute Missing Stores').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        2144,
-        -144
-      ],
-      "id": "783b18ce-59a7-4928-b7d5-ffe31b0c4f35",
-      "name": "Is Open"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "transitions",
-        "issueKey": "={{ $('Compute Missing Stores').item.json.key }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        2368,
-        -240
-      ],
-      "id": "cc65e38a-2ee4-4b17-be8b-f4ff87bfb12e",
-      "name": "Get Transitions",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2592,
-        -240
-      ],
-      "id": "84f829cd-9225-4725-b04d-8b6c5dd0f372",
-      "name": "Filter In Progress ID"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $('Compute Missing Stores').item.json.key }}",
-        "updateFields": {
-          "statusId": {
-            "__rl": true,
-            "value": "={{ $json.transitionId }}",
-            "mode": "id"
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        2800,
-        -240
-      ],
-      "id": "f1fee6dd-c358-446c-903d-ffa6a1b5b5d2",
-      "name": "Do Transition to In Progress",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "e9df5d8d-a521-4fd5-aee8-a9d7a18d4625",
-              "leftValue": "={{ $('Compute Missing Stores').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            },
-            {
-              "id": "19ecd69f-1855-4701-8333-1f5b026fadb9",
-              "leftValue": "={{ $('Compute Missing Stores').item.json.currentStatus }}",
-              "rightValue": "In Progress",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            }
-          ],
-          "combinator": "or"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3024,
-        -144
-      ],
-      "id": "b5bd966c-868d-4f21-adbe-1d4e3f18cd32",
-      "name": "Is In Progress"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "57fbf898-5498-4efb-b084-ac8b4e6ed564",
-              "leftValue": "={{ $('Compute Missing Stores').item.json.needsWork }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3248,
-        -144
-      ],
-      "id": "dc04310a-3799-4260-bb1b-a9c39cb223e5",
-      "name": "Needs Work"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Compute Missing Stores').item.json.key }}\"],\n  \"flag\": false\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        3472,
-        -48
-      ],
-      "id": "f95626f7-7d5f-4589-abd7-da123e33a6a4",
-      "name": "Remove Flag",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Missing Stores').item.json.key }}/transitions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        3680,
-        -48
-      ],
-      "id": "78cb2139-ec45-4376-8dd1-ea9a8cdec398",
-      "name": "Transition to Close",
-      "notesInFlow": true,
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      },
-      "notes": "Transition id 411 = \"Close\" and the resolution/fixVersion values below are specific to this Jira project's (SUP) workflow scheme -- they match how the team already closes these tickets by hand. To find the equivalent IDs for a different project/scheme, call GET /rest/api/2/issue/{key}/transitions on a sample ticket in that project and match by transition name instead of hardcoding a different number here."
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Compute Missing Stores').item.json.key }}\"],\n  \"flag\": true\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        3472,
-        -240
-      ],
-      "id": "526a375a-06dd-407f-945b-f74a86605cd0",
-      "name": "Flag as Impediment",
       "credentials": {
         "jiraSoftwareServerPatApi": {
           "id": "sVeB2JDprzYLiRIm",
@@ -445,10 +97,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1264,
-        32
+        2256,
+        736
       ],
-      "id": "1eb9e146-127a-448b-be70-63e19ed5eca1",
+      "id": "e236ebad-7072-4fe9-81f8-478700ae3683",
       "name": "Get Correct Price",
       "alwaysOutputData": true,
       "credentials": {
@@ -465,108 +117,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        32
+        2480,
+        736
       ],
-      "id": "9d691181-d6c4-4cd0-bd83-9460a1d68c50",
+      "id": "9e6f5db8-c337-44c9-88b9-d5f9bdfbbf22",
       "name": "Group Price Docs By Barcode"
-    },
-    {
-      "parameters": {
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Missing Stores').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1712,
-        -144
-      ],
-      "id": "828ba57d-fbf0-4182-a5c5-512c28842562",
-      "name": "Get Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Missing Stores').item.json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ signature: $('Compute Missing Stores').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2144,
-        128
-      ],
-      "id": "4f84bb13-93c0-495f-aba9-d4241b7539b4",
-      "name": "Set Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
-        "height": 260,
-        "width": 340,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3008,
-        -464
-      ],
-      "id": "e4a4ede5-6f8c-427f-9f78-26b87ca533ad",
-      "name": "Sticky Note: Is In Progress"
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Missing Stores').item.json.key }}/comment/{{ $json.body.value.commentId }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ body: $('Compute Missing Stores').item.json.comment }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2032,
-        -368
-      ],
-      "id": "f54298a5-43e6-4781-b0b8-18eedec8d18d",
-      "name": "Edit Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
     },
     {
       "parameters": {
@@ -575,10 +130,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1264,
-        176
+        4272,
+        1024
       ],
-      "id": "6857db6c-9c3a-4d53-8efa-d29df74c0db5",
+      "id": "468091bf-f70d-4ecc-a8a5-6b6b76431e43",
       "name": "Build Digest Entry"
     },
     {
@@ -591,10 +146,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        1488,
-        176
+        4496,
+        1024
       ],
-      "id": "2764ac2a-b7e2-4624-b5d1-e7690fb108c6",
+      "id": "611f5ad4-5ee5-4a3d-ae60-6ddd3b10d33f",
       "name": "Convert Digest to File"
     },
     {
@@ -606,10 +161,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        1712,
-        176
+        4720,
+        1024
       ],
-      "id": "b09e3f75-776c-4c97-b88d-0dd5904ffa7e",
+      "id": "9599811a-b479-435f-be7b-9e6d919276bd",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -627,10 +182,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        160,
-        -240
+        1360,
+        736
       ],
-      "id": "5500312d-0ba3-4ad2-b1cd-73fc461c8e28",
+      "id": "ed632039-df46-4995-8691-b694ba3a7bf3",
       "name": "Schedule Trigger"
     },
     {
@@ -640,10 +195,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1056,
-        336
+        3824,
+        1072
       ],
-      "id": "85d66520-5b21-448b-be85-e3d00718b3ae",
+      "id": "03b2fdea-d3ad-4d41-8fde-eeb0b6b2f6a1",
       "name": "Heartbeat"
     },
     {
@@ -651,10 +206,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1168,
-        176
+        4048,
+        1024
       ],
-      "id": "8a32236e-8e03-4d60-b946-c49bd8384d97",
+      "id": "78b5cdfd-ba73-4a77-9696-5877eb3dd810",
       "name": "Merge Digest Input"
     },
     {
@@ -665,13 +220,13 @@
         },
         "query": "={ \"code\": { \"$in\": {{ JSON.stringify($('Parse Ticket').all().flatMap(t => t.json.stores)) }} } }"
       },
-      "id": "d0240538-df06-447a-86ed-ba177d2c8e35",
+      "id": "051017b0-abe7-422c-8247-4b1665bbecca",
       "name": "Find Store Status",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        608,
-        -368
+        2704,
+        736
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -686,13 +241,13 @@
       "parameters": {
         "jsCode": "// RSP Sync Check แบบใหม่ (2026-12-01): เลิกค้น log GCP แล้ว (log PosApp เก็บแค่ 30 วัน, ค้นแล้วได้ผลว่างบ่อยจนการ์ดเด้ง 0/46,\n// และบางเครื่องไม่ส่ง log เลย เช่น TH007129) มาใช้หลักฐาน 2 แหล่งที่ไม่หมดอายุแทน:\n//  1) BigQuery audits_stages.wsp_rsp_track = ราคาที่อ่านจากเครื่อง POS รายร้าน/barcode ทุกเช้า ~07:52 (ชุดเดียวกับ board\n//     \"NEST : Recon - POS - RSP Sync\" ซึ่งเป็นตัวสร้างการ์ดเหล่านี้) ติดตามแต่ละ article 7 วันหลังเปลี่ยนราคา เก็บย้อนหลังตั้งแต่ 2021\n//  2) Mongo store.retail_price_status = บันทึก sync ราคาของเครื่อง (syncStatus COMPLETED) -- ค้นด้วย stores.no\n//     ซึ่งไม่ใช่เลขท้ายรหัสร้าน (TH000320 = 000352) เลยต้องดึง no จาก Find Store Status ก่อน\n// node นี้สร้าง query ของทั้งสองแหล่ง: command (python เรียก BigQuery REST ด้วย token จาก gcloud) และ syncPipeline (Mongo aggregate)\n// v3 (2026-12-03): เพิ่ม assortQuery (Mongo store.pos_assortments = รายการสินค้าที่เครื่องรายงานตอน sync) และให้ SQL\n// บอกด้วยว่าวันนั้นแถวของ article นี้กลับมาว่าง (null) ไหม -- ดูเหตุผลที่ Compute Missing Stores\nconst tickets = $('Group Price Docs By Barcode').all().map(i => i.json);\n// articleNo ของ barcode นี้ (จาก product.retail_prices) ใช้หาแถว null ของ article ใน board และประกอบ key ของ pos_assortments\nconst articleOf = t => {\n  const a = (t.priceDocs || []).map(d => d && d.articleNo).find(x => /^\\d+$/.test(x || ''));\n  return a || '';\n};\n\n// ค่าทุกตัวที่ใส่ใน SQL มาจาก regex ใน Parse Ticket อยู่แล้ว แต่เช็กซ้ำอีกชั้นกัน SQL พัง/แทรก\nconst usable = t => /^[A-Z][A-Z0-9]*-\\d+$/.test(t.key || '') && /^\\d+$/.test(t.barcode || '') &&\n  !!t.applicablePriceDocCreatedDate && Array.isArray(t.stores) && t.stores.length > 0 &&\n  t.stores.every(s => /^[A-Z0-9]+$/.test(s));\nconst valid = tickets.filter(usable);\n\nlet command = `echo '{\"ok\": true, \"rows\": []}'`;\nif (valid.length) {\n  const iso = d => new Date(d).toISOString();\n  // partition filter ต้องเป็นค่าคงที่ BigQuery ถึงจะตัด partition ได้ -- ใช้วันที่ (UTC) ของราคาที่เก่าที่สุดในทุก ticket\n  const minDate = valid.map(t => iso(t.applicablePriceDocCreatedDate).slice(0, 10)).sort()[0];\n  const tk = valid.map(t =>\n    `STRUCT('${t.key}' AS k, '${t.barcode}' AS bc, '${articleOf(t)}' AS art, TIMESTAMP('${iso(t.applicablePriceDocCreatedDate)}') AS c, ` +\n    `[${t.stores.map(s => `'${s}'`).join(',')}] AS stores)`).join(',\\n    ');\n  // ผลลัพธ์: 1 แถวต่อ (ticket, ร้าน, วันที่ board อ่านร้านนั้น) เฉพาะวันที่ board ยังติดตาม barcode นี้อยู่\n  //   has_bc   = วันนั้นอ่านได้ราคาของ barcode นี้ไหม, p = ราคาที่อ่านได้ (ค่าล่าสุดของวัน)\n  //   any_data = วันนั้นเครื่องตอบมามีราคาอย่างน้อย 1 แถวไหม (false = ทั้งร้านกลับมาว่าง เท่ากับไม่ได้อ่าน)\n  //   art_null = แถวของ article นี้กลับมาว่างทั้งหมด (barcode/ราคา = null) ทั้งที่แถวอื่นของร้านอ่านได้\n  // v2 กรอง priceIncVat IS NOT NULL ไว้ แถว null ของ article เลยหายไปและถูกนับเป็น \"ไม่มี barcode\" (SUP-15618)\n  const sql = `WITH tk AS (SELECT * FROM UNNEST([\n    ${tk}\n  ])),\n  tks AS (SELECT k, bc, art, c, s FROM tk, UNNEST(stores) s),\n  v AS (\n    SELECT date, storeCode, articleNo, barcode, priceIncVat\n    FROM \\`tdshop-prod.audits_stages.wsp_rsp_track\\`\n    WHERE DATE(date) >= DATE('${minDate}') AND rspWsp = 'RSP'\n  ),\n  tracked AS (\n    SELECT tk.k, DATE(v.date, 'Asia/Bangkok') d\n    FROM tk JOIN v ON v.barcode = tk.bc AND v.date >= tk.c AND v.priceIncVat IS NOT NULL\n    GROUP BY 1, 2\n  ),\n  batches AS (\n    SELECT tks.k, v.storeCode, DATE(v.date, 'Asia/Bangkok') d,\n      LOGICAL_OR(v.barcode = tks.bc AND v.priceIncVat IS NOT NULL) AS has_bc,\n      ARRAY_AGG(IF(v.barcode = tks.bc, v.priceIncVat, NULL) IGNORE NULLS ORDER BY v.date DESC LIMIT 1)[SAFE_OFFSET(0)] AS p,\n      LOGICAL_OR(v.priceIncVat IS NOT NULL) AS any_data,\n      COUNTIF(v.articleNo = tks.art AND v.priceIncVat IS NULL) > 0\n        AND COUNTIF(v.articleNo = tks.art AND v.priceIncVat IS NOT NULL) = 0 AS art_null\n    FROM tks JOIN v ON v.storeCode = tks.s AND v.date >= tks.c\n    GROUP BY 1, 2, 3\n  )\n  SELECT b.k, b.storeCode, FORMAT_DATE('%F', b.d) AS d, b.has_bc, b.p, b.any_data, b.art_null\n  FROM batches b JOIN tracked t USING (k, d)\n  ORDER BY 1, 2, 3`;\n\n  // python + curl (แบบเดียวกับตัวเดิมที่เรียก Cloud Logging) -- ถ้าพลาดตรงไหนพิมพ์ {\"ok\": false} ออกมา\n  // แล้ว Compute Missing Stores จะ throw ให้รอบนั้นล้มไปเลย ไม่ comment ผลว่างแบบ 0/46 อีก\n  const py = [\n    'import subprocess, json, urllib.parse',\n    `SQL = ${JSON.stringify(sql)}`,\n    'BASE = \"https://bigquery.googleapis.com/bigquery/v2/projects/tdshop-prod/queries\"',\n    'def call(url, body=None):',\n    '    args = [\"curl\", \"-s\", \"--max-time\", \"150\", \"-H\", \"Authorization: Bearer \" + TOKEN, \"-H\", \"Content-Type: application/json\"]',\n    '    if body is not None:',\n    '        args += [\"-X\", \"POST\", \"--data-binary\", \"@-\"]',\n    '    r = subprocess.run(args + [url], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, timeout=170)',\n    '    data = json.loads(r.stdout)',\n    '    if \"error\" in data:',\n    '        raise RuntimeError(json.dumps(data[\"error\"])[:600])',\n    '    return data',\n    'try:',\n    '    TOKEN = subprocess.run([\"gcloud\", \"auth\", \"print-access-token\"], capture_output=True, text=True, check=True).stdout.strip()',\n    '    res = call(BASE, {\"query\": SQL, \"useLegacySql\": False, \"location\": \"asia-southeast1\", \"timeoutMs\": 120000, \"maxResults\": 20000})',\n    '    job = res[\"jobReference\"][\"jobId\"]',\n    '    rows = []',\n    '    for _ in range(60):',\n    '        if not res.get(\"jobComplete\"):',\n    '            res = call(f\"{BASE}/{job}?location=asia-southeast1&timeoutMs=60000&maxResults=20000\")',\n    '            continue',\n    '        rows += [[c.get(\"v\") for c in r[\"f\"]] for r in res.get(\"rows\", [])]',\n    '        tok = res.get(\"pageToken\")',\n    '        if not tok:',\n    '            break',\n    '        res = call(f\"{BASE}/{job}?location=asia-southeast1&maxResults=20000&pageToken={urllib.parse.quote(tok)}\")',\n    '    else:',\n    '        raise RuntimeError(\"BigQuery query did not finish\")',\n    '    print(json.dumps({\"ok\": True, \"rows\": rows}))',\n    'except Exception as e:',\n    '    print(json.dumps({\"ok\": False, \"error\": str(e)[:800]}))',\n  ].join('\\n');\n  command = `python3 -c '${py.replace(/'/g, `'\\\\''`)}'`;\n}\n\n// Mongo: sync COMPLETED ล่าสุดของแต่ละเครื่อง/ร้าน \"ก่อนวันนี้\" (เวลาไทย) -- sync เช้าวันเดียวกันยังไม่นับ เพราะข้อมูลย้อนหลัง\n// 3 เดือนเจอ 1,730 ครั้งที่ sync เสร็จไม่กี่นาทีก่อน board อ่าน แต่เครื่องยังไม่มีราคาใหม่\n// เอาแค่ max(syncDate) ต่อร้านก็พอ: \"มี sync ใน [เกณฑ์, วันนี้)\" เท่ากับ \"sync ล่าสุดก่อนวันนี้ >= เกณฑ์\"\n// lastSyncToday (2026-12-02) = sync ของเช้าวันนี้ ใช้แสดงใน comment อย่างเดียว (\"sync แล้วเช้านี้ รอยืนยันรอบหน้า\")\n// ไม่ใช้ตัดสินปิดการ์ด -- กติกาปิดยังนับเฉพาะ lastSync (ก่อนวันนี้) เหมือนเดิม\n// (Mongo node parse query ด้วย JSON ธรรมดา ใส่ ISODate ไม่ได้ เลยใช้ $expr + $toDate)\nconst nos = [...new Set($('Find Store Status').all().map(i => i.json && i.json.no).filter(Boolean))];\nconst todayStartUtc = new Date(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) + 'T00:00:00+07:00').toISOString();\nconst since = new Date(Date.now() - 120 * 864e5).toISOString();\nconst beforeToday = { $lt: ['$syncDate', { $toDate: todayStartUtc }] };\nconst syncPipeline = JSON.stringify([\n  { $match: { storeNo: { $in: nos }, syncStatus: 'COMPLETED' } },\n  { $match: { $expr: { $gte: ['$syncDate', { $toDate: since }] } } },\n  { $group: {\n    _id: '$storeNo',\n    lastSync: { $max: { $cond: [beforeToday, '$syncDate', null] } },\n    lastSyncToday: { $max: { $cond: [beforeToday, null, '$syncDate'] } },\n  } },\n]);\n\n// Mongo: สินค้านี้อยู่ใน assortment ของเครื่องไหม -- key = stores.no-articleNo-barcode (เครื่องเขียนตอน sync)\n// ค้นด้วย key ตรงๆ (มี index) ไม่ค้นด้วย storeNo เพราะร้านหนึ่งมีหลายหมื่นแถว\nconst noByCode = {};\nfor (const i of $('Find Store Status').all()) if (i.json && i.json.code && i.json.no) noByCode[i.json.code] = i.json.no;\nconst assortKeys = [...new Set(valid.flatMap(t => {\n  const art = articleOf(t);\n  return art ? t.stores.filter(s => noByCode[s]).map(s => `${noByCode[s]}-${art}-${t.barcode}`) : [];\n}))];\nconst assortQuery = JSON.stringify({ key: { $in: assortKeys } });\n\nreturn [{ json: { command, syncPipeline, assortQuery, assortKeyCount: assortKeys.length, ticketCount: valid.length } }];\n"
       },
-      "id": "8466d030-9195-4669-88c5-ca70f8408257",
+      "id": "0ffc36d6-5efe-45f2-b15a-5b9f2bdbdb9f",
       "name": "Build Queries",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        832,
-        -368
+        2928,
+        736
       ]
     },
     {
@@ -701,13 +256,13 @@
         "collection": "retail_price_status",
         "query": "={{ $('Build Queries').first().json.syncPipeline }}"
       },
-      "id": "2b21fff4-0677-4e99-86ff-d92d198a1867",
+      "id": "d3b6406c-6c16-4ac1-a8cb-9dc9e9593e90",
       "name": "Find Sync Records",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1056,
-        -368
+        3152,
+        736
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -726,13 +281,13 @@
         },
         "query": "={{ $('Build Queries').first().json.assortQuery }}"
       },
-      "id": "8873cb00-eef6-4108-bac2-d43a6d8f5a12",
+      "id": "ec75e4e9-94d8-492c-a535-0649f45dbcff",
       "name": "Find Device Assortment",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1280,
-        -368
+        3376,
+        736
       ],
       "alwaysOutputData": true,
       "executeOnce": true,
@@ -747,13 +302,13 @@
       "parameters": {
         "command": "={{ $('Build Queries').first().json.command }}"
       },
-      "id": "c816bd9e-51f2-435a-bcec-0bc6c576ccba",
+      "id": "3d80f559-80ae-4cb7-b17b-e2fb0909fc41",
       "name": "Query Board Track",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1504,
-        -368
+        3600,
+        736
       ]
     },
     {
@@ -763,14 +318,115 @@
         "width": 520,
         "color": 5
       },
-      "id": "428818e9-a0cb-452f-92af-071b672fee35",
+      "id": "b2ead10e-4d07-412d-aa0e-99f68d9f996a",
       "name": "Sticky Note: RSP v2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        608,
-        -704
+        1808,
+        256
       ]
+    },
+    {
+      "id": "fb73d95c-ce84-4f27-b85d-18f8322cbf7b",
+      "name": "Update Jira Cards",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4048,
+        688
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JiraCardUpdate01",
+          "mode": "list",
+          "cachedResultName": "ProActive - Jira Card Update (sub)",
+          "cachedResultUrl": "/workflow/JiraCardUpdate01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "comment": "={{ $json.comment }}",
+            "signature": "={{ $json.signature }}",
+            "needsWork": "={{ $json.needsWork }}",
+            "currentStatus": "={{ $json.currentStatus }}",
+            "currentAssignee": "={{ $json.currentAssignee }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "signature",
+              "displayName": "signature",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "needsWork",
+              "displayName": "needsWork",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "currentStatus",
+              "displayName": "currentStatus",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "currentAssignee",
+              "displayName": "currentAssignee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "ส่งผลตรวจทุกใบให้ \"ProActive - Jira Card Update (sub)\" ทำ assign / comment / flag / ปิดการ์ด · sub ต้อง Publish ไว้ ไม่งั้นรอบ schedule จะ error ที่ node นี้",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -827,143 +483,12 @@
       "main": [
         [
           {
-            "node": "Assign to Me",
+            "node": "Update Jira Cards",
             "type": "main",
             "index": 0
           },
           {
             "node": "Merge Digest Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Assign to Me": {
-      "main": [
-        [
-          {
-            "node": "Get Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Already Reported": {
-      "main": [
-        [
-          {
-            "node": "Edit Comment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Post Comment": {
-      "main": [
-        [
-          {
-            "node": "Set Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is Open": {
-      "main": [
-        [
-          {
-            "node": "Get Transitions",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Transitions": {
-      "main": [
-        [
-          {
-            "node": "Filter In Progress ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter In Progress ID": {
-      "main": [
-        [
-          {
-            "node": "Do Transition to In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Do Transition to In Progress": {
-      "main": [
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is In Progress": {
-      "main": [
-        [
-          {
-            "node": "Needs Work",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Needs Work": {
-      "main": [
-        [
-          {
-            "node": "Flag as Impediment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Remove Flag",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Remove Flag": {
-      "main": [
-        [
-          {
-            "node": "Transition to Close",
             "type": "main",
             "index": 0
           }
@@ -986,39 +511,6 @@
         [
           {
             "node": "Find Store Status",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Already Reported",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Comment": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
             "type": "main",
             "index": 0
           }

@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -80,
-        -96
+        -3920,
+        -768
       ],
-      "id": "stx-manual-trigger",
+      "id": "be2e86e7-b72d-45e8-8a80-b5b41a6d6f9e",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -26,10 +26,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -80,
-        -288
+        -3920,
+        -960
       ],
-      "id": "stx-schedule-trigger",
+      "id": "364d8eeb-6905-478d-b5bd-09df17a8cba2",
       "name": "Schedule Trigger"
     },
     {
@@ -42,10 +42,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        144,
-        -192
+        -3696,
+        -864
       ],
-      "id": "stx-get-current-user",
+      "id": "8328bb75-082c-4f3d-b519-e701d25348f7",
       "name": "Get Current User",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -66,10 +66,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        368,
-        -192
+        -3472,
+        -864
       ],
-      "id": "stx-get-open-tickets",
+      "id": "77e0c630-7c5e-43cc-bd0d-63b730ccf335",
       "name": "Get Open SaleTax Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -85,10 +85,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        592,
-        -192
+        -3248,
+        -864
       ],
-      "id": "stx-parse-ticket",
+      "id": "10ba8f62-8149-4019-aa54-449eecb07596",
       "name": "Parse Ticket"
     },
     {
@@ -102,10 +102,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        816,
-        -192
+        -3024,
+        -864
       ],
-      "id": "stx-find-stock-adjusts",
+      "id": "711dd808-4436-4ea2-8561-5f84fd66ab6a",
       "name": "Find Stock Adjusts",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -127,10 +127,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1040,
-        -192
+        -2800,
+        -864
       ],
-      "id": "stx-find-stock-adjusts-by-refno",
+      "id": "f2422c0a-e787-4031-95bf-06dc774c8a3d",
       "name": "Find Stock Adjusts By RefNo",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -152,10 +152,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1264,
-        -192
+        -2576,
+        -864
       ],
-      "id": "stx-find-sales-taxes",
+      "id": "c41706f6-39f6-4860-b09f-172b8292f45a",
       "name": "Find Sales Taxes",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -178,10 +178,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1488,
-        -192
+        -2352,
+        -864
       ],
-      "id": "stx-find-receipts",
+      "id": "d6447e57-d448-4cc3-9cce-ca0f42e9cf47",
       "name": "Find Receipts",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -204,10 +204,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1712,
-        -192
+        -2128,
+        -864
       ],
-      "id": "stx-find-refunds",
+      "id": "e619f425-2045-47cf-9c6c-cf42896682c4",
       "name": "Find Refunds",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -230,10 +230,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1936,
-        -192
+        -1904,
+        -864
       ],
-      "id": "stx-find-diff-first-receipts",
+      "id": "78ceb36c-f35b-480c-ad76-39cf0e1d3d9d",
       "name": "Find Diff First Receipts",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -253,10 +253,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2160,
-        -192
+        -1680,
+        -864
       ],
-      "id": "stx-find-diff-day-receipts",
+      "id": "4bd9ab1c-263b-4c0c-ba26-d76a67da9098",
       "name": "Find Diff Day Receipts",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -279,10 +279,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2384,
-        -192
+        -1456,
+        -864
       ],
-      "id": "stx-find-diff-full-taxes",
+      "id": "5bc895b1-9464-4e98-b86b-d503d82069b1",
       "name": "Find Diff Full Taxes",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -300,495 +300,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2608,
-        -192
+        -1232,
+        -864
       ],
-      "id": "stx-group-by-ticket",
+      "id": "c92df16a-00d7-451e-9151-cb2760cfde20",
       "name": "Group By Ticket"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $json.key }}",
-        "updateFields": {
-          "assignee": {
-            "__rl": true,
-            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
-            "mode": ""
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        2832,
-        -192
-      ],
-      "id": "stx-assign-to-me",
-      "name": "Assign to Me",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        3056,
-        -192
-      ],
-      "id": "stx-get-signature-property",
-      "name": "Get Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-1",
-              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
-              "rightValue": "={{ $('Group By Ticket').all()[$itemIndex].json.signature }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "has-comment-id",
-              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3280,
-        -192
-      ],
-      "id": "stx-already-reported",
-      "name": "Already Reported"
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/comment/{{ $json.body.value.commentId }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ body: $('Group By Ticket').item.json.comment }) }}",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3616,
-        -412
-      ],
-      "id": "stx-edit-comment",
-      "name": "Edit Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "edit-ok",
-              "leftValue": "={{ $json.statusCode }}",
-              "rightValue": 300,
-              "operator": {
-                "type": "number",
-                "operation": "lt"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3840,
-        -412
-      ],
-      "id": "stx-edit-succeeded",
-      "name": "Edit Succeeded?"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "resource": "issueComment",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "comment": "={{ $('Group By Ticket').item.json.comment }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        3504,
-        -112
-      ],
-      "id": "stx-post-comment",
-      "name": "Post Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ signature: $('Group By Ticket').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3728,
-        -112
-      ],
-      "id": "stx-set-signature-property",
-      "name": "Set Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-2",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        3952,
-        -192
-      ],
-      "id": "stx-is-open",
-      "name": "Is Open"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "transitions",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        4176,
-        -256
-      ],
-      "id": "stx-get-transitions",
-      "name": "Get Transitions",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        4400,
-        -256
-      ],
-      "id": "stx-filter-in-progress-id",
-      "name": "Filter In Progress ID"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $('Group By Ticket').item.json.key }}",
-        "updateFields": {
-          "statusId": {
-            "__rl": true,
-            "value": "={{ $json.transitionId }}",
-            "mode": "id"
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        4624,
-        -256
-      ],
-      "id": "stx-do-transition-to-in-progress",
-      "name": "Do Transition to In Progress",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-3a",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            },
-            {
-              "id": "psm-cond-3b",
-              "leftValue": "={{ $('Group By Ticket').item.json.currentStatus }}",
-              "rightValue": "In Progress",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            }
-          ],
-          "combinator": "or"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        4848,
-        -192
-      ],
-      "id": "stx-is-in-progress",
-      "name": "Is In Progress"
-    },
-    {
-      "parameters": {
-        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
-        "height": 260,
-        "width": 340,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4320,
-        -400
-      ],
-      "id": "stx-sticky-note-is-in-progress",
-      "name": "Sticky Note: Is In Progress"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "psm-cond-4",
-              "leftValue": "={{ $('Group By Ticket').item.json.needsWork }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5072,
-        -192
-      ],
-      "id": "stx-needs-work",
-      "name": "Needs Work"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": true\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        5296,
-        -288
-      ],
-      "id": "stx-flag-as-impediment",
-      "name": "Flag as Impediment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Group By Ticket').item.json.key }}\"],\n  \"flag\": false\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        5296,
-        -96
-      ],
-      "id": "stx-remove-flag",
-      "name": "Remove Flag",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Group By Ticket').item.json.key }}/transitions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        5520,
-        -96
-      ],
-      "id": "stx-transition-to-close",
-      "name": "Transition to Close",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
     },
     {
       "parameters": {
@@ -797,24 +313,21 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2408,
-        268
+        -1440,
+        -416
       ],
-      "id": "stx-heartbeat",
+      "id": "5798abe1-4911-4a85-8d83-b9f50953a7b1",
       "name": "Heartbeat"
     },
     {
-      "parameters": {
-        "mode": "append",
-        "numberInputs": 2
-      },
+      "parameters": {},
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        2508,
-        108
+        -1328,
+        -576
       ],
-      "id": "stx-merge-digest-input",
+      "id": "4d2061e2-e444-4bb4-a690-c0e750d00c30",
       "name": "Merge Digest Input"
     },
     {
@@ -824,17 +337,15 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2608,
-        108
+        -1232,
+        -576
       ],
-      "id": "stx-build-digest-entry",
+      "id": "5b688a5c-53d8-4c64-b27e-08397b42e6ff",
       "name": "Build Digest Entry"
     },
     {
       "parameters": {
         "operation": "toJson",
-        "mode": "once",
-        "binaryPropertyName": "data",
         "options": {
           "fileName": "saletax-check.json"
         }
@@ -842,28 +353,128 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        2832,
-        108
+        -1008,
+        -576
       ],
-      "id": "stx-convert-digest-to-file",
+      "id": "2ac0da86-d4b4-4a3a-8bb7-3568b3d6944e",
       "name": "Convert Digest to File"
     },
     {
       "parameters": {
         "operation": "write",
         "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/saletax-check.json",
-        "dataPropertyName": "data",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        3056,
-        108
+        -784,
+        -576
       ],
-      "id": "stx-write-digest-to-disk",
+      "id": "5ce711e7-0dac-4871-a430-02bbd0f3bce8",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6302ae8c-6fff-41ea-b811-4de63de8e8f3",
+      "name": "Update Jira Cards",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1008,
+        -864
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JiraCardUpdate01",
+          "mode": "list",
+          "cachedResultName": "ProActive - Jira Card Update (sub)",
+          "cachedResultUrl": "/workflow/JiraCardUpdate01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "comment": "={{ $json.comment }}",
+            "signature": "={{ $json.signature }}",
+            "needsWork": "={{ $json.needsWork }}",
+            "currentStatus": "={{ $json.currentStatus }}",
+            "currentAssignee": "={{ $json.currentAssignee }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "signature",
+              "displayName": "signature",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "needsWork",
+              "displayName": "needsWork",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "currentStatus",
+              "displayName": "currentStatus",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "currentAssignee",
+              "displayName": "currentAssignee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "ส่งผลตรวจทุกใบให้ \"ProActive - Jira Card Update (sub)\" ทำ assign / comment / flag / ปิดการ์ด · sub ต้อง Publish ไว้ ไม่งั้นรอบ schedule จะ error ที่ node นี้",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -898,176 +509,12 @@
       "main": [
         [
           {
-            "node": "Assign to Me",
+            "node": "Update Jira Cards",
             "type": "main",
             "index": 0
           },
           {
             "node": "Merge Digest Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Assign to Me": {
-      "main": [
-        [
-          {
-            "node": "Get Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Already Reported",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Already Reported": {
-      "main": [
-        [
-          {
-            "node": "Edit Comment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Post Comment": {
-      "main": [
-        [
-          {
-            "node": "Set Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is Open": {
-      "main": [
-        [
-          {
-            "node": "Get Transitions",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Transitions": {
-      "main": [
-        [
-          {
-            "node": "Filter In Progress ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter In Progress ID": {
-      "main": [
-        [
-          {
-            "node": "Do Transition to In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Do Transition to In Progress": {
-      "main": [
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is In Progress": {
-      "main": [
-        [
-          {
-            "node": "Needs Work",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Needs Work": {
-      "main": [
-        [
-          {
-            "node": "Flag as Impediment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Remove Flag",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Remove Flag": {
-      "main": [
-        [
-          {
-            "node": "Transition to Close",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Comment": {
-      "main": [
-        [
-          {
-            "node": "Edit Succeeded?",
             "type": "main",
             "index": 0
           }
@@ -1123,24 +570,6 @@
         [
           {
             "node": "Build Digest Entry",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Succeeded?": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
             "type": "main",
             "index": 0
           }
@@ -1263,6 +692,5 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "active": false,
   "pinData": {}
 }

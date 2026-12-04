@@ -1,21 +1,15 @@
 {
-  "updatedAt": "2026-08-27T10:39:05.718Z",
-  "createdAt": "2026-08-25T04:34:54.449Z",
-  "id": "gJ6hAgjayLly8WhT",
   "name": "ProActive - Daily Gross Profit Check",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -80,
-        -96
+        -5584,
+        1920
       ],
-      "id": "dgp2-when-clicking-‘execute-workflow’",
+      "id": "73a013b8-76c7-43d6-b707-6ad8d878cea2",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -28,10 +22,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        144,
-        -192
+        -5360,
+        1824
       ],
-      "id": "dgp2-get-current-user",
+      "id": "cd728b4c-238d-411d-8edc-902873e800d0",
       "name": "Get Current User",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -52,10 +46,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        368,
-        -192
+        -5136,
+        1728
       ],
-      "id": "dgp2-get-open-daily-gross-profit-tickets",
+      "id": "a7705267-fcce-4e48-9e41-729629fd5f0e",
       "name": "Get Open Daily Gross Profit Tickets",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -71,10 +65,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        592,
-        -192
+        -4912,
+        1728
       ],
-      "id": "dgp2-parse-ticket",
+      "id": "32ad84a5-eeee-4c2f-9676-5bc72f528ee7",
       "name": "Parse Ticket"
     },
     {
@@ -89,10 +83,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        816,
-        -192
+        -4688,
+        1728
       ],
-      "id": "dgp2-find-store-info",
+      "id": "dae6f1ff-a178-4e26-9597-bb0276c7e044",
       "name": "Find Store Info",
       "alwaysOutputData": true,
       "credentials": {
@@ -113,10 +107,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1040,
-        -192
+        -4464,
+        1728
       ],
-      "id": "dgp2-find-store-location",
+      "id": "fbcdbe4d-2486-40ce-bc06-5172fd3252ec",
       "name": "Find Store Location",
       "alwaysOutputData": true,
       "credentials": {
@@ -138,10 +132,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1264,
-        -192
+        -4240,
+        1728
       ],
-      "id": "dgp2-find-hold-order-candidates",
+      "id": "ebfabf00-0a0f-4338-ba0c-34c60a37c24a",
       "name": "Find Hold Order Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -158,10 +152,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        -192
+        -4016,
+        1728
       ],
-      "id": "dgp2-collapse-hold-orders",
+      "id": "c24dceb1-83fe-4a01-b52f-4866451da3a8",
       "name": "Collapse Hold Orders"
     },
     {
@@ -176,10 +170,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        1712,
-        -192
+        -3792,
+        1728
       ],
-      "id": "dgp2-find-gross-profit-candidates",
+      "id": "cfa3f75b-62c4-49b3-96eb-948c8a021f54",
       "name": "Find Gross Profit Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -196,10 +190,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1936,
-        -192
+        -3568,
+        1728
       ],
-      "id": "dgp2-collapse-gross-profit",
+      "id": "07ca9d6c-bb4e-4e51-bc84-c4dc3d4e99e6",
       "name": "Collapse Gross Profit"
     },
     {
@@ -209,10 +203,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2160,
-        -192
+        -3344,
+        1728
       ],
-      "id": "dgp2-extract-store-no",
+      "id": "29a1d358-1046-4127-a68f-dab8ff595abf",
       "name": "Extract Store No"
     },
     {
@@ -227,10 +221,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2384,
-        -192
+        -3120,
+        1728
       ],
-      "id": "dgp2-find-pay-in-candidates",
+      "id": "e38b4de9-e733-4a4c-b6a9-9f6070042393",
       "name": "Find Pay In Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -247,10 +241,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2608,
-        -192
+        -2896,
+        1728
       ],
-      "id": "dgp2-collapse-pay-ins",
+      "id": "fdd11e64-f55d-46e8-b5c5-68b3bf312f81",
       "name": "Collapse Pay Ins"
     },
     {
@@ -265,10 +259,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        2832,
-        -192
+        -2672,
+        1728
       ],
-      "id": "dgp2-find-summary-receipt-candidates",
+      "id": "d587821e-13ed-4a1b-8dfb-f489a6c85180",
       "name": "Find Summary Receipt Candidates",
       "alwaysOutputData": true,
       "credentials": {
@@ -285,10 +279,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3056,
-        -192
+        -2448,
+        1728
       ],
-      "id": "dgp2-collapse-summary-receipts",
+      "id": "19bd2b4e-c1b9-4a7f-98ec-bcf724f2b47c",
       "name": "Collapse Summary Receipts"
     },
     {
@@ -298,428 +292,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3952,
-        -192
+        -1552,
+        1728
       ],
-      "id": "dgp2-compute-daily-gross-profit-result",
+      "id": "3d6b7641-7ab3-4bb5-9fb8-1f59dfee8e05",
       "name": "Compute Daily Gross Profit Result"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $json.key }}",
-        "updateFields": {
-          "assignee": {
-            "__rl": true,
-            "value": "={{ $json.currentAssignee || $('Get Current User').first().json.name }}",
-            "mode": ""
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        4176,
-        -192
-      ],
-      "id": "dgp2-assign-to-me",
-      "name": "Assign to Me",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Daily Gross Profit Result').all()[$itemIndex].json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        4400,
-        -192
-      ],
-      "id": "dgp2-get-signature-property",
-      "name": "Get Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "dgp-cond-1",
-              "leftValue": "={{ $json.statusCode === 200 ? $json.body.value.signature : '' }}",
-              "rightValue": "={{ $('Compute Daily Gross Profit Result').all()[$itemIndex].json.signature }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "has-comment-id",
-              "leftValue": "={{ $json.statusCode === 200 ? ($json.body.value.commentId || '') : '' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        4624,
-        -192
-      ],
-      "id": "dgp2-already-reported",
-      "name": "Already Reported"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "resource": "issueComment",
-        "issueKey": "={{ $('Compute Daily Gross Profit Result').item.json.key }}",
-        "comment": "={{ $('Compute Daily Gross Profit Result').item.json.comment }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        4848,
-        -112
-      ],
-      "id": "dgp2-post-comment",
-      "name": "Post Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Daily Gross Profit Result').item.json.key }}/properties/com.tdshop.automation.signature",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ signature: $('Compute Daily Gross Profit Result').item.json.signature, commentId: $('Post Comment').item.json.id }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5072,
-        -112
-      ],
-      "id": "dgp2-set-signature-property",
-      "name": "Set Signature Property",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "dgp-cond-2",
-              "leftValue": "={{ $('Compute Daily Gross Profit Result').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5296,
-        -192
-      ],
-      "id": "dgp2-is-open",
-      "name": "Is Open"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "transitions",
-        "issueKey": "={{ $('Compute Daily Gross Profit Result').item.json.key }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        5520,
-        -256
-      ],
-      "id": "dgp2-get-transitions",
-      "name": "Get Transitions",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "return $input.all()\n  .filter(item => item.json.name === 'In Progress')\n  .map(item => ({ json: { transitionId: item.json.id }, pairedItem: item.pairedItem }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        5744,
-        -256
-      ],
-      "id": "dgp2-filter-in-progress-id",
-      "name": "Filter In Progress ID"
-    },
-    {
-      "parameters": {
-        "jiraVersion": "serverPat",
-        "operation": "update",
-        "issueKey": "={{ $('Compute Daily Gross Profit Result').item.json.key }}",
-        "updateFields": {
-          "statusId": {
-            "__rl": true,
-            "value": "={{ $json.transitionId }}",
-            "mode": "id"
-          }
-        }
-      },
-      "type": "n8n-nodes-base.jira",
-      "typeVersion": 1,
-      "position": [
-        5968,
-        -256
-      ],
-      "id": "dgp2-do-transition-to-in-progress",
-      "name": "Do Transition to In Progress",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "dgp-cond-3a",
-              "leftValue": "={{ $('Compute Daily Gross Profit Result').item.json.currentStatus }}",
-              "rightValue": "Open",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            },
-            {
-              "id": "dgp-cond-3b",
-              "leftValue": "={{ $('Compute Daily Gross Profit Result').item.json.currentStatus }}",
-              "rightValue": "In Progress",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            }
-          ],
-          "combinator": "or"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        6192,
-        -192
-      ],
-      "id": "dgp2-is-in-progress",
-      "name": "Is In Progress"
-    },
-    {
-      "parameters": {
-        "content": "### Why \"Is In Progress\" checks BOTH Open and In Progress\n\n`currentStatus` is captured once (in Parse Ticket) and never re-fetched after `Do Transition to In Progress` actually changes the real Jira status. So a ticket that started as \"Open\" and just got transitioned still carries `currentStatus: \"Open\"` in memory when it reaches this node -- that's why the condition checks for *both* states. Removing the \"Open\" branch as a \"redundant cleanup\" would silently break flagging/closing for every ticket that started Open.",
-        "height": 260,
-        "width": 340,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4992,
-        -400
-      ],
-      "id": "dgp2-sticky-note:-is-in-progress",
-      "name": "Sticky Note: Is In Progress"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "dgp-cond-4",
-              "leftValue": "={{ $('Compute Daily Gross Profit Result').item.json.needsWork }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        6416,
-        -192
-      ],
-      "id": "dgp2-needs-work",
-      "name": "Needs Work"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Compute Daily Gross Profit Result').item.json.key }}\"],\n  \"flag\": true\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6640,
-        -288
-      ],
-      "id": "dgp2-flag-as-impediment",
-      "name": "Flag as Impediment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/greenhopper/1.0/xboard/issue/flag/flag.json",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"issueKeys\": [\"{{ $('Compute Daily Gross Profit Result').item.json.key }}\"],\n  \"flag\": false\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6640,
-        -96
-      ],
-      "id": "dgp2-remove-flag",
-      "name": "Remove Flag",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Daily Gross Profit Result').item.json.key }}/transitions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"transition\": { \"id\": \"411\" },\n  \"fields\": {\n    \"resolution\": { \"name\": \"Won't Do\" },\n    \"fixVersions\": [{ \"name\": \"Won't Fix Release\" }]\n  }\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        6864,
-        -96
-      ],
-      "id": "dgp2-transition-to-close",
-      "name": "Transition to Close",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
     },
     {
       "parameters": {
@@ -728,10 +305,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3280,
-        -192
+        -2224,
+        1728
       ],
-      "id": "dgp2-compute-receipt-numbers-to-fetch",
+      "id": "f3b05423-6566-48f1-8f1c-87f26dca45ee",
       "name": "Compute Receipt Numbers To Fetch"
     },
     {
@@ -745,10 +322,10 @@
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.4,
       "position": [
-        3504,
-        -192
+        -2000,
+        1728
       ],
-      "id": "dgp2-find-receipts",
+      "id": "556e2cf7-8eaa-4554-bed2-4a1e29e6764c",
       "name": "Find Receipts",
       "alwaysOutputData": true,
       "credentials": {
@@ -765,37 +342,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3728,
-        -192
+        -1776,
+        1728
       ],
-      "id": "dgp2-collapse-receipts",
+      "id": "e1300e58-0e50-4cb3-84f4-8e4fc59a8fa0",
       "name": "Collapse Receipts"
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "=https://jira.tdshop.io/rest/api/2/issue/{{ $('Compute Daily Gross Profit Result').item.json.key }}/comment/{{ $json.body.value.commentId }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "jiraSoftwareServerPatApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ body: $('Compute Daily Gross Profit Result').item.json.comment }) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        4960,
-        -412
-      ],
-      "id": "edit-comment-inplace",
-      "name": "Edit Comment",
-      "credentials": {
-        "jiraSoftwareServerPatApi": {
-          "id": "sVeB2JDprzYLiRIm",
-          "name": "Jira SW Server (PAT) account"
-        }
-      }
     },
     {
       "parameters": {
@@ -804,17 +355,15 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3952,
-        108
+        -1104,
+        2016
       ],
-      "id": "digest-grossprofit-build",
+      "id": "6a6e077d-64ce-4031-af27-ef2985bf6e45",
       "name": "Build Digest Entry"
     },
     {
       "parameters": {
         "operation": "toJson",
-        "mode": "once",
-        "binaryPropertyName": "data",
         "options": {
           "fileName": "daily-gross-profit-check.json"
         }
@@ -822,26 +371,25 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        4176,
-        108
+        -880,
+        2016
       ],
-      "id": "digest-grossprofit-convert",
+      "id": "9ac2890d-eca8-43b3-af1e-73cdb1742366",
       "name": "Convert Digest to File"
     },
     {
       "parameters": {
         "operation": "write",
         "fileName": "/Users/natingkaninantana/.n8n-files/proactive-digest/daily-gross-profit-check.json",
-        "dataPropertyName": "data",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        4400,
-        108
+        -656,
+        2016
       ],
-      "id": "digest-grossprofit-write",
+      "id": "ed0c4cd5-a281-414a-aa49-66964dcb3a60",
       "name": "Write Digest to Disk",
       "onError": "continueRegularOutput"
     },
@@ -859,10 +407,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -80,
-        -288
+        -5584,
+        1728
       ],
-      "id": "schedule-trigger-1015",
+      "id": "b3c46842-f151-415f-9142-4b141de2fd88",
       "name": "Schedule Trigger"
     },
     {
@@ -872,25 +420,123 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3752,
-        268
+        -1552,
+        2064
       ],
-      "id": "digest-heartbeat",
+      "id": "f5cff372-79e7-461b-800b-b353b135758d",
       "name": "Heartbeat"
     },
     {
-      "parameters": {
-        "mode": "append",
-        "numberInputs": 2
-      },
+      "parameters": {},
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        3852,
-        108
+        -1328,
+        2016
       ],
-      "id": "digest-merge-input",
+      "id": "6836731f-7a52-4df1-89f3-e98fb98267dc",
       "name": "Merge Digest Input"
+    },
+    {
+      "id": "6128ebda-ff08-4f57-a59d-864dd47cfdc5",
+      "name": "Update Jira Cards",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1328,
+        1680
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JiraCardUpdate01",
+          "mode": "list",
+          "cachedResultName": "ProActive - Jira Card Update (sub)",
+          "cachedResultUrl": "/workflow/JiraCardUpdate01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "comment": "={{ $json.comment }}",
+            "signature": "={{ $json.signature }}",
+            "needsWork": "={{ $json.needsWork }}",
+            "currentStatus": "={{ $json.currentStatus }}",
+            "currentAssignee": "={{ $json.currentAssignee }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "signature",
+              "displayName": "signature",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "needsWork",
+              "displayName": "needsWork",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "currentStatus",
+              "displayName": "currentStatus",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "currentAssignee",
+              "displayName": "currentAssignee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "ส่งผลตรวจทุกใบให้ \"ProActive - Jira Card Update (sub)\" ทำ assign / comment / flag / ปิดการ์ด · sub ต้อง Publish ไว้ ไม่งั้นรอบ schedule จะ error ที่ node นี้",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -1068,165 +714,12 @@
       "main": [
         [
           {
-            "node": "Assign to Me",
+            "node": "Update Jira Cards",
             "type": "main",
             "index": 0
           },
           {
             "node": "Merge Digest Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Assign to Me": {
-      "main": [
-        [
-          {
-            "node": "Get Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Already Reported",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Already Reported": {
-      "main": [
-        [
-          {
-            "node": "Edit Comment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Comment",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Post Comment": {
-      "main": [
-        [
-          {
-            "node": "Set Signature Property",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Set Signature Property": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is Open": {
-      "main": [
-        [
-          {
-            "node": "Get Transitions",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Transitions": {
-      "main": [
-        [
-          {
-            "node": "Filter In Progress ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter In Progress ID": {
-      "main": [
-        [
-          {
-            "node": "Do Transition to In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Do Transition to In Progress": {
-      "main": [
-        [
-          {
-            "node": "Is In Progress",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is In Progress": {
-      "main": [
-        [
-          {
-            "node": "Needs Work",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Needs Work": {
-      "main": [
-        [
-          {
-            "node": "Flag as Impediment",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Remove Flag",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Remove Flag": {
-      "main": [
-        [
-          {
-            "node": "Transition to Close",
             "type": "main",
             "index": 0
           }
@@ -1260,17 +753,6 @@
         [
           {
             "node": "Compute Daily Gross Profit Result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Comment": {
-      "main": [
-        [
-          {
-            "node": "Is Open",
             "type": "main",
             "index": 0
           }
@@ -1337,47 +819,5 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "staticData": {
-    "node:Schedule Trigger": {
-      "recurrenceRules": [
-        null
-      ],
-      "recurrenceRuleSignatures": [
-        null
-      ]
-    }
-  },
-  "meta": null,
-  "nodeGroups": [],
-  "pinData": {},
-  "versionId": "6e5e72e6-df50-4b1e-9ea0-f31734d8ad25",
-  "activeVersionId": "6e5e72e6-df50-4b1e-9ea0-f31734d8ad25",
-  "versionCounter": 42,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-08-25T04:34:54.453Z",
-      "createdAt": "2026-08-25T04:34:54.453Z",
-      "role": "workflow:owner",
-      "workflowId": "gJ6hAgjayLly8WhT",
-      "projectId": "exTqCYr6umWovwL8",
-      "project": {
-        "updatedAt": "2026-08-15T04:34:27.252Z",
-        "createdAt": "2026-08-14T10:06:35.513Z",
-        "id": "exTqCYr6umWovwL8",
-        "name": "Nat Ingkaninantana <nat.in@tdshop.io>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "8f84f31e-5200-4d12-9e43-1d472a707a92"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": null,
-    "description": null
-  }
+  "pinData": {}
 }
